@@ -14,6 +14,7 @@ import kc_common
 import os
 import patcher
 import queue
+import re
 import shutil
 import subprocess
 import sys
@@ -265,7 +266,11 @@ def resolve_theme(name):
 
     'system' не лежит в COLOR_SCHEMES - он разворачивается в 'dark'/'light'
     по настройке Windows в момент применения.
+    P3: нестрока (объект/список из битого конфига) -> 'dark' вместо
+    TypeError 'unhashable type' при `name in COLOR_SCHEMES`.
     """
+    if not isinstance(name, str):
+        return 'dark'
     if name == 'system':
         return system_base_theme()
     return name if name in COLOR_SCHEMES else 'dark'
@@ -1003,6 +1008,51 @@ class _OptionField(object):
         pass
 
 
+# P3 (п.10.5): валидная геометрия Tk. Допускаем и формат '+-1450'
+# (Tk так пишет отрицательную координату - его разбирают ниже по коду).
+_GEOM_RE = re.compile(r'^\d{1,5}x\d{1,5}([+-]{1,2}\d{1,6}){0,2}$')
+UI_SCALE_CODES = ('auto', '1.0', '1.1', '1.25')
+LANG_CODES = ('ru', 'en')
+
+
+def _sanitize_config(data):
+    """P3 (п.10.5): привести прочитанный конфиг к допустимой схеме.
+
+    JSON может быть валидным, но ломать типами/значениями: тема-объект ->
+    TypeError 'unhashable type' в resolve_theme, window_geometry='foo' ->
+    падение root.geometry ДО построения UI, window_geometries-список ->
+    AttributeError на .get() при открытии консоли/справки, ui_scale=0 ->
+    деление на ноль в _fit_window. Нечитаемое заменяется дефолтом или
+    ключ удаляется (геометрия без ключа = открытие по центру). Сам файл
+    не трогаем (B1): чиним только в памяти.
+    """
+    if not isinstance(data, dict):
+        return dict(DEFAULTS)
+    th = data.get('theme')
+    if not isinstance(th, str) or th not in THEME_KEYS:
+        data['theme'] = DEFAULTS['theme']
+    lg = data.get('language')
+    if not isinstance(lg, str) or lg not in LANG_CODES:
+        data['language'] = DEFAULTS['language']
+    # str(): 1.0 (число) допустим как '1.0'; 0/1.5/мусор -> дефолт
+    if str(data.get('ui_scale')) not in UI_SCALE_CODES:
+        data['ui_scale'] = DEFAULTS['ui_scale']
+    geo = data.get('window_geometry')
+    if geo is not None and (not isinstance(geo, str)
+                            or not _GEOM_RE.match(geo)):
+        data.pop('window_geometry', None)
+    wgs = data.get('window_geometries')
+    if wgs is not None:
+        if not isinstance(wgs, dict):
+            data.pop('window_geometries', None)
+        else:
+            data['window_geometries'] = {
+                k: v for k, v in wgs.items()
+                if isinstance(k, str) and isinstance(v, str)
+                and _GEOM_RE.match(v)}
+    return data
+
+
 def load_config():
     old_config = os.path.join(kc_common.data_dir(), 'data', '.launcher_config.json')
     if not os.path.exists(CONFIG_FILE) and os.path.exists(old_config):
@@ -1013,6 +1063,10 @@ def load_config():
     try:
         with open(CONFIG_FILE, 'r', encoding='utf-8') as f:
             data = json.load(f)
+        # P3: схему чиним СРАЗУ после чтения - дальше (миграция D52,
+        # setdefault, resolve_theme, geometry) работают с валидными
+        # типами/значениями
+        data = _sanitize_config(data)
         # D52: миграция семантики episode (реальные -> игровые секунды).
         # Старый конфиг не содержит time_semantics, значит episode/increment
         # записаны в РЕАЛЬНЫХ секундах. На 3x старые 20 реальных = 60 игровых,
@@ -3631,9 +3685,16 @@ if __name__ == '__main__':
     # через config window_geometry.
     saved_geo = _boot_cfg.get('window_geometry', None)
     root._kc_center_pending = False
+    geo_applied = False
     if saved_geo and geometry_visible(saved_geo):
-        root.geometry(saved_geo)
-    else:
+        try:
+            root.geometry(saved_geo)
+            geo_applied = True
+        except tk.TclError as e:
+            # P3: нечитаемая геометрия не должна ронять старт до UI
+            print('!! геометрия %r не применилась (%r) - открываюсь по центру'
+                  % (saved_geo, e), file=sys.stderr)
+    if not geo_applied:
         root._kc_center_pending = True
         root.geometry(center_geometry(1000, 700))
     root.minsize(800, 500)
