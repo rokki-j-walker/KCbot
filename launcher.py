@@ -3339,20 +3339,18 @@ if __name__ == '__main__':
             except Exception:
                 pass
 
-    # Восстановить размер/позицию окна. KCBOT_UI_GEOMETRY (напр.
-    # '-1450+60') принудительно открывает окно на 2-м мониторе слева -
-    # пользователь смотрит экран, пока агент запускает приложение.
+    # Восстановить размер/позицию окна: открываемся там, где закрыли.
+    # Если монитор, на котором окно стояло, больше не подключён -
+    # открываемся по центру основного (Windows само окно сюда не
+    # возвращает: замер '+3000' остаётся за экраном, а overrideredirect
+    # окно переставить не может). Это обработка СМЕНЫ мониторов - её
+    # оставляем.
+    # Тестовый хук KCBOT_UI_GEOMETRY (принудительное открытие на 2-м
+    # мониторе) из логики приложения УДАЛЁН: позицию для проверок задают
+    # через config window_geometry.
     saved_geo = _boot_cfg.get('window_geometry', None)
-    forced_geo = os.environ.get('KCBOT_UI_GEOMETRY')
     root._kc_center_pending = False
-    if forced_geo:
-        root.geometry(forced_geo)
-    elif saved_geo and geometry_visible(saved_geo):
-        # Последнее положение помним и открываемся в нём. Но если
-        # монитор, на котором окно стояло, больше не подключён -
-        # открываемся по центру: Windows само окно сюда не возвращает
-        # (замер: '+3000' остаётся за экраном), а overrideredirect
-        # окно и переставить не может.
+    if saved_geo and geometry_visible(saved_geo):
         root.geometry(saved_geo)
     else:
         root._kc_center_pending = True
