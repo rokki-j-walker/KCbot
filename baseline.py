@@ -25,6 +25,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 import gamepath
@@ -209,12 +210,65 @@ def has_autosave():
         return False
 
 
+def autosave_snapshot():
+    """P8: снимок (mtime, size) автосейва; None - файла нет."""
+    try:
+        st = os.stat(autosave_path())
+        return (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return None
+
+
+def autosave_is_new(snap):
+    """P8: сейв появился/изменился относительно снимка до запуска игры.
+
+    Одного has_autosave() мало: он проверяет только «файл есть и size>0»
+    и принимал СТАРЫЙ сейв за «появившийся» (create_new_game_save не
+    выбирает «New Game» - игра продолжает старую партию).
+    """
+    now = autosave_snapshot()
+    if now is None:
+        return False
+    return snap is None or now != snap
+
+
+def _install_baseline(src, log=_default_log):
+    """P8: атомарная копия сейва в baseline с проверкой размера.
+
+    Оборванная/нулевая копия не подменяет baseline (temp + os.replace).
+    """
+    try:
+        os.makedirs(SAVES_DIR, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(prefix='.kcbtmp', suffix='.dat',
+                                   dir=SAVES_DIR)
+        os.close(fd)
+        shutil.copyfile(src, tmp)
+        sz = os.path.getsize(tmp)
+        if sz == 0 or sz != os.path.getsize(src):
+            raise OSError('скопированная копия не совпала по размеру (%d)'
+                          % sz)
+        os.replace(tmp, BASELINE)
+        return True
+    except (OSError, IOError) as e:
+        log('!! не удалось скопировать сейв: %s' % e)
+        try:
+            os.remove(tmp)
+        except (OSError, UnboundLocalError):
+            pass
+        return False
+
+
 def ensure(game_dir=None, log=_default_log, force=False):
     """Гарантировать наличие baseline. True = baseline готов.
 
     1. Уже есть -> ок
     2. Есть сейв игры -> копируем его
     3. Нет ни того, ни другого -> сами проигрываем игру до автосейва
+
+    P8 (force): старый автосейв откладывается в .kcbold ДО запуска новой
+    игры - иначе has_autosave() видел его сразу и в baseline копировался
+    СТАРЫЙ сейв. Снимок (mtime, size) дополнительно фиксирует, что сейв
+    реально новый; при неудаче старый сейв возвращается на место.
     """
     if exists() and not force:
         log('baseline уже существует: %s' % BASELINE)
@@ -230,34 +284,63 @@ def ensure(game_dir=None, log=_default_log, force=False):
     src = autosave_path()
 
     if os.path.isfile(src) and not force:
-        try:
-            shutil.copyfile(src, BASELINE)
+        if _install_baseline(src, log):
             log('baseline создан из существующего сейва: %s' % src)
             return True
+        # копия не удалась - идём ниже: играем новую игру
+
+    # P8: force (или неудачная копия) - старый сейв мешает отличить
+    # «новый» от старого: откладываем в сторону, при неудаче вернём
+    old_bak = None
+    if os.path.isfile(src):
+        old_bak = src + '.kcbold'
+        try:
+            os.replace(src, old_bak)
+            log('старый автосейв отложен: %s' % old_bak)
         except OSError as e:
-            log('!! не удалось скопировать сейв: %s' % e)
+            log('!! не удалось отложить старый автосейв: %s' % e)
+            return False
+    snap = autosave_snapshot()          # None: файла уже нет
+
+    def _restore_old():
+        if old_bak and not os.path.isfile(src):
+            try:
+                os.replace(old_bak, src)
+                log('старый автосейв возвращён: %s' % src)
+            except OSError as e:
+                log('!! старый сейв остался отложенным (%s): %s'
+                    % (old_bak, e))
 
     log('сейв не найден - запускаю новую игру для создания сохранения')
     if not create_new_game_save(game_dir, log):
+        _restore_old()
         return False
 
-    if not has_autosave():
-        log('!! сейв так и не появился: %s' % src)
+    if not autosave_is_new(snap):
+        # P8: «появился» старый файл (или не появился новый) - не копируем
+        log('!! новый сейв не появился: %s' % src)
+        _restore_old()
         return False
-    try:
-        shutil.copyfile(src, BASELINE)
-    except OSError as e:
-        log('!! не удалось скопировать сейв: %s' % e)
+    if not _install_baseline(src, log):
+        # новый сейв есть - старый остаётся в .kcbold (не затираем новый)
         return False
     log('baseline создан: %s' % BASELINE)
+    if old_bak:
+        log('старый сейв сохранён рядом: %s' % old_bak)
     return True
 
 
 def create_new_game_save(game_dir, log=_default_log):
-    """Сыграть новую игру до автосейва (после первой ночи)."""
+    """Сыграть новую игру до автосейва (после первой ночи).
+
+    P8: «новизна» сейва проверяется по снимку (mtime, size) до запуска,
+    а не по одному «файл есть» - см. autosave_is_new. Вызывается только
+    из ensure(), который ДО этого откладывает старый сейв в .kcbold.
+    """
     speed_file = os.path.join(game_dir, 'Kingdom_Data', 'speed.txt')
     old_speed = None
     speed_written = False
+    snap = autosave_snapshot()
     try:
         if find_window():
             log('закрываю висящую игру...')
@@ -305,14 +388,14 @@ def create_new_game_save(game_dir, log=_default_log):
             if st is not None:
                 log('    состояние: playing=%s day=%s purse=%s'
                     % (st.playing, st.day, st.purse))
-            if has_autosave():
+            if autosave_is_new(snap):
                 log('  автосейв появился')
                 break
             if st is not None and st.playing and st.day >= 1:
                 log('  игра началась')
 
         # запасной путь: Esc -> меню -> SAVE + QUIT (кнопка внизу слева)
-        if not has_autosave():
+        if not autosave_is_new(snap):
             log('автосейва нет - пробую SAVE + QUIT из меню')
             try:
                 if not force_focus(hwnd):
@@ -342,13 +425,13 @@ def create_new_game_save(game_dir, log=_default_log):
         # ждём автосейв (появляется после первой ночи)
         log('жду автосейв (после первой ночи, до 4 минут)...')
         for i in range(240):
-            if has_autosave():
+            if autosave_is_new(snap):
                 break
             if i % 30 == 0:
                 log('  ожидание... %d с' % i)
             time.sleep(1.0)
 
-        if has_autosave():
+        if autosave_is_new(snap):
             log('сейв найден, закрываю игру...')
             close_game(log)
             return True

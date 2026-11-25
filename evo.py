@@ -958,8 +958,19 @@ def main():
 
     if args.resetAll:
         print('=== сброс всего обучения ===')
+        # P8: СНАЧАЛА пересоздаём baseline - и только при успехе чистим
+        # историю/геномы. Раньше порядок был обратным: при неудаче
+        # baseline история была уже удалена, а baseline оставался старым.
+        # ensure(force=True) сам отложит старый autosave в .kcbold и
+        # атомарно подменит baseline (BASELINE здесь не удаляем).
+        if not baseline.ensure(GAME_DIR, log=print, force=True):
+            print('!! baseline не пересоздан - сброс ОТМЕНЁН '
+                  '(история, геномы и логи НЕ тронуты)')
+            print('=== сброс отменён ===')
+            return
+        print('  baseline пересоздан')
         # P6: сайдкар score удаляется вместе с геномом
-        for f in [BEST_GENOME, BEST_SCORE, HISTORY, BASELINE]:
+        for f in [BEST_GENOME, BEST_SCORE, HISTORY]:
             try:
                 os.remove(f)
                 print('  удалён:', f)
@@ -979,12 +990,6 @@ def main():
             shutil.rmtree(logs_dir)
             print('  очищена папка:', logs_dir)
         os.makedirs(logs_dir, exist_ok=True)
-        # автоматически делаем baseline из текущей сохранёнки
-        # (если сейва нет - baseline.py сам запустит игру и создаст его, D32)
-        if baseline.ensure(GAME_DIR, log=print, force=True):
-            print('  baseline пересоздан')
-        else:
-            print('  !! не удалось создать baseline')
         print('=== сброс завершён ===')
         return
 
