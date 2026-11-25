@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import tkinter as tk
 import urllib.request
 import webbrowser
@@ -1007,7 +1008,14 @@ def load_config():
         # Мигрируем ТОЛЬКО присутствующие ключи: отсутствующие позже возьмут
         # новый игровой дефолт из DEFAULTS и умножать их нельзя.
         if 'time_semantics' not in data:
-            sp = min(3.0, max(1.0, float(data.get('speed', 1.0) or 1.0)))
+            # C2: float() с фолбэком - битое значение speed не должно
+            # ронять весь конфиг в дефолты. Отсутствие ключа = дефолт 3.0
+            # (DEFAULTS): старый конфиг запускался с ним же.
+            try:
+                sp = float(data.get('speed', DEFAULTS['speed']))
+            except (TypeError, ValueError):
+                sp = float(DEFAULTS['speed'])
+            sp = min(3.0, max(1.0, sp))
             for key in ('episode', 'episode_increment'):
                 if key in data:
                     try:
@@ -1018,22 +1026,55 @@ def load_config():
         for k, v in DEFAULTS.items():
             data.setdefault(k, v)
         return data
-    except Exception:
-        data = dict(DEFAULTS)
-        try:
-            with open(CONFIG_FILE, 'w', encoding='utf-8') as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
-        except Exception:
-            pass
-        return data
+    except Exception as e:
+        # B1: файл НЕ трогаем. Раньше при любой ошибке чтения (битый JSON,
+        # файл занят при перезапуске масштаба) сюда перезаписывались DEFAULTS
+        # и пользователь терял все настройки безвозвратно. Дефолты живут
+        # только в памяти до штатного save_config.
+        print('!! конфиг не прочитан (%r) - используются значения '
+              'по умолчанию, файл не изменён' % (e,), file=sys.stderr)
+        return dict(DEFAULTS)
 
 
 def save_config(cfg):
+    # B1: атомарная запись (kc_common): обрыв не оставляет битый JSON,
+    # который потом читается как «нет конфига».
     try:
-        with open(CONFIG_FILE, 'w', encoding='utf-8') as f:
-            json.dump(cfg, f, ensure_ascii=False, indent=2)
+        kc_common.atomic_json_dump(CONFIG_FILE, cfg)
+    except Exception as e:
+        print('!! не удалось сохранить конфиг: %r' % (e,), file=sys.stderr)
+
+
+def close_game(timeout=2.0):
+    """Закрыть игру: WM_CLOSE -> ждём -> taskkill. True = игры нет.
+
+    WM_CLOSE даёт игре сохранить партию (приём restart.py); taskkill /F -
+    только запасной вариант, если окно не закрылось. Если игра не
+    запущена - мгновенный возврат (вызов идемпотентен).
+    """
+    hwnd = kc_common.find_window()
+    if hwnd is None:
+        return True
+    try:
+        ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)   # WM_CLOSE
     except Exception:
         pass
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if kc_common.find_window() is None:
+            return True
+        time.sleep(0.3)
+    try:
+        subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+    deadline = time.time() + 3.0
+    while time.time() < deadline:
+        if kc_common.find_window() is None:
+            return True
+        time.sleep(0.3)
+    return kc_common.find_window() is None
 
 
 def build_command(cfg):
@@ -2796,6 +2837,10 @@ class App:
         # Перестроить
         self._build_title_bar()
         self._build_main()
+        # A4: новая «Старт» создаётся активной - если идёт обучение,
+        # вернуть «Стоп», иначе клик запустил бы второй параллельный evo
+        # (дух D49). Состояние читаем после перестройки: кнопки уже новые.
+        self._set_running_ui(self.process_running)
 
     # ------------------------------------------------------------ обновления
     def _set_update_button(self, text=None, state=tk.NORMAL):
@@ -3155,6 +3200,12 @@ class App:
                                     gr='%.0f' % gr) + '\n')
 
     def start_training(self):
+        # A4/B4: повторный «Старт» невозможен. Без guard смена темы/языка
+        # во время обучения оставляла активную «Старт» - клик запускал
+        # второй параллельный evo, self.process перезаписывался, а старый
+        # reader в finally сбрасывал состояние и убивал игру нового запуска.
+        if self.process_running:
+            return
         cfg = self.get_params()
         if cfg is None:
             self._set_result(t('err_params'))
@@ -3209,21 +3260,29 @@ class App:
                                            text=True, bufsize=1, env=env,
                                            encoding='utf-8', errors='replace')
         self.process_running = True
-        self.reader_thread = threading.Thread(target=self._read_output, daemon=True)
+        # proc передаём потоку явно (B4): читатель работает с локальной
+        # копией процесса и в finally трогает состояние только если эта
+        # копия всё ещё текущий self.process.
+        self.reader_thread = threading.Thread(target=self._read_output,
+                                              args=(self.process,), daemon=True)
         self.reader_thread.start()
 
-    def _read_output(self):
+    def _read_output(self, proc):
         """Читает вывод процесса. Выполняется в ОТДЕЛЬНОМ потоке.
 
         В Tk-виджеты отсюда не лезем - только queue (потокобезопасно).
         Раньше здесь был .after() на виджете и не было try/except: любая
         ошибка чтения убивала поток молча и «Старт» зависал навсегда.
+
+        proc - локальная копия запущенного процесса (аудит B4): при быстрой
+        «Стоп -> Старт» старый поток не должен wait()ить на новом процессе,
+        сбрасывать process_running нового запуска и убивать его игру.
         """
-        if self.process is None:
+        if proc is None:
             return
         try:
-            for line in self.process.stdout:
-                if not self.process_running:
+            for line in proc.stdout:
+                if self.process is not proc or not self.process_running:
                     break
                 # перечитываем ссылку на каждом шаге: окно консоли могут
                 # пересоздать (смена раскладки) - захваченная один раз
@@ -3231,32 +3290,35 @@ class App:
                 console = self.console_window
                 if console is not None:
                     console.append(line)
-            self.process.wait()
+            proc.wait()
         except Exception as e:
             console = self.console_window
             if console is not None:
                 console.append('\n' + t('msg_read_err', err='%r' % (e,)) + '\n')
         finally:
-            self.process_running = False
-            # Игра не должна пережить обучение: evo закрывает её сам (с
-            # проверкой), но если процесс обучения убит/упал - подстраховка.
-            # Аудит 2026-11-20: незакрытая игра висела в фоне ~9 часов.
-            try:
-                subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
-                               stdout=subprocess.DEVNULL,
-                               stderr=subprocess.DEVNULL)
-            except Exception:
-                pass
-            console = self.console_window
-            if console is not None:
-                console.append('\n' + t('msg_done') + '\n')
-            # кнопки - только через главный поток
-            try:
-                self.start_btn.after(0, lambda: self._set_running_ui(False))
-            except (tk.TclError, RuntimeError):
-                # TclError - виджет уничтожен; RuntimeError - mainloop уже
-                # остановлен (закрытие приложения) - оба случая не фатальны
-                pass
+            # Состояние трогаем только если нас ещё не вытеснили новым
+            # запуском (B4): иначе сброс process_running и закрытие игры
+            # убили бы обучение, которое только началось.
+            if self.process is proc:
+                self.process_running = False
+                # Игра не должна пережить обучение: evo закрывает её сам (с
+                # проверкой), но если процесс обучения убит/упал - подстраховка.
+                # Аудит 2026-11-20: незакрытая игра висела в фоне ~9 часов.
+                # B2: закрываем только игру СВОЕГО обучения, мягко (WM_CLOSE).
+                try:
+                    close_game()
+                except Exception:
+                    pass
+                console = self.console_window
+                if console is not None:
+                    console.append('\n' + t('msg_done') + '\n')
+                # кнопки - только через главный поток
+                try:
+                    self.start_btn.after(0, lambda: self._set_running_ui(False))
+                except (tk.TclError, RuntimeError):
+                    # TclError - виджет уничтожен; RuntimeError - mainloop уже
+                    # остановлен (закрытие приложения) - оба случая не фатальны
+                    pass
 
     def _set_running_ui(self, running):
         """Показать «Стоп» во время обучения, иначе «Старт».
@@ -3279,6 +3341,13 @@ class App:
             pass
 
     def stop_training(self):
+        # B2: игру закрываем ТОЛЬКО если обучение реально шло - иначе
+        # закрытие лаунчера убивало игру, запущенную пользователем вручную
+        # (нарушение «Что не ломать» №8 и п.11.4).
+        was_running = self.process_running
+        if (not was_running and getattr(self, 'process', None) is not None
+                and self.process.poll() is None):
+            was_running = True
         self.process_running = False
         # Убить процесс обучения (evo.py) и все дочерние (боты) по PID
         if hasattr(self, 'process') and self.process and self.process.poll() is None:
@@ -3291,12 +3360,12 @@ class App:
                 self.process.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 self.process.kill()
-        # Закрыть игру
-        try:
-            subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        except Exception:
-            pass
+        # Закрыть игру (мягко, WM_CLOSE -> taskkill); только свою - см. B2
+        if was_running:
+            try:
+                close_game()
+            except Exception:
+                pass
         if self.console_window is not None:
             self.console_window.append('\n' + t('msg_stopped') + '\n')
         self._set_running_ui(False)
@@ -3309,10 +3378,10 @@ class App:
             save_config(cfg)
         except Exception:
             pass
-        # Остановить обучение и закрыть игру. Любая ошибка остановки НЕ
-        # должна мешать закрытию: раньше TclError из stop_training()
-        # оставлял окно висеть (жалоба: крестик из панели задач не
-        # закрывает приложение, только пишет в консоль).
+        # Остановить обучение (игра закроется только если обучение шло -
+        # B2). Любая ошибка остановки НЕ должна мешать закрытию: раньше
+        # TclError из stop_training() оставлял окно висеть (жалоба: крестик
+        # из панели задач не закрывает приложение, только пишет в консоль).
         try:
             self.stop_training()
         except Exception:
