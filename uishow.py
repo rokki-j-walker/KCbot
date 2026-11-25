@@ -48,8 +48,9 @@ def main():
     root.update()
 
     # окно консоли (как при открытии кнопкой)
-    console = launcher.ConsoleWindow(root, app.colors, detached=True,
-                                     content='both')
+    # R2: content='both' удалён вместе с параметром (D3) - это был
+    # единственный внешний вызов, не обновлённый после правки
+    console = launcher.ConsoleWindow(root, app.colors, detached=True)
     # немного строк - видно фильтр, список и панель поиска снизу
     for line in ('=== KC Bot ===\n', 'Загрузка генома...\n',
                  'Поколение 1: очки 250\n', 'WARN: медленный кадр\n',

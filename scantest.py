@@ -131,6 +131,18 @@ def test_structure():
           read('launcher.py').count('hold.release_bot_keys()') >= 2,
           'найдено %d' % read('launcher.py').count('hold.release_bot_keys()'))
 
+    # R2: у ConsoleWindow больше нет параметров content/on_finish (D3) -
+    # сигнатуры всех call-site проверяются сканом (uishow был пропущен
+    # E5-исключением из all_py и упал)
+    bad_calls = []
+    for f in glob.glob('*.py'):
+        src = read(f)
+        for m in re.finditer(r'ConsoleWindow\([^)]*\)', src, re.S):
+            if 'content=' in m.group(0) or 'on_finish=' in m.group(0):
+                bad_calls.append('%s: %s' % (f, m.group(0)[:60]))
+    check('R2: call-site ConsoleWindow без content/on_finish',
+          not bad_calls, '; '.join(bad_calls))
+
     check('нет shell=True в launcher.py',
           'shell=True' not in read('launcher.py'))
     check('нет matplotlib в launcher.py',

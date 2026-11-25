@@ -1750,20 +1750,23 @@ class ConsoleWindow:
         self._buffer.extend(self._pending)
         self._pending = []
         if chunk:
+            # R1 (п.8.3): at_end проверяем ДО insert! После вставки за
+            # экран доля yview падает и see(END) уже не вызывается - вид
+            # закреплялся на начале вывода со 2-го батча (подтверждено
+            # замером: yview.last 1.0 -> 0.162).
+            try:
+                at_end = self.console_text.yview()[1] >= 0.999
+            except (tk.TclError, AttributeError):
+                at_end = True
             # один insert на весь батч - а не по одному на строку
             self.console_text.insert(tk.END, ''.join(chunk))
             self._trim()
-            if self._follow:
-                # D10 (п.8.3): стрелки/PageUp/Home не проходят через
-                # _sync_follow - раньше следующий батч рвал пользователя
-                # вниз. Дёргаем see(END) только если виджет и так показывает
-                # конец; автоскролл вернётся, когда юзер досмотрит.
-                try:
-                    at_end = self.console_text.yview()[1] >= 0.999
-                except (tk.TclError, AttributeError):
-                    at_end = True
-                if at_end:
-                    self.console_text.see(tk.END)
+            # D10 (п.8.3): стрелки/PageUp/Home не проходят через
+            # _sync_follow - раньше следующий батч рвал пользователя
+            # вниз. Дёргаем see(END) только если виджет ДО вставки показывал
+            # конец; автоскролл вернётся, когда юзер досмотрит.
+            if self._follow and at_end:
+                self.console_text.see(tk.END)
         self._update_status()
 
     def _trim(self):
