@@ -54,12 +54,15 @@ https://github.com/rokki-j-walker/KCbot/releases/tag/v0.1
 ## Установка
 
 ### Инсталлер
-Скачать `KCbot-0.1.exe` из
+Скачать `KCbot-0.1a.exe` из
 [Releases](https://github.com/rokki-j-walker/KCbot/releases/tag/v0.1)
 и запустить. Установка в пользовательский каталог, Python не нужен.
 
+> Примечание: патчи помечаются **буквой в конце** (`0.1` → `0.1a` →
+> `0.1b` → `0.2`), цифра меняется только для крупных версий.
+
 ### Портативная версия
-Скачать `KCbot-0.1-portable.zip`, распаковать в любую папку и запустить
+Скачать `KCbot-0.1a-portable.zip`, распаковать в любую папку и запустить
 `KCbot.exe`.
 
 **Требования:** Windows 10/11 x64, установленная **Kingdom: Classic**
@@ -115,15 +118,17 @@ https://github.com/rokki-j-walker/KCbot/releases/tag/v0.1
 py -m pip install -r requirements.txt
 py -m PyInstaller KCbot.spec --noconfirm --clean
 & "C:\Program Files\utils\Inno Setup 7\ISCC.exe" KCbot.iss
-Compress-Archive -Path 'dist\KCbot\*' -DestinationPath 'dist\KCbot-0.1-portable.zip' -CompressionLevel Optimal
+Compress-Archive -Path 'dist\KCbot\*' -DestinationPath 'dist\KCbot-0.1a-portable.zip' -CompressionLevel Optimal
 ```
 
 Результаты:
 - `dist/KCbot/KCbot.exe` — onedir-сборка (Windows x64);
-- `Setup/KCbot-0.1.exe` — инсталлер Inno Setup 7;
-- `dist/KCbot-0.1-portable.zip` — портативная версия.
+- `Setup/KCbot-0.1a.exe` — инсталлер Inno Setup 7;
+- `dist/KCbot-0.1a-portable.zip` — портативная версия.
 
-Версия exe задаётся `KCbot_version.txt` (FileVersion 0.1.0).
+Версия exe задаётся `KCbot_version.txt` (строки FileVersion/ProductVersion
+= `0.1a`; числовые `filevers` остаются `(0,1,0,0)` — букву Windows-ресурс
+не умеет).
 
 ### Проверка
 ```powershell

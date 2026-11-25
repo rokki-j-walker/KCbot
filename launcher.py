@@ -42,18 +42,37 @@ if getattr(sys, 'frozen', False):
 else:
     HERE = os.path.dirname(os.path.abspath(__file__))
 
-APP_VERSION = '0.1'
+APP_VERSION = '0.1a'
 GITHUB_REPO = 'rokki-j-walker/KCbot'
 UPDATE_API = 'https://api.github.com/repos/%s/releases/latest' % GITHUB_REPO
 UPDATE_PAGE = 'https://github.com/%s/releases/latest' % GITHUB_REPO
 
 
 def parse_version(text):
-    """'v1.2.3' -> (1, 2, 3); устойчиво к мусору."""
-    parts = []
-    for p in str(text or '').strip().lstrip('vV').split('.'):
-        digits = ''.join(ch for ch in p if ch.isdigit())
-        parts.append(int(digits) if digits else 0)
+    """'v1.2.3' -> (1, 2, 3); '0.1a' -> (0, 1, 1); устойчиво к мусору.
+
+    Буквенный суффикс = патч той же цифры: 0.1 < 0.1a < 0.1b < 0.2.
+    Буква идёт отдельным компонентом ('a'=1, 'b'=2, ...), иначе
+    parse_version('0.1a') == parse_version('0.1') и апдейтер не
+    предложил бы патч 0.1a владельцам 0.1.
+
+    Мусор без цифр по-прежнему даёт (0,) - как и раньше.
+    """
+    s = str(text or '').strip().lstrip('vV')
+    i = 0
+    while i < len(s) and (s[i].isdigit() or s[i] == '.'):
+        i += 1
+    num, rest = s[:i], s[i:]
+    if not num:
+        # цифровой части нет - старое поведение: только цифры по компонентам
+        parts = []
+        for p in s.split('.'):
+            digits = ''.join(ch for ch in p if ch.isdigit())
+            parts.append(int(digits) if digits else 0)
+        return tuple(parts) or (0,)
+    parts = [int(x) if x.isdigit() else 0 for x in num.split('.')]
+    if rest[:1].isalpha():
+        parts.append(ord(rest[0].lower()) - ord('a') + 1)
     return tuple(parts) or (0,)
 
 

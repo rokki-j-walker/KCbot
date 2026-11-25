@@ -11,7 +11,7 @@
 ; =============================================================================
 
 #define MyAppName "KCbot"
-#define MyAppVersion "0.1"
+#define MyAppVersion "0.1a"
 #define MyAppPublisher "rokki-j-walker"
 #define MyAppURL "https://github.com/rokki-j-walker/KCbot"
 #define MyAppExeName "KCbot.exe"

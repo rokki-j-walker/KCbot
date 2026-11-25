@@ -1,5 +1,8 @@
 # UTF-8
-# Ресурс версии KCbot.exe: Свойства файла -> Версии = 0.1.0
+# Ресурс версии KCbot.exe: Свойства файла -> Версии = 0.1a
+# Буква в конце - патч без смены цифры (0.1 < 0.1a < 0.1b < 0.2).
+# Числовые filevers/prodvers буквы не умеют - оставляем (0,1,0,0);
+# буква живёт в строковых FileVersion/ProductVersion и в APP_VERSION.
 # Формат PyInstaller: файл целиком прогоняется через eval(), поэтому это
 # валидный Python-выражение с именами полей из
 # PyInstaller.utils.win32.versioninfo.FixedFileInfo (не путать с устаревшим
@@ -22,11 +25,11 @@ VSVersionInfo(
           '040904B0',
           [StringStruct('CompanyName', 'rokki-j-walker'),
            StringStruct('FileDescription', 'KC Bot for Kingdom: Classic'),
-           StringStruct('FileVersion', '0.1.0'),
+           StringStruct('FileVersion', '0.1a'),
            StringStruct('InternalName', 'KCbot'),
            StringStruct('OriginalFilename', 'KCbot.exe'),
            StringStruct('ProductName', 'KCbot'),
-           StringStruct('ProductVersion', '0.1.0')])
+           StringStruct('ProductVersion', '0.1a')])
       ]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])
   ]
