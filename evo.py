@@ -131,15 +131,21 @@ def focus_window(hwnd):
 def hold_s(seconds):
     from hold import send as _send
     _send(0x1F, False)
-    time.sleep(seconds)
-    _send(0x1F, True)
+    try:
+        time.sleep(seconds)
+    finally:
+        # B8: Ctrl+C/исключение не должны оставлять клавишу зажатой
+        # глобально (ловушка закрыта в bot3 через Input.release)
+        _send(0x1F, True)
 
 
 def tap(sc, hold=0.08):
     from hold import send as _send
     _send(sc, False)
-    time.sleep(hold)
-    _send(sc, True)
+    try:
+        time.sleep(hold)
+    finally:
+        _send(sc, True)
     time.sleep(0.3)
 
 
@@ -334,6 +340,11 @@ def _f12_pressed():
     return bool(u.GetAsyncKeyState(0x7B) & 0x01)  # F12 toggle bit
 
 
+# B6: бюджет непрерывающейся паузы на эпизод (секунд). Суммарные паузы
+# выше - эпизод завершается принудительно (см. run_episode).
+PAUSE_BUDGET = 600.0
+
+
 def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None):
     gpath = os.path.join(DATA, '_tmp_genome.json')
     rpath = os.path.join(DATA, '_tmp_result.json')
@@ -419,6 +430,16 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
                 proc.kill()
                 proc.wait()
                 break
+            # B6: непрерывающаяся пауза (F8 не отпускают) не должна вешать
+            # эпизод навсегда: пока идёт пауза, основной таймаут вычитывает
+            # pause_time и никогда не срабатывает. Wall-потолок с бюджетом
+            # пауз - принудительное завершение эпизода.
+            if now - t0 > episode / sp + 60 + PAUSE_BUDGET:
+                print('    !! пауза/простой %.0f с - завершаю эпизод '
+                      'принудительно' % pause_time, flush=True)
+                proc.kill()
+                proc.wait()
+                break
     except KeyboardInterrupt:
         proc.kill()
         proc.wait()
@@ -433,7 +454,14 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
             try:
                 with open(p, 'r', encoding='utf-8') as f:
                     m = json.load(f)
-                m['score'] = score_episode(m)
+                if not isinstance(m, dict):
+                    continue
+                if m.get('error'):
+                    # Заглушка раннего выхода бота (B5): очки не считаем,
+                    # штрафной score уже внутри - дальше ретрай/штраф.
+                    m['score'] = m.get('score', -1e9)
+                else:
+                    m['score'] = score_episode(m)
                 # Для отбора: пауза искажает эпизод (игра идёт, бот нет).
                 m['pause_time'] = pause_time
                 m['wall_seconds'] = time.time() - t0
@@ -597,7 +625,12 @@ def aggregate_evals(genome, evals):
     out['evals'] = len(evals)
     out['deaths'] = sum(m.get('deaths', 0) for m in evals)
     out['crown_lost'] = sum(m.get('crown_lost', 0) for m in evals)
-    out['survival'] = 0 if (out['deaths'] or out['crown_lost']) else 1
+    # C4: штрафной эпизод (-1e9) - НЕ выживание: иначе пупавший бот
+    # попадал в группу выживших выше честно погибших (deaths=0 в штрафе).
+    if out['deaths'] or out['crown_lost'] or min(scores) <= -1e8:
+        out['survival'] = 0
+    else:
+        out['survival'] = 1
     out['economy'] = economy_value(out)
     out['genome'] = genome
     return out
@@ -858,8 +891,17 @@ def main():
                     m = run_episode(g, episode_len, args.restart,
                                     generation=rnd, speed=args.speed,
                                     log_file=log_path)
-                    if m is None:
-                        print('    !! нет результата')
+                    # B5: None (нет файла результата/битый JSON) и заглушка
+                    # раннего выхода бота ретраятся как и остальные сбои.
+                    # Раньше None давал break сразу - один сбой искажал отбор.
+                    if m is None or m.get('error'):
+                        retries += 1
+                        print('    !! %s - перезапуск' %
+                              (m.get('error') if m else 'нет результата'),
+                              flush=True)
+                        m = None
+                        if retries < 3:
+                            continue
                         break
                     if (m.get('seconds', 0) < 5
                             or (m.get('distance', 0) == 0
@@ -871,6 +913,8 @@ def main():
                               flush=True)
                         if retries < 3:
                             continue
+                        m = None      # C3: 3 неудачи -> штраф, не сырая оценка
+                        break
                     # Пауза F8 делает эпизод несравнимым; пауза из-за потери
                     # фокуса — легитимна (метрики стоят, таймер продлён).
                     manual_pause = max(
@@ -881,13 +925,17 @@ def main():
                               % manual_pause, flush=True)
                         if retries < 3:
                             continue
+                        m = None      # C3: после 3 неудач - штраф (D40)
+                        break
                     break
                 if m is None:
+                    # Штрафной эпизод: survival=0 (C4) - иначе aggregate_evals
+                    # считал бы пупавшего бота «выжившим» (deaths=0).
                     m = {'score': -1e9, 'coins_in': 0, 'coins_spent': 0,
                          'buys': 0, 'buildings': 0,
                          'buildings_with_workers': 0, 'citizens': 0,
                          'crown_lost': 0, 'deaths': 0, 'seconds': 0,
-                         'genome': g}
+                         'survival': 0, 'genome': g}
                 m['genome'] = g
                 m['eval_index'] = rep + 1
                 evals.append(m)

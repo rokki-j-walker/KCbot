@@ -2387,6 +2387,26 @@ class Bot(object):
         self.execute(st)
 
 
+def _write_error_result(result_path, code):
+    """Заглушка результата при раннем выходе из main() (аудит B5).
+
+    evo.py ждёт result-файл: без записи он получал бы None и не отличил
+    ранний отказ бота (нет папки/окна) от обрыва записи. Код ошибки и
+    штрафной score внутри - evo делает ретраи, а после 3 неудач ставит
+    штраф, а не сырую «нормальную» оценку.
+    """
+    if not result_path:
+        return
+    try:
+        kc_common.atomic_json_dump(result_path, {
+            'error': code, 'score': -1e9, 'seconds': 0.0,
+            'distance': 0.0, 'coins_in': 0, 'coins_spent': 0,
+            'buys': 0, 'buildings': 0, 'buildings_with_workers': 0,
+            'citizens': 0, 'crown_lost': 0, 'deaths': 0})
+    except Exception:
+        pass
+
+
 def main() -> None:
     kc_common.ensure_utf8_stdout()   # кириллица в пайпе = UTF-8, не cp1251
     dry = '--dry' in sys.argv
@@ -2439,6 +2459,7 @@ def main() -> None:
             live_result_path = sys.argv[i + 1]
     if not GAME_DIR and not dry:
         print('!! папка игры не задана (--game-dir), запустите через лаунчер KC Bot')
+        _write_error_result(result_path, 'no_game_dir')
         return
     if genome:
         load_genome(genome)
@@ -2457,6 +2478,7 @@ def main() -> None:
         (hwnd, 'DRY' if dry else 'LIVE', episode, own_focus))
     if not hwnd:
         log('!! окно игры не найдено')
+        _write_error_result(result_path, 'no_window')
         return
     bot = Bot(dry=dry, inp=inp, log=log, own_focus=own_focus,
               skip_tutorial=skip_tutorial, generation=generation, speed=speed)
@@ -2572,8 +2594,9 @@ def main() -> None:
                         try:
                             m = bot.metrics()
                             m['paused'] = True
-                            with open(live_result_path, 'w', encoding='utf-8') as f:
-                                json.dump(m, f, ensure_ascii=False)
+                            # атомарно (B5): evo читает каждые 2 с - недописанный
+                            # JSON давал гонку «нет результата»
+                            kc_common.atomic_json_dump(live_result_path, m)
                         except Exception:
                             pass
                     time.sleep(0.2 / speed)
@@ -2602,8 +2625,7 @@ def main() -> None:
                             m = bot.metrics()
                             m['paused'] = True
                             m['focus_paused'] = True
-                            with open(live_result_path, 'w', encoding='utf-8') as f:
-                                json.dump(m, f, ensure_ascii=False)
+                            kc_common.atomic_json_dump(live_result_path, m)
                         except Exception:
                             pass
                     time.sleep(0.2 / speed)
@@ -2634,8 +2656,7 @@ def main() -> None:
                     bot._last_live_write = time.time()
                     try:
                         m = bot.metrics()
-                        with open(live_result_path, 'w', encoding='utf-8') as f:
-                            json.dump(m, f, ensure_ascii=False)
+                        kc_common.atomic_json_dump(live_result_path, m)
                     except Exception:
                         pass
             except Exception as e:
@@ -2655,8 +2676,9 @@ def main() -> None:
         log('итог эпизода: %s' % (m,))
         if result_path:
             try:
-                with open(result_path, 'w', encoding='utf-8') as f:
-                    json.dump(m, f, ensure_ascii=False, indent=2)
+                # атомарно (B5): обрыв/KeyboardInterrupt не оставляет
+                # недописанный JSON, который evo прочитает как битый
+                kc_common.atomic_json_dump(result_path, m)
             except Exception as e:
                 log('не смог записать результат: %r' % (e,))
         log('остановлено')
