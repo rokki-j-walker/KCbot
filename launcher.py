@@ -1894,6 +1894,40 @@ class App:
             t('patch_needed'), check_dir=True))
 
     # ------------------------------------------------------------ патч игры
+    def _ensure_console(self):
+        """Открыть окно консоли, если его нет (для логов патчера)."""
+        if (self.console_window is None
+                or not self.console_window.window.winfo_exists()):
+            self.console_window = ConsoleWindow(self.root, self.colors,
+                                                detached=True)
+        return self.console_window
+
+    def _install_kclog(self, game_dir):
+        """P1: доустановить KCLog5.dll из поставки. Вернуть новый code
+        статуса либо None (не удалось - причина показана диалогом)."""
+        from tkinter import messagebox
+        logs = []
+
+        def _log(s):
+            logs.append(s)
+            self.console_window.append('  %s\n' % s)
+
+        self._ensure_console()
+        self.console_window.append('\n--- %s ---\n' % t('patch_title'))
+        if patcher.ensure_kclog(game_dir or None, log=_log):
+            self.console_window.append('=== %s ===\n' % t('patch_kclog_ok'))
+            self._refresh_patch_status()
+            try:
+                code, _msg = patcher.status(game_dir or None)
+            except Exception:
+                code = 'unknown'
+            return code
+        messagebox.showerror(t('patch_title'),
+                             t('patch_kclog_fail',
+                               err='\n'.join(logs[-3:]) or '?'))
+        self._refresh_patch_status()
+        return None
+
     def _ensure_patched(self, message, check_dir=False):
         """Проверить патч Assembly-CSharp.dll и предложить пропатчить.
 
@@ -1915,11 +1949,22 @@ class App:
                                    t('patch_check_fail', err=e))
             return False
 
+        if code == 'no_kclog':
+            # P1: чистая установка - KCLog5.dll в Managed нет. Ставим из
+            # поставки; при неудаче - объясняем причину (раньше любой
+            # «missing» молча прерывал патч без объяснения).
+            code = self._install_kclog(game_dir)
+            if code is None:
+                self._patch_prompted = True
+                return False
+
         if code == 'ok':
             return True
-        if code == 'missing':
-            # папка игры не настроена - об этом уже сообщает статус-строка
+        if code in ('no_dir', 'missing'):
+            # причина видна в статус-строке патча (п.5.2) - без диалога
             return False
+        if code != 'not_patched':
+            return False                # unknown и прочее - не спорим
 
         # not_patched -> спрашиваем про патч
         if not messagebox.askyesno(t('patch_title'), message):
@@ -1936,15 +1981,20 @@ class App:
             if self.console_window is not None:
                 self.console_window.append('  %s\n' % s)
 
-        if self.console_window is None or not self.console_window.window.winfo_exists():
-            self.console_window = ConsoleWindow(self.root, self.colors,
-                                                detached=True)
+        self._ensure_console()
         self.console_window.append('\n--- %s ---\n' % t('patch_title'))
 
+        ok = False
         try:
             if make_backup:
-                patcher.make_backup(game_dir, log=_log)
-            ok = patcher.patch(game_dir=game_dir, log=_log)
+                # P2: бэкап обязателен, если пользователь согласился - при
+                # неудаче патч прерываем (п.5.4: без .bak откат невозможен)
+                if patcher.make_backup(game_dir, log=_log) is None:
+                    _log('!! бэкап не создан - патч отменён')
+                else:
+                    ok = patcher.patch(game_dir=game_dir, log=_log)
+            else:
+                ok = patcher.patch(game_dir=game_dir, log=_log)
         except Exception as e:
             ok = False
             _log('!! %r' % (e,))
@@ -2253,11 +2303,16 @@ class App:
             label = t('patch_state_unknown')
             color = self.colors.get('error', '#ff5555')
         else:
+            # P1: у каждого отказа своя причина в статус-строке
             label = {'ok': t('patch_state_ok'),
-                     'not_patched': t('patch_state_no')}.get(
-                         code, t('patch_state_unknown'))
+                     'not_patched': t('patch_state_no'),
+                     'no_kclog': t('patch_state_nokclog'),
+                     'missing': t('patch_state_nodll'),
+                     'no_dir': ''}.get(code, t('patch_state_unknown'))
             color = {'ok': self.colors.get('success', '#4CAF50'),
-                     'not_patched': self.colors.get('error', '#ff5555')}.get(
+                     'not_patched': self.colors.get('error', '#ff5555'),
+                     'no_kclog': self.colors.get('error', '#ff5555'),
+                     'missing': self.colors.get('error', '#ff5555')}.get(
                          code, self.colors.get('muted', '#888888'))
         self.patch_status.configure(text=label, text_color=color)
 

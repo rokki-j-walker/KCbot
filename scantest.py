@@ -96,8 +96,9 @@ def test_locales():
     # E5: точное число по спеке 4.1 («больше 80» пропускало потерю
     # до 57 ключей); добавление ключей = синхронная правка спеки 4.1.
     # D5 (25.11): из 138 удалены 24 неиспользуемых -> 114;
-    # D6: +2 ключа file_text/file_all -> 116.
-    check('количество ключей = 116 (спека 4.1, D5/D6)', len(ru) == 116,
+    # D6: +2 ключа file_text/file_all -> 116;
+    # P1: +4 ключа patch_state_nodll/nokclog, patch_kclog_ok/fail -> 120.
+    check('количество ключей = 120 (спека 4.1, D5/D6/P1)', len(ru) == 120,
           'сейчас %d' % len(ru))
 
 
@@ -306,6 +307,11 @@ def test_build_files():
     check('spec без upx', 'upx=True' not in spec)
     check('requirements.txt существует', os.path.exists('requirements.txt'))
     check('KCbot.iss существует', os.path.exists('KCbot.iss'))
+    # P1: логгер обязан входить в поставку - иначе на чистой установке
+    # игры патч невозможен (ensure_kclog берёт его из tools/)
+    check('tools/KCLog5.dll существует', os.path.exists('tools/KCLog5.dll'))
+    check('KCbot.spec пакует tools/KCLog5.dll (P1)',
+          "('tools/KCLog5.dll', 'tools')" in read('KCbot.spec'))
 
 
 def main():

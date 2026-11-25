@@ -44,6 +44,7 @@
 """
 import argparse
 import os
+import shutil
 import struct
 import sys
 import tempfile
@@ -54,6 +55,11 @@ import gamepath
 # ------------------------------------------------------------- константы
 
 MARKER = b'KCDbg'              # признак пропатченной сборки
+
+if getattr(sys, 'frozen', False):
+    _HERE = getattr(sys, '_MEIPASS', os.path.dirname(sys.executable))
+else:
+    _HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def _u(v, n):
@@ -72,6 +78,133 @@ def kclog_dll(game_dir):
     return os.path.join(managed_dir(game_dir), 'KCLog5.dll')
 
 
+def bundled_kclog():
+    """P1: путь к KCLog5.dll из поставки (tools/ в сборке), None если нет."""
+    p = os.path.join(_HERE, 'tools', 'KCLog5.dll')
+    return p if os.path.isfile(p) else None
+
+
+def _same_bytes(a, b):
+    """Побайтовое сравнение двух файлов (OSError -> False)."""
+    try:
+        if os.path.getsize(a) != os.path.getsize(b):
+            return False
+        with open(a, 'rb') as fa, open(b, 'rb') as fb:
+            return fa.read() == fb.read()
+    except OSError:
+        return False
+
+
+def _atomic_copy(src, dst, validate=None):
+    """Копия src->dst через временный файл + os.replace (атомарно).
+
+    Оборванная/битая копия никогда не подменяет цель: замена происходит
+    только после успешной проверки (P2).
+    """
+    directory = os.path.dirname(dst) or '.'
+    fd, tmp = tempfile.mkstemp(prefix='.kcbtmp', suffix='.part', dir=directory)
+    os.close(fd)
+    try:
+        shutil.copyfile(src, tmp)
+        if validate is not None and not validate(tmp):
+            raise OSError('скопированная копия не прошла проверку')
+        os.replace(tmp, dst)
+    except Exception:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _is_valid_backup(path):
+    """Бэкап пригоден для отката: читаемый PE, без маркера патча, НЕ усечён (P2)."""
+    try:
+        with open(path, 'rb') as f:
+            data = f.read()
+        if not data or MARKER in data:
+            return False
+        pe = dotnet.PE(bytearray(data))
+        # усечённый файл: заголовки секций влезают, а их raw-данные нет
+        end = max((s.pr + s.rs for s in pe.sections), default=0)
+        if end > len(data):
+            return False
+    except Exception:
+        return False
+    return True
+
+
+def _is_valid_kclog(path):
+    """P1: логгер пригоден - PE разбирается, есть KCDbg.Tick(void()).
+
+    НЕ проверяет маркер KCDbg строкой: он присутствует в САМОМ логгере
+    (класс KCDbg), поэтому общий _is_valid_backup для него не годится.
+    """
+    try:
+        c = _Ctx(path)
+        t = c.t
+        td = t.find_typedef('KCDbg')
+        if td is None:
+            return False
+        mid = t.find_method(td, 'Tick')
+        if mid is None:
+            return False
+        return bytes(t.read_blob(t.read_fields(6, mid)['Signature'])) == \
+            b'\x00\x00\x01'
+    except Exception:
+        return False
+
+
+def ensure_kclog(game_dir=None, log=print):
+    """P1: установить KCLog5.dll в Managed из поставки. True = логгер на месте.
+
+    На чистой установке игры в Managed нет KCLog5.dll (в репозитории он
+    лежит в tools/ и когда-то копировался вручную). Ставим поставочный -
+    он проверен на сигнатуру KCDbg.Tick(void()). Существующий, отличающийся
+    от поставочного, сохраняется в KCLog5.dll.bak (если он сам валиден и с
+    той же сигнатурой Tick - не трогаем: пользователь мог обновить сам).
+    """
+    game_dir = game_dir or gamepath.game_dir()
+    if not game_dir:
+        log('!! папка игры не задана')
+        return False
+    dst = kclog_dll(game_dir)
+    src = bundled_kclog()
+    if src is None:
+        log('!! в поставке нет tools/KCLog5.dll - логгер установить нельзя')
+        return False
+    if not os.path.isdir(managed_dir(game_dir)):
+        log('!! нет папки %s' % managed_dir(game_dir))
+        return False
+    if os.path.isfile(dst):
+        if _same_bytes(dst, src):
+            return True                      # уже поставочный
+        sig_ok = False
+        try:
+            _n, _v, sig = _parse_kclog(dst)
+            _b, _bv, bsig = _parse_kclog(src)
+            sig_ok = (sig == bsig == b'\x00\x00\x01')
+        except Exception as e:
+            log('!! существующий логгер не читается: %r' % (e,))
+        if sig_ok:
+            log('KCLog5.dll уже установлен (другая сборка, '
+                'сигнатура KCDbg.Tick совпадает)')
+            return True
+        try:
+            _atomic_copy(dst, dst + '.bak')
+            log('существующий логгер сохранён: %s' % (dst + '.bak'))
+        except OSError as e:
+            log('!! не удалось сохранить существующий логгер: %s' % e)
+            return False
+    try:
+        _atomic_copy(src, dst, validate=_is_valid_kclog)
+    except OSError as e:
+        log('!! не удалось установить KCLog5.dll: %s' % e)
+        return False
+    log('логгер установлен: %s' % dst)
+    return True
+
+
 # ------------------------------------------------------------- детект
 
 def is_patched(path=None):
@@ -85,15 +218,21 @@ def is_patched(path=None):
 
 
 def status(game_dir=None):
-    """Человеческий статус: ('ok'|'not_patched'|'missing'|'unknown', сообщение)."""
+    """Человеческий статус: ('ok'|'not_patched'|'no_dir'|'missing'|
+    'no_kclog'|'unknown', сообщение).
+
+    P1: «нет папки» / «нет Assembly-CSharp» / «нет KCLog5» - разные
+    состояния, чтобы лаунчер мог объяснить причину и доустановить логгер,
+    а не молчать на любом «missing».
+    """
     game_dir = game_dir or gamepath.game_dir()
     if not game_dir:
-        return 'missing', 'папка игры не задана'
+        return 'no_dir', 'папка игры не задана'
     dll = target_dll(game_dir)
     if not os.path.isfile(dll):
         return 'missing', 'нет файла %s' % dll
     if not os.path.isfile(kclog_dll(game_dir)):
-        return 'missing', 'нет %s (нужен для патча)' % kclog_dll(game_dir)
+        return 'no_kclog', 'нет %s (нужен для патча)' % kclog_dll(game_dir)
     patched = is_patched(dll)
     # D17: нечитаемый файл раньше трактовался как «НЕ пропатчена» -
     # это отдельное состояние unknown (is_patched вернул None)
@@ -274,6 +413,9 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
     if not os.path.isfile(src):
         log('!! нет файла %s' % src)
         return False
+    if not os.path.isfile(kclog) and kclog == kclog_dll(game_dir):
+        # P1: на чистой установке логгера нет - пробуем поставить из поставки
+        ensure_kclog(game_dir, log=log)
     if not os.path.isfile(kclog):
         log('!! нет логгера %s' % kclog)
         return False
@@ -621,23 +763,40 @@ def backup_path(game_dir=None):
 def make_backup(game_dir=None, log=print):
     """Создать/обновить бэкап. Вернуть путь или None.
 
-    Бэкапом считается только НЕпропатченная сборка: старый .bak, который
-    лежал в папке игры, сам был пропатчен (KCDbg внутри) - он не годится
-    для отката, поэтому при наличии настоящего оригинала его перезаписываем.
+    P2: копия атомарна (временный файл + os.replace) и валидируется
+    (PE разбирается, маркера KCDbg нет, размер совпадает с оригиналом) -
+    оборванная копия никогда не становится «уже есть».
+
+    Бэкапом считается только НЕпропатченная читаемая сборка: старый .bak
+    валиден -> оставляем; битый/пропатченный -> пересоздаём из оригинала;
+    пересоздать не из чего -> None (вызывающий обязан прервать патч).
     """
-    import shutil
     game_dir = game_dir or gamepath.game_dir()   # D17 fallback
     src = target_dll(game_dir)
     bak = backup_path(game_dir)
     if os.path.isfile(bak):
-        src_patched = is_patched(src)
-        bak_patched = is_patched(bak)
-        if not (bak_patched and not src_patched):
+        if _is_valid_backup(bak):
             log('бэкап уже есть: %s' % bak)
             return bak
-        log('существующий бэкап сам пропатчен - заменяю настоящим оригиналом')
+        if is_patched(src) is not True and os.path.isfile(src):
+            log('существующий бэкап повреждён - пересоздаю из оригинала')
+        else:
+            log('!! бэкап повреждён, а оригинал недоступен или пропатчен '
+                '- откат невозможен: %s' % bak)
+            return None
+    if not os.path.isfile(src):
+        log('!! нет файла %s' % src)
+        return None
+    if is_patched(src) is True:
+        log('!! оригинал пропатчен - бэкап создавать не из чего')
+        return None
+
+    def _val(path):
+        return (os.path.getsize(path) == os.path.getsize(src)
+                and _is_valid_backup(path))
+
     try:
-        shutil.copyfile(src, bak)
+        _atomic_copy(src, bak, validate=_val)
     except OSError as e:
         log('!! не удалось создать бэкап: %s' % e)
         return None
@@ -652,9 +811,9 @@ def unpatch(game_dir=None, log=print):
     (битый/пропатченный .bak восстанавливался как «успех») и неатомарная
     запись (обрыв оставлял усечённый src). Теперь: проверка бэкапа ДО
     копирования, запись через временный файл + os.replace, проверка ПОСЛЕ.
+    P2: восстановленный файл дополнительно сверяется с бэкапом побайтово -
+    усечённый .bak не может «успешно» восстановиться.
     """
-    import shutil
-    import tempfile
     game_dir = game_dir or gamepath.game_dir()   # D17 fallback
     src = target_dll(game_dir)
     bak = backup_path(game_dir)
@@ -663,15 +822,16 @@ def unpatch(game_dir=None, log=print):
         log('   восстановите файл через Steam: Параметры -> Локальные файлы '
             '-> Проверить целостность файлов игры')
         return False
-    bak_state = is_patched(bak)
-    if bak_state is True:
+    # P2: валидация бэкапа ДО копирования - битый/усечённый/пропатченный
+    # не должен восстанавливаться «успехом»
+    if is_patched(bak) is True:
         # оба пропатчены: настоящего оригинала нет - копировать бессмысленно
         log('!! бэкап сам пропатчен (KCDbg внутри) - настоящего оригинала нет')
         log('   восстановите файл через Steam: Параметры -> Локальные файлы '
             '-> Проверить целостность файлов игры')
         return False
-    if bak_state is None:
-        log('!! бэкап не читается: %s' % bak)
+    if not _is_valid_backup(bak):
+        log('!! бэкап повреждён или не читается: %s' % bak)
         return False
     directory = os.path.dirname(src) or '.'
     fd, tmp = tempfile.mkstemp(prefix='.kcbtmp', suffix='.dll', dir=directory)
@@ -690,6 +850,12 @@ def unpatch(game_dir=None, log=print):
     if is_patched(src) is not False:
         log('!! восстановленный файл не прошёл проверку (пропатчен '
             'или не читается) - результат не засчитан')
+        return False
+    # P2: побайтовая сверка с бэкапом - усечённая/подменённая копия
+    # не должна пройти как «успешное восстановление»
+    if not _same_bytes(src, bak):
+        log('!! восстановленный файл не совпал с бэкапом побайтово '
+            '- результат не засчитан')
         return False
     log('восстановлено из бэкапа: %s' % src)
     return True
@@ -719,7 +885,7 @@ def main(argv=None):
         code, msg = status(game_dir)
         print(msg)
         return {'ok': 0, 'not_patched': 1, 'missing': 2,
-                'unknown': 2}[code]
+                'no_dir': 2, 'no_kclog': 2, 'unknown': 2}[code]
 
     if args.unpatch:
         return 0 if unpatch(game_dir) else 1
@@ -728,8 +894,9 @@ def main(argv=None):
     if code == 'ok':
         print(msg)
         return 0
-    if code in ('missing', 'unknown'):
-        # D17: нечитаемый файл - не пытаемся патчить (как и отсутствующий)
+    if code in ('no_dir', 'missing', 'unknown'):
+        # D17: нечитаемый/отсутствующий файл - не пытаемся патчить.
+        # no_kclog сюда НЕ попадает: patch() сам ставит логгер из поставки (P1)
         print('!! %s' % msg)
         return 2
 
@@ -747,7 +914,10 @@ def main(argv=None):
                 do_backup = False
                 print('бэкап пропущен по запросу пользователя')
         if do_backup:
-            make_backup(game_dir)
+            # P2: без бэкапа не патчим - откат был бы невозможен (п.5.4)
+            if make_backup(game_dir) is None:
+                print('!! бэкап не создан - патч отменён')
+                return 2
 
     return 0 if patch(game_dir=game_dir) else 1
 

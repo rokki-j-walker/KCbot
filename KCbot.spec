@@ -40,7 +40,10 @@ a = Analysis(
     ['launcher.py'],
     pathex=[],
     binaries=[],
-    datas=[(d, d) for d in RES_DIRS] + [(f, '.') for f in RES_FILES],
+    datas=[(d, d) for d in RES_DIRS] + [(f, '.') for f in RES_FILES] +
+          # P1: логгер обязан быть в поставке - на чистой установке игры
+          # его в Managed нет, патчер ставит его отсюда (ensure_kclog)
+          [('tools/KCLog5.dll', 'tools')],
     # импортируются динамически: launcher.py делает import evo / import bot3
     hiddenimports=['evo', 'bot3', 'kc_common', 'gamepath', 'converter',
                     'recorder', 'human_trainer', 'hold'],
