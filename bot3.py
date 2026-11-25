@@ -1017,6 +1017,10 @@ class Bot(object):
         self._pay_still_since = 0.0
         self._recruit_check_time = 0.0
         self._recruit_check_p_count = 0
+        # E5: атрибут создаётся при первом дропе - держим дефолт в
+        # __init__, чтобы exectest.snap могла обращаться напрямую
+        # (getattr с дефолтом маскировал опечатки в именах полей)
+        self._recruit_drop_until = 0.0
         self._retreat_until = 0.0
         self._retreat_x = 0.0
         self.scan_x = None            # текущая точка оплаты

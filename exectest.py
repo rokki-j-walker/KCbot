@@ -55,15 +55,19 @@ def task_for(i, st):
 
 
 def snap(bot):
-    """Снимок состояния, которое execute() имеет право менять."""
+    """Снимок состояния, которое execute() имеет право менять.
+
+    E5: прямой доступ к атрибутам (без getattr с дефолтом) - опечатка в
+    имени поля теперь роняет тест, а не молча сравнивает нули.
+    """
     return ('retreat_until=%.2f retreat_x=%.1f tax_until=%.2f '
             'drop_until=%.2f last_drop=%.2f check_time=%.2f check_p=%r '
             'last_recruit=%r coin_black=%r') % (
         bot._retreat_until, bot._retreat_x, bot.tax_until,
-        getattr(bot, '_recruit_drop_until', 0.0),
-        getattr(bot, 'last_recruit_drop', 0.0),
-        getattr(bot, '_recruit_check_time', 0.0),
-        getattr(bot, '_recruit_check_p_count', None),
+        bot._recruit_drop_until,
+        bot.last_recruit_drop,
+        bot._recruit_check_time,
+        bot._recruit_check_p_count,
         bot.stat.get('last_recruit'),
         sorted(bot.coin_black.items()))
 

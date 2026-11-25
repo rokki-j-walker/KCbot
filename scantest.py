@@ -28,10 +28,17 @@ def read(path):
 
 
 def all_py():
-    """Весь код проекта, БЕЗ самих тестов (иначе тест находит себя)."""
-    skip = {'scantest.py', 'difftest.py'}
+    """Весь код проекта, БЕЗ самих тестов (иначе тест находит себя).
+
+    E5: правка tracktest/exectest/paytest не должна попадать в «весь
+    код» - исключаем ВСЕ *test*.py плюс uishow/speedtest (dev-тузы).
+    """
+    def skip_name(bn):
+        if bn in ('scantest.py', 'difftest.py'):
+            return True
+        return bn.endswith('test.py') or bn in ('speedtest.py', 'uishow.py')
     return '\n'.join(read(p) for p in glob.glob('*.py')
-                     if os.path.basename(p) not in skip)
+                     if not skip_name(os.path.basename(p)))
 
 
 # ---------------------------------------------------------------- bounties
@@ -58,12 +65,20 @@ def test_bounties():
 
     # парсер обязан отрезать инлайн-комментарий иначе ключ теряется
     import bot3
-    with io.open('_scantest_bounties.tmp', 'w', encoding='utf-8') as f:
-        f.write('some_key = 7.5   # хвостовой комментарий\n')
+    # E5: временный файл - во временный каталог, а не в CWD
+    import tempfile
+    fd, tmp_path = tempfile.mkstemp(prefix='scantest_bounties_',
+                                    suffix='.tmp')
+    os.close(fd)
     try:
-        got = bot3.load_bounties('_scantest_bounties.tmp')
+        with io.open(tmp_path, 'w', encoding='utf-8') as f:
+            f.write('some_key = 7.5   # хвостовой комментарий\n')
+        got = bot3.load_bounties(tmp_path)
     finally:
-        os.remove('_scantest_bounties.tmp')
+        try:
+            os.remove(tmp_path)
+        except OSError:
+            pass
     check('парсер читает ключ с хвостовым комментарием',
           got.get('some_key') == 7.5, repr(got))
 
@@ -78,7 +93,10 @@ def test_locales():
           set(ru) == set(en),
           'только ru: %s; только en: %s' % (sorted(set(ru) - set(en)),
                                             sorted(set(en) - set(ru))))
-    check('в локализации больше 80 ключей', len(ru) > 80, str(len(ru)))
+    # E5: точное число по спеке 4.1 («больше 80» пропускало потерю
+    # до 57 ключей); добавление ключей = синхронная правка спеки 4.1
+    check('количество ключей = 138 (спека 4.1)', len(ru) == 138,
+          'сейчас %d' % len(ru))
 
 
 # ------------------------------------------------------------- структура
@@ -290,6 +308,9 @@ def test_build_files():
 
 def main():
     kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
+    # E5: тест читает файлы по относительным путям (bounties.txt,
+    # locales/, launcher.py) - запуск из другого каталога падал трейсбеком
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
     print('=== СКАН-ТЕСТЫ ===')
     test_bounties()
     test_locales()

@@ -31,13 +31,19 @@ def load_states():
         sys.exit(2)
     lines = [l for l in io.open(SAMPLES, encoding='utf-8').read().split('\n') if l]
     out = []
+    bad = 0
     for l in lines:
         try:
             st = bot3.parse_line(l)
         except Exception:
+            bad += 1
             continue
         if st is not None:
             out.append(st)
+    # E5: раньше ошибки парсинга глотались молча (наследуется exectest/
+    # paytest) - считаем и показываем
+    if bad:
+        print('!! строк с ошибкой парсинга: %d из %d' % (bad, len(lines)))
     return out
 
 

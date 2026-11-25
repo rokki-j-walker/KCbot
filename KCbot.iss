@@ -3,7 +3,9 @@
 ;
 ; Компиляция:
 ;   1. Собрать портабл:   py -m PyInstaller KCbot.spec --noconfirm --clean
-;   2. Собрать инсталлер: "C:\Program Files\utils\Inno Setup 7\ISCC.exe" KCbot.iss
+;   2. Собрать инсталлер: ISCC.exe KCbot.iss
+;      (путь к ISCC зависит от места установки Inno Setup; в этом проекте
+;       используется "C:\Program Files\utils\Inno Setup 7\ISCC.exe")
 ;   Результат: Setup\KCbot-<версия>.exe
 ;
 ; Требование: Inno Setup 7 (https://jrsoftware.org/isinfo.php) - в проекте
@@ -24,6 +26,11 @@ AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
+; E3: VersionInfoVersion обязан быть ЧИСЛОВЫМ (форма x.x.x.x) - из
+; "0.1a" Inno собрал бы 0.0.0.0. Буквенная версия живёт в
+; VersionInfoTextVersion (строка) и в AppVersion (диалог установки).
+VersionInfoVersion=0.1.0.0
+VersionInfoTextVersion={#MyAppVersion}
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
@@ -60,8 +67,9 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
 
-[UninstallDelete]
-; Состояние обучения живёт в %APPDATA%, а не в каталоге установки - трогаем
-; только то, что приложение создаёт рядом с собой (если запускалось оттуда).
-Type: filesandordirs; Name: "{app}\logs"
-Type: filesandordirs; Name: "{app}\build"
+; E3: политика данных - %APPDATA%\KCbot (конфиг, обучение, сейвы, логи)
+; ПЕРЕЖИВАЕТ деинсталляцию намеренно (пользовательские настройки и
+; прогресс не удаляются молча; отдельная опция «удалить все данные» -
+; задача в плане). Записей {app}\logs и {app}\build здесь больше НЕТ:
+; приложение в каталог установки ничего не пишет (data_dir() ->
+; %APPDATA%), эти пути были мёртвыми.

@@ -17,7 +17,9 @@
 """
 
 RES_DIRS = ['assets', 'locales']
-# файлы кладём в корень сборки ('.'); папки - под своим именем
+# файлы кладём в dest '.' - это КОРЕНЬ ВНУТРЕННЕЙ папки сборки:
+# в onedir-режиме PyInstaller 6 всё лежит в dist/KCbot/_internal/
+# (рядом с KCbot.exe файлы НЕ оказываются - проверено по dist/)
 RES_FILES = ['bounties.txt',
              # bot3.py обязателен как файл: evo.default_genome() читает его
              # через spec_from_file_location (аудит E2)
@@ -68,7 +70,9 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon=['assets/kc_bot.ico'],
-    # ресурс версии: Свойства файла -> Версии = 1.0.0.0 (выпуск релиза)
+    # ресурс версии: Свойства файла -> Версии = 0.1a (текущая версия;
+    # числовые filevers/prodvers остаются (0,1,0,0) - Windows-ресурс
+    # буквенную версию не умеет, см. KCbot_version.txt)
     version='KCbot_version.txt',
 )
 coll = COLLECT(

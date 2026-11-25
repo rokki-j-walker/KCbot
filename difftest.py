@@ -14,9 +14,10 @@
 3. Сравнивает с сохранённым эталоном.
 
 Запуск:
-    py difftest.py ref     # снять эталон (ЗЕПЕРЕД рефакторингом!)
-    py difftest.py check   # сравнить текущий код с эталоном
-    py difftest.py status  # только покрытие, без сравнения
+    py difftest.py refresh  # обновить образцы из свежего kcdbg.txt
+    py difftest.py ref      # снять эталон ПЕРЕД рефакторингом!
+    py difftest.py check    # сравнить текущий код с эталоном
+    py difftest.py status   # только покрытие, без сравнения
 
 Любое расхождение = КРАСНЫЙ ПРОГОН, код не отдавать.
 """
@@ -148,6 +149,19 @@ def main():
 
     if mode == 'status':
         return 0 if coverage() else 1
+
+    if mode == 'refresh':
+        # E5: обновить ОБРАЗЦЫ из свежего kcdbg.txt (эталон не трогаем -
+        # после refresh состояния изменятся и нужен новый `ref`)
+        real, extra = collect_samples()
+        print('образцы обновлены: реальных %d + синтетика %d -> %s'
+              % (len(real), len(extra), SAMPLES))
+        if not real:
+            print('!! реальных строк 0 (kcdbg недоступен) - в образцах '
+                  'только синтетика')
+            return 1
+        print('дальше: py difftest.py ref (на чистом дереве!)')
+        return 0
 
     if mode == 'ref':
         # C19: не снимаем эталон на грязном дереве (узаконил бы поломку)

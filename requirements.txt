@@ -11,4 +11,7 @@ Pillow>=10.0
 customtkinter>=5.2
 
 # --- Разработка ---
-# pytest>=8.0
+# pytest отменён (D33): тесты самописные (scantest/difftest/tracktest/
+# exectest/paytest) + pyflakes; pytest в кодовой базе не используется.
+pyinstaller>=6.0        # сборка exe (KCbot.spec)
+pyflakes>=3.0           # линт всего кода (п.13: py -m pyflakes *.py)
