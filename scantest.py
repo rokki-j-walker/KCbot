@@ -259,6 +259,22 @@ def test_structure():
         except OSError:
             pass
 
+    # A1 (п.6.6): дефолты СВЕЖЕЙ установки должны совпадать с дефолтами
+    # МИГРИРОВАННОГО конфига (5 реальных -> 15 игровых), иначе обучение
+    # у новых пользователей растёт в 3 раза медленнее.
+    check('DEFAULTS: episode = 60 игровых (D52)',
+          _launcher.DEFAULTS.get('episode') == 60.0,
+          str(_launcher.DEFAULTS.get('episode')))
+    check('DEFAULTS: episode_increment = 15 игровых (A1/п.6.6)',
+          _launcher.DEFAULTS.get('episode_increment') == 15.0,
+          str(_launcher.DEFAULTS.get('episode_increment')))
+    check('evo: --episode-increment default = 15.0 (A1)',
+          "ap.add_argument('--episode-increment', type=float, default=15.0"
+          in evo)
+    check('кнопка «По умолчанию» берёт значения из DEFAULTS (A1/A10)',
+          '_rec_keys' in read('launcher.py') and
+          "'episode_increment': 5.0" not in read('launcher.py'))
+
 
 # ----------------------------------------------------------------- сборка
 def test_build_files():

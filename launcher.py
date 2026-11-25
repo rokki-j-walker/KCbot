@@ -35,6 +35,34 @@ try:
 except ImportError:
     HAS_SV_TTK = False
 
+# ---------------------------------------------------------------- tkinter
+# Фикс гонки имён Tcl-команд (найден спаем 2026-11-25): Misc._register
+# даёт команде имя repr(id(f)) + __name__, а id ВЫБРОСных bound-method и
+# лямбд CPython переиспользует - новая команда МОЛЧА ЗАМЕНЯЕТ существующую
+# (tkinter.createcommand). Следствия, подтверждённые спаем: pending
+# after начинает вызывать чужую лямбду (TypeError «missing argument e»
+# при update(), в т.ч. на кнопке «Копировать»), hover-обработчики
+# CTkButton перекидываются на чужие виджеты, биндинги ресайз-грипов
+# теряются. Имя делается уникальным глобальным счётчиком; семантика
+# (createcommand + _tclCommands) - как в оригинале.
+_cb_counter = [0]
+
+
+def _register_unique(self, func, subst=None, needcleanup=1):
+    f = tk.CallWrapper(func, subst, self).__call__
+    _cb_counter[0] += 1
+    name = 'pycb%d_%s' % (_cb_counter[0], getattr(func, '__name__', 'cb'))
+    self.tk.createcommand(name, f)
+    if needcleanup:
+        if self._tclCommands is None:
+            self._tclCommands = []
+        self._tclCommands.append(name)
+    return name
+
+
+tk.Misc._register = _register_unique
+tk.Misc.register = _register_unique
+
 # matplotlib больше не используется: график эволюции убран (решение D3),
 # прогресс показывается числом в статусбаре.
 
@@ -191,7 +219,10 @@ DEFAULTS = {
     'rounds': 15,
     'episode': 60.0,        # игровые секунды (D52): старый дефолт 20 был
                             # реальными, на 3x это 60 игровых - свели к ним
-    'episode_increment': 5.0,
+    'episode_increment': 15.0,  # игровые секунды (A1/п.6.6): старый
+                            # дефолт 5.0 был РЕАЛЬНЫМИ (5×3=15 при миграции) -
+                            # свежая установка должна совпадать с мигрированным
+                            # конфигом, иначе обучение растёт в 3 раза медленнее
     'speed': 3.0,           # D7: потолок 3x, на 4x+ игра ломается
     'top_percent': 0.1,
     'restart': True,
@@ -1333,18 +1364,31 @@ def create_themed_toplevel(parent, title, colors, width=800, height=600,
         # Переносим к родителю, если:
         # 1) монитор, на котором окно стояло, больше не подключён
         #    (geometry_visible == False) - иначе окно уедет в пустоту;
-        # 2) окно сохранено на другом мониторе, чем главное (см. ниже).
+        # 2) окно стояло на ДРУГОМ мониторе, чем главное (A7/п.2.7):
+        #    старая проверка по ЗНАКУ X не ловила раскладку «оба монитора
+        #    справа (x>0)» - консоль/справка оставались на чужом экране.
         recenter = not geometry_visible(_saved)
         if sz and pos and not recenter:
             def _sign(value):
                 return 1 if value >= 0 else -1
             try:
-                pm = _re.search(r'([+-]\d+)[+-]\d+$', parent.geometry())
-                parent_x = int(pm.group(1)) if pm else parent.winfo_x()
+                pm = _re.search(r'(\d+)x(\d+)([+-]\d+)([+-]\d+)$',
+                                parent.geometry())
+                pmon = (monitor_for_rect(int(pm.group(3)), int(pm.group(4)),
+                                         int(pm.group(1)), int(pm.group(2)))
+                        if pm else None)
+                smon = monitor_for_rect(int(pos.group(1)), int(pos.group(2)),
+                                        int(sz.group(1)), int(sz.group(2)))
+                if pmon is not None and smon is not None:
+                    if pmon[0] != smon[0]:
+                        recenter = True      # чужой монитор -> к родителю
+                else:
+                    # мониторы не определились - прежняя эвристика по знаку X
+                    parent_x = int(pm.group(3)) if pm else parent.winfo_x()
+                    if _sign(int(pos.group(1))) != _sign(parent_x):
+                        recenter = True
             except Exception:
-                parent_x = parent.winfo_x()
-            if _sign(int(pos.group(1))) != _sign(parent_x):
-                recenter = True
+                pass
         if recenter and sz:
             sw, sh = int(sz.group(1)), int(sz.group(2))
             try:
@@ -1372,6 +1416,11 @@ def create_themed_toplevel(parent, title, colors, width=800, height=600,
             win.geometry('%dx%d' % (width, height))
     # Сохранить геометрию при закрытии
     def _save_geo(event=None):
+        # D8: <Destroy> приходит и от ПОТОМКОВ окна - пишем конфиг только
+        # когда умирает само окно (geometry() в этот момент ещё читается -
+        # проверено Tk-пробой), иначе каждый дочерний виджет писал конфиг
+        if event is not None and event.widget is not win:
+            return
         try:
             cfg = load_config()
             cfg.setdefault('window_geometries', {})
@@ -1760,10 +1809,15 @@ class ConsoleWindow:
         if self.console_text is None:
             return
         try:
-            self.clipboard_clear()
-            self.clipboard_append(self.console_text.get('1.0', 'end-1c'))
-            self.update()
-        except tk.TclError:
+            # C1 (п.8.3): ConsoleWindow - обычный объект, методы буфера
+            # живут у ОКНА (self.window); у самого объекта их нет ->
+            # AttributeError не ловился except TclError и кнопка молча
+            # не работала.
+            self.window.clipboard_clear()
+            self.window.clipboard_append(
+                self.console_text.get('1.0', 'end-1c'))
+            self.window.update()
+        except Exception:
             pass
 
     def export(self):
@@ -2196,6 +2250,12 @@ class App:
                            corner_radius=4, fg_color=c['entry_bg'],
                            text_color=c['fg'], border_color=c['border'])
         ent.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 10))
+        # A8 (п.5.2): ручной ввод пути тоже обновляет статусы папки/патча -
+        # раньше обновление шло только при «Обзоре»/«Автопоиске»/«Старт».
+        # Debounce 400 мс: не читаем DLL на каждой букве.
+        ent.bind('<KeyRelease>', self._schedule_dir_status_refresh, add='+')
+        ent.bind('<FocusOut>',
+                 lambda _e: self._refresh_dir_status_now(), add='+')
 
         # Кнопки-значки в одной строке с путём: папка, автопоиск и
         # патч/откат (одна кнопка, значок зависит от состояния патча).
@@ -2299,6 +2359,25 @@ class App:
             messagebox.showerror(t('patch_title'),
                                  t('patch_unpatch_fail',
                                    err=(logs[-1] if logs else '?')))
+
+    def _schedule_dir_status_refresh(self, _event=None):
+        """A8: debounce - отложить обновление статусов после ввода пути."""
+        old = getattr(self, '_dir_status_after', None)
+        if old is not None:
+            try:
+                self.root.after_cancel(old)
+            except Exception:
+                pass
+        self._dir_status_after = self.root.after(
+            400, self._refresh_dir_status_now)
+
+    def _refresh_dir_status_now(self):
+        """A8: обновить статусы папки и патча (вызывается по таймеру/фокусе)."""
+        self._dir_status_after = None
+        if not hasattr(self, 'game_dir_var'):
+            return
+        self._refresh_game_dir_status()
+        self._refresh_patch_status()
 
     def _refresh_game_dir_status(self):
         p = (self.game_dir_var.get() or '').strip()
@@ -2536,10 +2615,14 @@ class App:
             text_color='#e81123', hover_color='#c42b1c')
         # Кнопка Стоп скрыта по умолчанию (показывается при запуске обучения)
 
-        # Кнопка сброса параметров к рекомендованным (ghost)
+        # Кнопка сброса параметров к рекомендованным (ghost).
+        # Значения - из DEFAULTS (A1/п.6.6): дефолты кнопки и свежей
+        # установки больше не могут разойтись друг с другом.
+        _rec_keys = ('pop', 'rounds', 'episode', 'episode_increment',
+                     'speed', 'top_percent')
+
         def _reset_defaults():
-            rec = {'pop': 50, 'rounds': 15, 'episode': 60.0, 'episode_increment': 5.0,
-                   'speed': 3.0, 'top_percent': 0.1}
+            rec = {k: DEFAULTS[k] for k in _rec_keys}
             for key, (e, typ) in self.entries.items():
                 if key in rec:
                     e.delete(0, tk.END)
@@ -2547,6 +2630,12 @@ class App:
             try:
                 self.optimizer_var.set(t('optimizer_cem'))
                 self.eval_repeats_var.set(t('eval_2'))
+            except Exception:
+                pass
+            # A10 (п.6.8): тумблеры тоже возвращаются к дефолтам
+            try:
+                self.restart_var.set(bool(DEFAULTS['restart']))
+                self.launch_after_var.set(bool(DEFAULTS['launch_after']))
             except Exception:
                 pass
             self._on_param_change()
@@ -2769,6 +2858,8 @@ class App:
         self.root.configure(fg_color=self.colors['bg'])
         # Перестроить интерфейс с новыми цветами
         self._rebuild_ui()
+        # A9: консоль/справка тоже должны принять новую тему
+        self._rebuild_aux_windows()
 
     def _apply_language(self, code, label):
         self.config['language'] = code
@@ -2776,6 +2867,8 @@ class App:
         load_locale(code)
         # Полностью перестроить UI
         self._rebuild_ui()
+        # A9: консоль/справка перестраиваются на новом языке (до диалога)
+        self._rebuild_aux_windows()
         try:
             from tkinter import messagebox
             messagebox.showinfo('KC Bot', t('lang_applied', name=label))
@@ -2842,6 +2935,50 @@ class App:
         # (дух D49). Состояние читаем после перестройки: кнопки уже новые.
         self._set_running_ui(self.process_running)
 
+    def _rebuild_aux_windows(self):
+        """A9 (п.4.2/4.3): открытые консоль/справка при смене темы/языка.
+
+        Без этого они оставались на старых цветах/тексте. Консоль
+        пересоздаётся с ТЕМ ЖЕ буфером (вывод обучения не теряется,
+        reader-поток перечитывает ссылку на каждой строке); справка
+        закрывается (позиция сохраняется в _save_geo) и открывается
+        заново - уже на новом языке.
+        """
+        cw = getattr(self, 'console_window', None)
+        if cw is not None:
+            try:
+                exists = cw.window.winfo_exists()
+            except Exception:
+                exists = False
+            if exists:
+                buf = list(cw._buffer)
+                follow = cw._follow
+                try:
+                    cw.destroy()               # гасит и _tick (after)
+                except Exception:
+                    pass
+                try:
+                    self.console_window = ConsoleWindow(
+                        self.root, self.colors, detached=True,
+                        content=self.config.get('console_content', 'both'))
+                    self.console_window._buffer.extend(buf)
+                    self.console_window._follow = follow
+                    self.console_window._rebuild()
+                except Exception:
+                    self.console_window = None
+        hw = getattr(self, 'help_window', None)
+        if hw is not None:
+            try:
+                if hw.winfo_exists():
+                    hw.destroy()               # позицию сохраняет _save_geo
+            except Exception:
+                pass
+            self.help_window = None
+            try:
+                self._open_help()
+            except Exception:
+                self.help_window = None
+
     # ------------------------------------------------------------ обновления
     def _set_update_button(self, text=None, state=tk.NORMAL):
         """Состояние кнопки обновления.
@@ -2889,9 +3026,9 @@ class App:
         self._set_update_button()
         tag = data.get('tag_name', '')
         if not is_newer(tag):
-            messagebox.showinfo(
-                t('update_title'),
-                t('update_latest', ver='v' + APP_VERSION))
+            # A3 (п.9.2): без модального окна - статус уходит в подсказку
+            # кнопки «Обновить», окно пользователю не навязывается
+            self._set_update_button(t('update_latest', ver='v' + APP_VERSION))
             return
         assets = data.get('assets') or []
         installer = None
@@ -2931,13 +3068,20 @@ class App:
                     open(path, 'wb') as f:
                 shutil.copyfileobj(resp, f, 1024 * 256)
             digest = (asset.get('digest') or '').lower()
-            if digest.startswith('sha256:'):
-                h = hashlib.sha256()
-                with open(path, 'rb') as f:
-                    for chunk in iter(lambda: f.read(1024 * 1024), b''):
-                        h.update(chunk)
-                if h.hexdigest() != digest.split(':', 1)[1]:
-                    raise ValueError('SHA256 mismatch')
+            # A6 (п.9.3/9.4): без поддерживаемого sha256-digest проверка
+            # НЕ пропускается молча - считаем неудачей и не запускаем
+            # установщик (как при несовпадении хеша).
+            if not digest.startswith('sha256:'):
+                raise ValueError(
+                    'у ассета нет digest sha256 - проверка невозможна'
+                    if not digest else
+                    'неподдерживаемый digest: %s' % digest[:40])
+            h = hashlib.sha256()
+            with open(path, 'rb') as f:
+                for chunk in iter(lambda: f.read(1024 * 1024), b''):
+                    h.update(chunk)
+            if h.hexdigest() != digest.split(':', 1)[1]:
+                raise ValueError('SHA256 mismatch')
         except Exception as e:
             try:
                 if os.path.exists(path):
@@ -2964,13 +3108,21 @@ class App:
             save_config(cfg)
         except Exception:
             pass
+        # A5 (п.9.5): скачивание шло до 90+ с - за это время могли нажать
+        # «Старт». Ставить установщик поверх живого evo нельзя: повторная
+        # проверка, при обучении - прерываем обновление (файл остаётся).
+        if self.process_running:
+            messagebox.showwarning(t('update_title'), t('update_running'))
+            return
         try:
             subprocess.Popen([path], cwd=os.path.dirname(path))
         except Exception as e:
             messagebox.showerror(t('update_title'),
                                  t('update_failed', err=str(e)[:300]))
             return
-        self.root.after(250, self.root.destroy)
+        # A5: закрытие через _on_close - он сохраняет позицию и останавливает
+        # обучение/игру; прямой root.destroy миновал всё это (п.11.4)
+        self.root.after(250, self._on_close)
 
     def _update_error(self, err, download=False):
         from tkinter import messagebox
@@ -3028,8 +3180,12 @@ class App:
         body.pack(fill=tk.BOTH, expand=True, padx=PAD_CARD,
                   pady=(PAD_CARD, 8))
 
-        def _forget_help(_event=None):
-            self.help_window = None
+        def _forget_help(event=None):
+            # D8: <Destroy> приходит и от ПОТОМКОВ окна - обнуляем ссылку
+            # только когда умирает само окно, иначе (после A9-пересоздания)
+            # второй клик создавал дубликат справки (п.2.6)
+            if event is None or event.widget is win:
+                self.help_window = None
         win.bind('<Destroy>', _forget_help, add='+')
 
     def get_params(self):

@@ -676,8 +676,9 @@ def main():
     # D7: потолок 3x - на 4x и выше тайминги игры ломаются
     ap.add_argument('--speed', type=float, default=3.0,
                     help='скорость игры, максимум 3x (4x и выше ломает игру)')
-    ap.add_argument('--episode-increment', type=float, default=5.0,
-                    help='на сколько секунд увеличивается жизнь бота с каждым поколением')
+    ap.add_argument('--episode-increment', type=float, default=15.0,
+                    help='на сколько ИГРОВЫХ секунд увеличивается жизнь '
+                         'бота с каждым поколением (A1: дефолт лаунчера/спеки)')
     ap.add_argument('--restart', action='store_true', default=True)
     ap.add_argument('--no-restart', dest='restart', action='store_false')
     ap.add_argument('--baseline', action='store_true',
