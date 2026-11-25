@@ -64,6 +64,7 @@ def save_info():
 
 def main():
     global GAME_DIR, GAME_EXE
+    kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
     only_close = '--close' in sys.argv
     print('сохранение до: %s' % save_info())
     hwnd = find_window()

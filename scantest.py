@@ -11,6 +11,7 @@ import io
 import os
 import re
 import sys
+import kc_common
 
 FAILURES = []
 
@@ -288,6 +289,7 @@ def test_build_files():
 
 
 def main():
+    kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
     print('=== СКАН-ТЕСТЫ ===')
     test_bounties()
     test_locales()

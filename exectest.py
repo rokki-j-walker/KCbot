@@ -13,6 +13,7 @@ coin/tax/pay). Тест гоняет его по всем типам task на �
 import io
 import os
 import sys
+import kc_common
 import tempfile
 
 import tracktest
@@ -103,6 +104,7 @@ def run():
 
 
 def main():
+    kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
     mode = sys.argv[1] if len(sys.argv) > 1 else 'check'
     calls = run()
 

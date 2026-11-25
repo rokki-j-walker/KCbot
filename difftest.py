@@ -24,6 +24,7 @@ import io
 import os
 import re
 import sys
+import kc_common
 import tempfile
 
 SAMPLES = os.path.join(tempfile.gettempdir(), 'kc_samples.txt')
@@ -137,6 +138,7 @@ def coverage():
 
 
 def main():
+    kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
     mode = sys.argv[1] if len(sys.argv) > 1 else 'check'
 
     if mode == 'status':

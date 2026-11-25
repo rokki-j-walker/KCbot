@@ -19,7 +19,6 @@ import subprocess
 import sys
 import tempfile
 import threading
-import time
 import tkinter as tk
 import urllib.request
 import webbrowser
@@ -1079,33 +1078,11 @@ def save_config(cfg):
 def close_game(timeout=2.0):
     """Закрыть игру: WM_CLOSE -> ждём -> taskkill. True = игры нет.
 
-    WM_CLOSE даёт игре сохранить партию (приём restart.py); taskkill /F -
-    только запасной вариант, если окно не закрылось. Если игра не
-    запущена - мгновенный возврат (вызов идемпотентен).
+    Единая реализация в kc_common (паттерн find_window); здесь тонкая
+    обёртка для совместимости (тесты и вызовы лаунчера используют
+    launcher.close_game).
     """
-    hwnd = kc_common.find_window()
-    if hwnd is None:
-        return True
-    try:
-        ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)   # WM_CLOSE
-    except Exception:
-        pass
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        if kc_common.find_window() is None:
-            return True
-        time.sleep(0.3)
-    try:
-        subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    except Exception:
-        pass
-    deadline = time.time() + 3.0
-    while time.time() < deadline:
-        if kc_common.find_window() is None:
-            return True
-        time.sleep(0.3)
-    return kc_common.find_window() is None
+    return kc_common.close_game(timeout=timeout)
 
 
 def build_command(cfg):

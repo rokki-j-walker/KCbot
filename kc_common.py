@@ -152,3 +152,39 @@ def find_window(title='Kingdom', require_process=True):
         return None
     res.sort(key=lambda x: x[1], reverse=True)
     return res[0][0]
+
+
+def close_game(timeout=2.0):
+    """Закрыть игру: WM_CLOSE -> ждём -> taskkill. True = игры нет.
+
+    Единая реализация (паттерн find_window): WM_CLOSE даёт игре сохранить
+    партию (приём restart.py), taskkill /F - только запасной вариант.
+    Если игра не запущена - мгновенный возврат; вызов идемпотентен.
+    """
+    import ctypes
+    import subprocess
+    import time
+
+    hwnd = find_window()
+    if hwnd is None:
+        return True
+    try:
+        ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)   # WM_CLOSE
+    except Exception:
+        pass
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if find_window() is None:
+            return True
+        time.sleep(0.3)
+    try:
+        subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+    deadline = time.time() + 3.0
+    while time.time() < deadline:
+        if find_window() is None:
+            return True
+        time.sleep(0.3)
+    return find_window() is None

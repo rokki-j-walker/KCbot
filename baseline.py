@@ -288,6 +288,12 @@ def create_new_game_save(game_dir, log=_default_log):
         for attempt in range(6):
             focused = force_focus(hwnd)
             log('  попытка %d: фокус=%s' % (attempt + 1, 'да' if focused else 'нет'))
+            if not focused:
+                # C8: без фокуса SendInput ушёл бы в чужое активное окно
+                # (редактор/чат) - ввод не шлём, повторяем попытку
+                log('    фокус не взят - ввод не шлю (C8)')
+                time.sleep(1.0)
+                continue
             tap(SC_ENTER, 0.12)
             time.sleep(0.6)
             # Скип обучения: подсказка просит «нажать вниз» = клавиша S,
@@ -308,19 +314,27 @@ def create_new_game_save(game_dir, log=_default_log):
         if not has_autosave():
             log('автосейва нет - пробую SAVE + QUIT из меню')
             try:
-                force_focus(hwnd)
-                tap(SC_ESC, 0.12)
-                time.sleep(1.2)
-                h2 = find_window()
-                r = window_rect(h2) if h2 else None
-                if r:
-                    w = r.right - r.left
-                    h = r.bottom - r.top
-                    x = r.left + int(w * 0.125)     # 12.5% ширины
-                    y = r.top + int(h * 0.686)      # 68.6% высоты
-                    log('  нажимаю SAVE + QUIT (%d,%d)' % (x, y))
-                    click(x, y)
-                    time.sleep(4.0)
+                if not force_focus(hwnd):
+                    # C8: клик вслепую ушёл бы в чужое окно
+                    log('  фокус не взят - SAVE+QUIT пропускаю (C8)')
+                else:
+                    tap(SC_ESC, 0.12)
+                    time.sleep(1.2)
+                    h2 = find_window()
+                    r = window_rect(h2) if h2 else None
+                    # C8: кликаем только когда окно действительно в фокусе
+                    # (фокус могли отнять за 1.2 с ожидания)
+                    fg = user32.GetForegroundWindow() if h2 else 0
+                    if r and fg == h2:
+                        w = r.right - r.left
+                        h = r.bottom - r.top
+                        x = r.left + int(w * 0.125)     # 12.5% ширины
+                        y = r.top + int(h * 0.686)      # 68.6% высоты
+                        log('  нажимаю SAVE + QUIT (%d,%d)' % (x, y))
+                        click(x, y)
+                        time.sleep(4.0)
+                    else:
+                        log('  окно не в фокусе - не кликаю (C8)')
             except Exception as e:
                 log('  !! не удалось нажать SAVE + QUIT: %s' % e)
 
@@ -363,6 +377,7 @@ def create_new_game_save(game_dir, log=_default_log):
 
 
 def main(argv=None):
+    kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
     ap = argparse.ArgumentParser(
         prog='baseline.py',
         description='Создать saves/baseline.dat (эталонный сейв для эволюции).')

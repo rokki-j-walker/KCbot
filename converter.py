@@ -155,6 +155,7 @@ def genome_from_analysis(analysis):
 
 
 def main():
+    kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
     inp = None
     out = 'human_genome.json'
     for i, a in enumerate(sys.argv):
@@ -167,8 +168,21 @@ def main():
         print('Использование: py converter.py --input recording.json --output genome.json')
         return
 
-    with open(inp, 'r', encoding='utf-8') as f:
-        recording = json.load(f)
+    try:
+        with open(inp, 'r', encoding='utf-8') as f:
+            recording = json.load(f)
+    except json.JSONDecodeError as e:
+        raise SystemExit('!! %s - не валидный JSON: %s' % (inp, e))
+    # C13: пустая/короткая/не-списковая запись - понятная ошибка,
+    # а не IndexError/KeyError трейсбеком из analyze()/genome_from_analysis()
+    if not isinstance(recording, list) or len(recording) < 2:
+        raise SystemExit(
+            '!! запись должна быть списком минимум из 2 кадров '
+            '(получено: %s, кадров: %d) - файл не похож на запись recorder'
+            % (type(recording).__name__,
+               len(recording) if isinstance(recording, list) else -1))
+    if not isinstance(recording[0], dict) or 't' not in recording[0]:
+        raise SystemExit('!! первый кадр без поля "t" - это не запись recorder')
 
     print('Анализ записи: %d кадров, %.1f сек' % (len(recording), recording[-1]['t'] - recording[0]['t']))
     analysis = analyze(recording)

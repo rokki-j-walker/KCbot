@@ -35,6 +35,11 @@ GAME_DIR = ''
 GAME_EXE = ''
 SAVE = gamepath.save_file()
 BASELINE = os.path.join(DATA, 'saves', 'baseline.dat')
+# состояние записи speed.txt (D14): main() запоминает исходную скорость,
+# wrapper main() в finally возвращает её
+_speed_file = None
+_old_speed = None
+_speed_written = False
 
 
 def find_window(title='Kingdom'):
@@ -65,6 +70,10 @@ def focus_game(hwnd):
 
 
 def restart_game():
+    """Перезапустить игру со старта baseline (сессии идут с одинакового
+    состояния - осознанно: сейв пользователя затирается baseline-копией,
+    D14: это поведение задокументировано, а не молчаливое).
+    """
     subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(2)
@@ -83,7 +92,11 @@ def restart_game():
     if not hwnd:
         raise RuntimeError('окно игры не появилось за 60 с - сессия прервана')
     if not focus_game(hwnd):
-        print('  !! не удалось забрать фокус у окна игры', flush=True)
+        # C8: без фокуса SendInput ушёл бы в чужое активное окно (редактор,
+        # чат) - прерываем, а не шлём ввод вслепую. Игру в finally закроет
+        # main (C7).
+        raise SystemExit('!! не удалось забрать фокус у окна игры - '
+                         'обучение прервано (ввод в чужое окно недопустим)')
     time.sleep(5)
     # Скип обучения: подсказка на экране просит «нажать вниз», а «вниз» = S.
     # Достаточно 2-3 секунд (проверено вживую) - но на всякий случай
@@ -130,9 +143,12 @@ def record_session(duration, output):
                     'portal': st.portal, 'enemies': st.enemies,
                     'ground_coins': st.ground_coins,
                 }
-                if last_state is None or entry != last_state:
+                # D13: дедупликация сравнивает состояние БЕЗ поля t -
+                # иначе (с t) кадры не совпадают никогда и файл рос ~4x
+                state_key = {k: v for k, v in entry.items() if k != 't'}
+                if last_state is None or state_key != last_state:
                     recording.append(entry)
-                    last_state = entry
+                    last_state = state_key
             time.sleep(0.25)
     except KeyboardInterrupt:
         # B9: прерывание не должно терять записанную сессию целиком
@@ -144,8 +160,43 @@ def record_session(duration, output):
     print('  Записано %d кадров -> %s' % (len(recording), output), flush=True)
 
 
+def _restore_speed():
+    """D14: вернуть скорость игры к исходной (см. main)."""
+    if not _speed_written or _speed_file is None:
+        return
+    try:
+        if _old_speed is not None:
+            with open(_speed_file, 'w', encoding='utf-8') as f:
+                f.write(_old_speed)
+        else:
+            # файла не было - убираем нашу запись, а не оставляем чужую
+            os.remove(_speed_file)
+    except OSError:
+        pass
+
+
 def main():
+    """Точка входа.
+
+    C7: игра НЕ должна пережить обучение - закрывается в finally в
+    ЛЮБОМ случае (успех, ошибка, Ctrl+C), в том числе после успеха:
+    следующий запуск восстанавливает baseline, сейв последней сессии
+    не нужен. D14: скорость возвращается к исходной.
+    """
+    kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
+    try:
+        _main()
+    finally:
+        try:
+            kc_common.close_game()
+        except Exception:
+            pass
+        _restore_speed()
+
+
+def _main():
     global GAME_DIR, GAME_EXE
+    global _speed_file, _old_speed, _speed_written
     GAME_DIR = gamepath.require_game_dir()
     GAME_EXE = os.path.join(GAME_DIR, 'Kingdom.exe')
     if not os.path.isfile(GAME_EXE):
@@ -174,12 +225,20 @@ def main():
 
     print('=== Обучение на игре человека: %d сессий по %.0f сек (скорость %.1fx) ===' % (sessions, duration, speed))
     os.makedirs(os.path.join(DATA, 'data'), exist_ok=True)
-    # записать скорость в файл для игры
-    speed_file = os.path.join(GAME_DIR, 'Kingdom_Data', 'speed.txt')
+    # записать скорость в файл для игры (D14: исходную запоминаем -
+    # main() вернёт её в finally)
+    _speed_file = os.path.join(GAME_DIR, 'Kingdom_Data', 'speed.txt')
+    _old_speed = None
+    _speed_written = False
     try:
-        with open(speed_file, 'w') as f:
+        if os.path.isfile(_speed_file):
+            with open(_speed_file, 'r', encoding='utf-8',
+                      errors='replace') as f:
+                _old_speed = f.read()
+        with open(_speed_file, 'w') as f:
             f.write(str(speed))
-        print('Скорость игры: %.1fx (записано в %s)' % (speed, speed_file))
+        _speed_written = True
+        print('Скорость игры: %.1fx (записано в %s)' % (speed, _speed_file))
     except Exception as e:
         print('Не смог записать скорость: %r' % (e,))
 

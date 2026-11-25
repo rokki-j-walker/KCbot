@@ -124,6 +124,7 @@ def _grab_screen(hwnd):
 
 
 def main():
+    kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
     out = sys.argv[1] if len(sys.argv) > 1 else 'shot.png'
     hwnd = find_window()
     if not hwnd:

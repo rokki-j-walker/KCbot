@@ -16,6 +16,7 @@ shot.py, ...) с собственным ручным разбором аргум
     py kcbot.py diag
     py kcbot.py bot --own-focus --speed 3
     py kcbot.py evo --pop 50 --rounds 15
+    py kcbot.py speed [значение] [--force]   # скорость игры (D30/D7)
 
 Каждая подкоманда лишь перенаправляет sys.argv в main() соответствующего
 модуля: так существующие argparse/ручные парсеры продолжают работать без
@@ -24,6 +25,8 @@ shot.py, ...) с собственным ручным разбором аргум
 import argparse
 import importlib
 import sys
+
+import kc_common
 
 # подкоманда -> (модуль, подставляемые argv перед пользовательскими)
 SUBCOMMANDS = {
@@ -98,10 +101,16 @@ def _diag(args):
 
 
 def _speed(args):
-    """Скорость игры: показать/записать speed.txt (читает KCLog5, ~1-2 с)."""
+    """Скорость игры: показать/записать speed.txt (читает KCLog5, ~1-2 с).
+
+    C21/D7: запись выше 3x запрещена - на 4x и выше тайминги игры
+    ломаются (потолок D7). Выше 3 - только явным --force с предупреждением.
+    """
     import os
 
     import gamepath
+    force = '--force' in args
+    args = [a for a in args if a != '--force']
     gd = gamepath.game_dir()
     if not gd:
         print('!! папка игры не задана')
@@ -123,6 +132,12 @@ def _speed(args):
         # диапазон KCLog5: >0 и <=10; для ботов bot3 дополнительно клампит 1..3
         print('!! допустим диапазон (0, 10], получено %s' % v)
         return 1
+    if v > 3.0:
+        if not force:
+            print('!! выше 3x ломает тайминги игры (D7); для принудительной '
+                  'записи: speed %s --force' % v)
+            return 1
+        print('!! принудительно: %sx >3x (D7: тайминги игры сломаются)' % v)
     with open(path, 'w', encoding='utf-8') as f:
         f.write(str(v))
     print('speed.txt = %s -> игра применит за ~1-2 с' % v)
@@ -130,6 +145,7 @@ def _speed(args):
 
 
 def main(argv=None):
+    kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
     argv = list(sys.argv[1:] if argv is None else argv)
 
     ap = argparse.ArgumentParser(

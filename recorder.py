@@ -39,6 +39,7 @@ def parse_args(argv=None):
 
 
 def main():
+    kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
     args = parse_args()
     duration = args.duration
     output = args.output
@@ -98,10 +99,13 @@ def main():
                     'enemies': st.enemies,
                     'ground_coins': st.ground_coins,
                 }
-                # записываем только если состояние изменилось
-                if last_state is None or entry != last_state:
+                # D13: дедупликация сравниваем БЕЗ поля t - иначе (с t)
+                # кадры не совпадают никогда, файл рос ~4x (контракт
+                # «01 Архитектура»: дедупликация кадров)
+                state_key = {k: v for k, v in entry.items() if k != 't'}
+                if last_state is None or state_key != last_state:
                     recording.append(entry)
-                    last_state = entry
+                    last_state = state_key
             time.sleep(0.25)
     except KeyboardInterrupt:
         # B9: прерывание на 119-й секунде 120-секундной сессии не должно

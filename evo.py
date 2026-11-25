@@ -210,10 +210,14 @@ def restart_game():
                     not_playing_since = now
                 if (now - not_playing_since >= 8.0
                         and now - last_hold >= 6.0):
-                    focus_window(hwnd)
-                    hold_s(3.0)
+                    # C8: S зажимаем только при взятом фокусе - иначе
+                    # SendInput ушёл бы в чужое активное окно
+                    if focus_window(hwnd):
+                        hold_s(3.0)
+                        print('  интро: зажал S для скипа', flush=True)
+                    else:
+                        print('  интро: фокус не взят - S не шлю', flush=True)
                     last_hold = time.time()
-                    print('  интро: зажал S для скипа', flush=True)
             else:
                 not_playing_since = None
         except Exception:

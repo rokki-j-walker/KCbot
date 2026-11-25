@@ -64,6 +64,7 @@ def send(sc, up=False):
 
 
 def main():
+    kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
     args = sys.argv[1:]
     if not args:
         print('usage: hold.py <key> [seconds]')
