@@ -565,8 +565,15 @@ def make_backup(game_dir=None, log=print):
 
 
 def unpatch(game_dir=None, log=print):
-    """Вернуть исходную сборку из бэкапа."""
+    """Вернуть исходную сборку из бэкапа. True = оригинал восстановлен.
+
+    Аудит B11: раньше здесь был голый shutil.copyfile без проверки результата
+    (битый/пропатченный .bak восстанавливался как «успех») и неатомарная
+    запись (обрыв оставлял усечённый src). Теперь: проверка бэкапа ДО
+    копирования, запись через временный файл + os.replace, проверка ПОСЛЕ.
+    """
     import shutil
+    import tempfile
     src = target_dll(game_dir)
     bak = backup_path(game_dir)
     if not os.path.isfile(bak):
@@ -574,10 +581,33 @@ def unpatch(game_dir=None, log=print):
         log('   восстановите файл через Steam: Параметры -> Локальные файлы '
             '-> Проверить целостность файлов игры')
         return False
+    bak_state = is_patched(bak)
+    if bak_state is True:
+        # оба пропатчены: настоящего оригинала нет - копировать бессмысленно
+        log('!! бэкап сам пропатчен (KCDbg внутри) - настоящего оригинала нет')
+        log('   восстановите файл через Steam: Параметры -> Локальные файлы '
+            '-> Проверить целостность файлов игры')
+        return False
+    if bak_state is None:
+        log('!! бэкап не читается: %s' % bak)
+        return False
+    directory = os.path.dirname(src) or '.'
+    fd, tmp = tempfile.mkstemp(prefix='.kcbtmp', suffix='.dll', dir=directory)
+    os.close(fd)
     try:
-        shutil.copyfile(bak, src)
+        shutil.copyfile(bak, tmp)
+        os.replace(tmp, src)                # атомарная подмена
     except OSError as e:
         log('!! не удалось восстановить: %s' % e)
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        return False
+    # проверка результата: восстановленный файл обязан быть НЕ пропатчен
+    if is_patched(src) is not False:
+        log('!! восстановленный файл не прошёл проверку (пропатчен '
+            'или не читается) - результат не засчитан')
         return False
     log('восстановлено из бэкапа: %s' % src)
     return True
@@ -621,11 +651,19 @@ def main(argv=None):
 
     # нужен бэкап?
     if not args.no_backup:
+        do_backup = True
         if not args.force:
-            ans = input('Игра не пропатчена. Создать бэкап перед патчем? [Y/n] ')
+            try:
+                ans = input('Игра не пропатчена. Создать бэкап перед патчем? [Y/n] ')
+            except EOFError:
+                ans = ''        # неинтерактивный запуск (нет терминала) - по умолчанию да
             if ans.strip().lower() in ('n', 'no', 'нет'):
+                # B10: отказ пользователя должен быть учтён - раньше
+                # сообщение печаталось, но make_backup вызывался всё равно
+                do_backup = False
                 print('бэкап пропущен по запросу пользователя')
-        make_backup(game_dir)
+        if do_backup:
+            make_backup(game_dir)
 
     return 0 if patch(game_dir=game_dir) else 1
 
