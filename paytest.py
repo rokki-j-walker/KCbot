@@ -15,11 +15,12 @@ import os
 import re
 import sys
 import kc_common
-import tempfile
 
 import tracktest
 
-REF = os.path.join(tempfile.gettempdir(), 'kc_pay_ref.txt')
+# C19: эталон - в репозитории (tests/ref/), не в %TEMP%
+HERE = os.path.dirname(os.path.abspath(__file__))
+REF = os.path.join(HERE, 'tests', 'ref', 'kc_pay_ref.txt')
 
 DT = 0.25                       # шаг времени на кадр, сек
 N_CASES = 14                    # сценариев в расписании
@@ -147,6 +148,8 @@ def main():
     calls = run()
 
     if mode == 'ref':
+        # C19: не снимаем эталон на грязном дереве (узаконил бы поломку)
+        kc_common.require_clean_git(HERE, 'снятие эталона paytest')
         io.open(REF, 'w', encoding='utf-8').write('\n'.join(calls))
         print('эталон do_pay() снят: %d записей' % len(calls))
         return 0

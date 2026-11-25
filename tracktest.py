@@ -13,10 +13,12 @@ import os
 import random
 import sys
 import kc_common
-import tempfile
 
-SAMPLES = os.path.join(tempfile.gettempdir(), 'kc_samples.txt')
-REF = os.path.join(tempfile.gettempdir(), 'kc_fit_ref.txt')
+# C19: образцы/эталоны - в репозитории (tests/ref/), не в %TEMP%
+HERE = os.path.dirname(os.path.abspath(__file__))
+REF_DIR = os.path.join(HERE, 'tests', 'ref')
+SAMPLES = os.path.join(REF_DIR, 'kc_samples.txt')
+REF = os.path.join(REF_DIR, 'kc_fit_ref.txt')
 
 DT = 0.25          # шаг времени на кадр, сек
 SEED = 12345       # на случай, если track использует random
@@ -79,6 +81,8 @@ def main():
     fit, n = run_track()
 
     if mode == 'ref':
+        # C19: не снимаем эталон на грязном дереве (узаконил бы поломку)
+        kc_common.require_clean_git(HERE, 'снятие эталона tracktest')
         io.open(REF, 'w', encoding='utf-8').write('\n'.join(fit))
         print('эталон track() снят: %d кадров, %d полей fit' % (n, len(fit)))
         return 0

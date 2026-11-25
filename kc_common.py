@@ -154,6 +154,30 @@ def find_window(title='Kingdom', require_process=True):
     return res[0][0]
 
 
+def require_clean_git(cwd, what='снятие эталона'):
+    """C19: перед снятием эталона рабочее дерево должно быть чистым.
+
+    `ref` переписывает золотой файл под ТЕКУЩИЙ код - на грязном дереве
+    он узаконил бы только что сломанное поведение (тест подтвердил бы
+    любое). Отказ, пока изменения не закоммичены; явный обход -
+    переменная окружения KCBOT_REF_FORCE=1. Если git недоступен -
+    не мешаем.
+    """
+    if os.environ.get('KCBOT_REF_FORCE') == '1':
+        return
+    import subprocess
+    try:
+        r = subprocess.run(['git', 'status', '--porcelain'], cwd=cwd,
+                           capture_output=True, timeout=15)
+    except Exception:
+        return
+    if r.returncode == 0 and r.stdout.strip():
+        raise SystemExit(
+            '!! рабочее дерево грязное: %s узаконило бы незакоммиченные '
+            'правки. Закоммичите изменения или повторите с '
+            'KCBOT_REF_FORCE=1.' % what)
+
+
 def close_game(timeout=2.0):
     """Закрыть игру: WM_CLOSE -> ждём -> taskkill. True = игры нет.
 

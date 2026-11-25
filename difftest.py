@@ -25,10 +25,14 @@ import os
 import re
 import sys
 import kc_common
-import tempfile
 
-SAMPLES = os.path.join(tempfile.gettempdir(), 'kc_samples.txt')
-REF = os.path.join(tempfile.gettempdir(), 'kc_state_ref.txt')
+# C19: эталоны и образцы живут В РЕПОЗИТОРИИ (tests/ref/), а не в %TEMP% -
+# иначе чистка TEMP теряет золотой файл, и на другой машине тест
+# невоспроизводим.
+HERE = os.path.dirname(os.path.abspath(__file__))
+REF_DIR = os.path.join(HERE, 'tests', 'ref')
+SAMPLES = os.path.join(REF_DIR, 'kc_samples.txt')
+REF = os.path.join(REF_DIR, 'kc_state_ref.txt')
 
 # секции, которые умеет parse_line - для отчёта о покрытии
 KNOWN_SECTIONS = ['sel', 'ps', 'as', 'crown', 'gc', 'camps', 'ports', 'stat',
@@ -80,6 +84,7 @@ def collect_samples():
         pass
     seen = set(real)
     extra = [l for l in SYNTHETIC if l not in seen]
+    os.makedirs(os.path.dirname(SAMPLES), exist_ok=True)
     with io.open(SAMPLES, 'w', encoding='utf-8') as f:
         f.write('\n'.join(real + extra) + '\n')
     return real, extra
@@ -143,6 +148,22 @@ def main():
 
     if mode == 'status':
         return 0 if coverage() else 1
+
+    if mode == 'ref':
+        # C19: не снимаем эталон на грязном дереве (узаконил бы поломку)
+        kc_common.require_clean_git(HERE, 'снятие эталона difftest')
+
+    # C20: без реальных строк (kcdbg недоступен) тест собрал бы только
+    # 21 синтетическую строку и мог бы дать «зелёный» без реальных
+    # данных - п.13 ждёт ~336. Явный КРАСНЫЙ, а не тихий пропуск.
+    samples = load_samples()
+    syn = set(SYNTHETIC)
+    real = [l for l in samples if l not in syn]
+    if not real and os.environ.get('KCBOT_REF_FORCE') != '1':
+        print('КРАСНЫЙ ПРОГОН: реальных строк 0 (kcdbg недоступен) - '
+              'сравнение без реальных данных запрещено (п.13 ждёт ~336). '
+              'Образцы: %s' % SAMPLES)
+        return 1
 
     states, bad = dump_states()
 

@@ -1,0 +1,1199 @@
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 0 case=0 p=Payable(Merchant,4,-140.3,Merchant(Clone))
+   state phase=pay started=0.15 purse0=0 target=Payable(Merchant,4,-140.3,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=-4.75 last_px='-32.0' still=-9.75 black=[] fail_tree=0 fail_buy=0 sel='None' purse=0 ps=None
+stop_move
+-- frame 1 case=1 p=Payable(Merchant,4,-140.2,Merchant(Clone))
+   state phase=pay started=0.40 purse0=0 target=Payable(Merchant,4,-140.2,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=-4.50 last_px='-32.0' still=0.50 black=[] fail_tree=0 fail_buy=0 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Merchant @-140.1 -> -139.60 sel=None
+-- frame 2 case=2 p=Payable(Merchant,4,-140.1,Merchant(Clone))
+   state phase=pay started=0.65 purse0=0 target=Payable(Merchant,4,-140.1,Merchant(Clone)) scan_x=-139.600 scan_i=1 scan_t=0.00 since=-4.25 last_px='-32.0' still=-9.25 black=[] fail_tree=0 fail_buy=0 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Merchant @-139.9
+finish_pay Payable(Merchant,4,-139.9,Merchant(Clone))
+-- frame 3 case=3 p=Payable(Merchant,4,-139.9,Merchant(Clone))
+   state phase=pay started=0.90 purse0=0 target=Payable(Merchant,4,-139.9,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=-9.00 last_px='-32.0' still=-9.00 black=[('Merchant@-140', 6.0)] fail_tree=0 fail_buy=1 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Merchant price=4 purse=5
+-- frame 4 case=4 p=Payable(Merchant,4,-139.8,Merchant(Clone))
+   state phase=hold started=1.25 purse0=5 target=Payable(Merchant,4,-139.8,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=-3.75 last_px='-32.0' still=-8.75 black=[('Merchant@-140', 6.0)] fail_tree=0 fail_buy=1 sel='Payable(Merchant,4,-139.8,Merchant(Clone))' purse=5 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+-- frame 5 case=5 p=Payable(Merchant,4,-139.7,Merchant(Clone))
+   state phase=pay started=1.40 purse0=0 target=Payable(Merchant,4,-139.7,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=-3.50 last_px='-32.0' still=-8.50 black=[('Merchant@-140', 6.0)] fail_tree=0 fail_buy=1 sel='Payable(Merchant,4,-139.7,Merchant(Clone))' purse=0 ps=None
+stop_move
+-- frame 6 case=6 p=Payable(Merchant,4,-139.6,Merchant(Clone))
+   state phase=pay started=1.65 purse0=0 target=Payable(Merchant,4,-139.6,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=-3.25 last_px='-32.0' still=-8.25 black=[('Merchant@-140', 6.0)] fail_tree=0 fail_buy=1 sel='Payable(Merchant,4,-139.6,Merchant(Clone))' purse=0 ps=Holding
+-- frame 7 case=7 p=Payable(Merchant,4,-139.4,Merchant(Clone))
+   state phase=hold started=1.90 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=-3.00 last_px='-32.0' still=-8.00 black=[('Merchant@-140', 6.0)] fail_tree=0 fail_buy=1 sel='None' purse=0 ps=None
+finish_pay Payable(Merchant,4,-139.3,Merchant(Clone))
+-- frame 8 case=8 p=Payable(Merchant,4,-139.3,Merchant(Clone))
+   state phase=hold started=-7.75 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=-2.75 last_px='-32.0' still=-7.75 black=[('Merchant@-140', 6.0)] fail_tree=0 fail_buy=1 sel='None' purse=0 ps=None
+note pay_timeout | Merchant 4
+finish_pay Payable(Merchant,4,-139.2,Merchant(Clone))
+-- frame 9 case=9 p=Payable(Merchant,4,-139.2,Merchant(Clone))
+   state phase=hold started=-997.50 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=-2.50 last_px='-32.0' still=-7.50 black=[('Merchant@-140', 6.0)] fail_tree=0 fail_buy=1 sel='None' purse=0 ps=Holding
+-- frame 10 case=10 p=Payable(Merchant,4,-139.1,Merchant(Clone))
+   state phase=hold started=2.65 purse0=0 target=Payable(Steed,3,-227.6,Horse Fast(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=-2.25 last_px='-32.0' still=-7.25 black=[('Merchant@-140', 6.0)] fail_tree=0 fail_buy=1 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 11 case=11 p=Payable(Merchant,4,-139.0,Merchant(Clone))
+   state phase=pay started=2.90 purse0=0 target=Payable(Merchant,4,-139.0,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=-2.00 last_px='-32.0' still=-7.00 black=[('Merchant@-140', 6.0)] fail_tree=0 fail_buy=1 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Merchant
+-- frame 12 case=12 p=Payable(Merchant,4,-138.8,Merchant(Clone))
+   state phase=pay started=3.15 purse0=0 target=Payable(Merchant,4,-138.8,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=-1.75 last_px='-32.0' still=3.25 black=[('Merchant@-140', 6.0)] fail_tree=0 fail_buy=1 sel='None' purse=0 ps=None
+stop_move
+-- frame 13 case=13 p=Payable(Merchant,4,-138.7,Merchant(Clone))
+   state phase=pay started=3.40 purse0=0 target=Payable(Merchant,4,-138.7,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=2.50 last_px='-32.0' still=-6.50 black=[('Merchant@-140', 6.0)] fail_tree=0 fail_buy=1 sel='Payable(Merchant,4,-138.7,Merchant(Clone))' purse=5 ps=None
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 14 case=0 p=Payable(Merchant,4,-138.6,Merchant(Clone))
+   state phase=pay started=3.65 purse0=0 target=Payable(Merchant,4,-138.6,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=-1.25 last_px='-32.0' still=-6.25 black=[('Merchant@-140', 6.0)] fail_tree=0 fail_buy=1 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+-- frame 15 case=1 p=Payable(Merchant,4,-138.5,Merchant(Clone))
+   state phase=pay started=3.90 purse0=0 target=Payable(Merchant,4,-138.5,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=-1.00 last_px='-32.0' still=4.00 black=[('Merchant@-140', 6.0)] fail_tree=0 fail_buy=1 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Merchant @-138.3 -> -137.80 sel=None
+-- frame 16 case=2 p=Payable(Merchant,4,-138.3,Merchant(Clone))
+   state phase=pay started=4.15 purse0=0 target=Payable(Merchant,4,-138.3,Merchant(Clone)) scan_x=-137.800 scan_i=1 scan_t=0.00 since=-0.75 last_px='-32.0' still=-5.75 black=[('Merchant@-140', 6.0)] fail_tree=0 fail_buy=1 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Merchant @-138.2
+finish_pay Payable(Merchant,4,-138.2,Merchant(Clone))
+-- frame 17 case=3 p=Payable(Merchant,4,-138.2,Merchant(Clone))
+   state phase=pay started=4.40 purse0=0 target=Payable(Merchant,4,-138.2,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=-5.50 last_px='-32.0' still=-5.50 black=[('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=2 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Merchant price=4 purse=5
+-- frame 18 case=4 p=Payable(Merchant,4,-138.1,Merchant(Clone))
+   state phase=hold started=4.75 purse0=5 target=Payable(Merchant,4,-138.1,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=-0.25 last_px='-32.0' still=-5.25 black=[('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=2 sel='Payable(Merchant,4,-138.1,Merchant(Clone))' purse=5 ps=None
+stop_move
+-- frame 19 case=5 p=Payable(Merchant,4,-138.0,Merchant(Clone))
+   state phase=pay started=4.90 purse0=0 target=Payable(Merchant,4,-138.0,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=0.00 last_px='-32.0' still=-5.00 black=[('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=2 sel='Payable(Merchant,4,-138.0,Merchant(Clone))' purse=0 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+-- frame 20 case=6 p=Payable(Merchant,4,-137.9,Merchant(Clone))
+   state phase=pay started=5.15 purse0=0 target=Payable(Merchant,4,-137.9,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=0.25 last_px='-32.0' still=-4.75 black=[('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=2 sel='Payable(Merchant,4,-137.9,Merchant(Clone))' purse=0 ps=Holding
+-- frame 21 case=7 p=Payable(Merchant,4,-137.7,Merchant(Clone))
+   state phase=hold started=5.40 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=0.50 last_px='-32.0' still=-4.50 black=[('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=2 sel='None' purse=0 ps=None
+finish_pay Payable(Merchant,4,-137.6,Merchant(Clone))
+-- frame 22 case=8 p=Payable(Merchant,4,-137.6,Merchant(Clone))
+   state phase=hold started=-4.25 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=0.75 last_px='-32.0' still=-4.25 black=[('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=2 sel='None' purse=0 ps=None
+note pay_timeout | Merchant 4
+finish_pay Payable(Merchant,4,-137.5,Merchant(Clone))
+-- frame 23 case=9 p=Payable(Merchant,4,-137.5,Merchant(Clone))
+   state phase=hold started=-994.00 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=1.00 last_px='-32.0' still=-4.00 black=[('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=2 sel='None' purse=0 ps=Holding
+-- frame 24 case=10 p=Payable(Merchant,4,-137.4,Merchant(Clone))
+   state phase=hold started=6.15 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=1.25 last_px='-32.0' still=-3.75 black=[('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=2 sel='None' purse=0 ps=Transaction
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 25 case=11 p=Payable(Merchant,4,-137.2,Merchant(Clone))
+   state phase=pay started=6.40 purse0=0 target=Payable(Merchant,4,-137.2,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=1.50 last_px='-32.0' still=-3.50 black=[('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=2 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Merchant
+-- frame 26 case=12 p=Payable(Merchant,4,-137.1,Merchant(Clone))
+   state phase=pay started=6.65 purse0=0 target=Payable(Merchant,4,-137.1,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=1.75 last_px='-32.0' still=6.75 black=[('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=2 sel='None' purse=0 ps=None
+stop_move
+-- frame 27 case=13 p=Payable(Merchant,4,-137.0,Merchant(Clone))
+   state phase=pay started=6.90 purse0=0 target=Payable(Merchant,4,-137.0,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=6.00 last_px='-32.0' still=-3.00 black=[('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=2 sel='Payable(Merchant,4,-137.0,Merchant(Clone))' purse=5 ps=None
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 28 case=0 p=Payable(Merchant,4,-136.9,Merchant(Clone))
+   state phase=pay started=7.15 purse0=0 target=Payable(Merchant,4,-136.9,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=2.25 last_px='-32.0' still=-2.75 black=[('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=2 sel='None' purse=0 ps=None
+stop_move
+-- frame 29 case=1 p=Payable(Merchant,4,-136.8,Merchant(Clone))
+   state phase=pay started=7.40 purse0=0 target=Payable(Merchant,4,-136.8,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=2.50 last_px='-32.0' still=7.50 black=[('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=2 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+note pay_scan | Merchant @-136.6 -> -136.10 sel=None
+-- frame 30 case=2 p=Payable(Merchant,4,-136.6,Merchant(Clone))
+   state phase=pay started=7.65 purse0=0 target=Payable(Merchant,4,-136.6,Merchant(Clone)) scan_x=-136.100 scan_i=1 scan_t=0.00 since=2.75 last_px='-32.0' still=-2.25 black=[('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=2 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Merchant @-136.5
+finish_pay Payable(Merchant,4,-136.5,Merchant(Clone))
+-- frame 31 case=3 p=Payable(Merchant,4,-136.5,Merchant(Clone))
+   state phase=pay started=7.90 purse0=0 target=Payable(Merchant,4,-136.5,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=-2.00 last_px='-32.0' still=-2.00 black=[('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=3 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Merchant price=4 purse=5
+-- frame 32 case=4 p=Payable(Merchant,4,-136.4,Merchant(Clone))
+   state phase=hold started=8.25 purse0=5 target=Payable(Merchant,4,-136.4,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=3.25 last_px='-32.0' still=-1.75 black=[('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=3 sel='Payable(Merchant,4,-136.4,Merchant(Clone))' purse=5 ps=None
+stop_move
+-- frame 33 case=5 p=Payable(Merchant,4,-136.3,Merchant(Clone))
+   state phase=pay started=8.40 purse0=0 target=Payable(Merchant,4,-136.3,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=3.50 last_px='-32.0' still=-1.50 black=[('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=3 sel='Payable(Merchant,4,-136.3,Merchant(Clone))' purse=0 ps=None
+stop_move
+-- frame 34 case=6 p=Payable(Merchant,4,-136.2,Merchant(Clone))
+   state phase=pay started=8.65 purse0=0 target=Payable(Merchant,4,-136.2,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=3.75 last_px='-32.0' still=-1.25 black=[('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=3 sel='Payable(Merchant,4,-136.2,Merchant(Clone))' purse=0 ps=Holding
+-- frame 35 case=7 p=Payable(Merchant,4,-136.0,Merchant(Clone))
+   state phase=hold started=8.90 purse0=0 target=Payable(Steed,3,-227.6,Horse Fast(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=4.00 last_px='-32.0' still=-1.00 black=[('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=3 sel='None' purse=0 ps=None
+finish_pay Payable(Merchant,4,-135.9,Merchant(Clone))
+-- frame 36 case=8 p=Payable(Merchant,4,-135.9,Merchant(Clone))
+   state phase=hold started=-0.75 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=4.25 last_px='-32.0' still=-0.75 black=[('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=3 sel='None' purse=0 ps=None
+note pay_timeout | Merchant 4
+finish_pay Payable(Merchant,4,-135.8,Merchant(Clone))
+-- frame 37 case=9 p=Payable(Merchant,4,-135.8,Merchant(Clone))
+   state phase=hold started=-990.50 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=4.50 last_px='-32.0' still=-0.50 black=[('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=3 sel='None' purse=0 ps=Holding
+-- frame 38 case=10 p=Payable(Merchant,4,-135.7,Merchant(Clone))
+   state phase=hold started=9.65 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=4.75 last_px='-32.0' still=-0.25 black=[('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=3 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 39 case=11 p=Payable(Merchant,4,-135.6,Merchant(Clone))
+   state phase=pay started=9.90 purse0=0 target=Payable(Merchant,4,-135.6,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=5.00 last_px='-32.0' still=0.00 black=[('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=3 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+note task | PAY stop, ждём кружки Merchant
+-- frame 40 case=12 p=Payable(Merchant,4,-135.4,Merchant(Clone))
+   state phase=pay started=10.15 purse0=0 target=Payable(Merchant,4,-135.4,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=5.25 last_px='-32.0' still=10.25 black=[('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=3 sel='None' purse=0 ps=None
+stop_move
+-- frame 41 case=13 p=Payable(Merchant,4,-135.3,Merchant(Clone))
+   state phase=pay started=10.40 purse0=0 target=Payable(Merchant,4,-135.3,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=9.50 last_px='-32.0' still=0.50 black=[('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=3 sel='Payable(Merchant,4,-135.3,Merchant(Clone))' purse=5 ps=None
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 42 case=0 p=Payable(Merchant,4,-135.2,Merchant(Clone))
+   state phase=pay started=10.65 purse0=0 target=Payable(Merchant,4,-135.2,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=5.75 last_px='-32.0' still=0.75 black=[('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=3 sel='None' purse=0 ps=None
+stop_move
+-- frame 43 case=1 p=Payable(Merchant,4,-135.1,Merchant(Clone))
+   state phase=pay started=10.90 purse0=0 target=Payable(Merchant,4,-135.1,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=6.00 last_px='-32.0' still=11.00 black=[('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=3 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Merchant @-134.9 -> -134.40 sel=None
+-- frame 44 case=2 p=Payable(Merchant,4,-134.9,Merchant(Clone))
+   state phase=pay started=11.15 purse0=0 target=Payable(Merchant,4,-134.9,Merchant(Clone)) scan_x=-134.400 scan_i=1 scan_t=0.00 since=6.25 last_px='-32.0' still=1.25 black=[('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=3 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+note pay_giveup | Merchant @-134.8
+finish_pay Payable(Merchant,4,-134.8,Merchant(Clone))
+-- frame 45 case=3 p=Payable(Merchant,4,-134.8,Merchant(Clone))
+   state phase=pay started=11.40 purse0=0 target=Payable(Merchant,4,-134.8,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=1.50 last_px='-32.0' still=1.50 black=[('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=4 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Merchant price=4 purse=5
+-- frame 46 case=4 p=Payable(Merchant,4,-134.7,Merchant(Clone))
+   state phase=hold started=11.75 purse0=5 target=Payable(Merchant,4,-134.7,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=6.75 last_px='-32.0' still=1.75 black=[('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=4 sel='Payable(Merchant,4,-134.7,Merchant(Clone))' purse=5 ps=None
+stop_move
+-- frame 47 case=5 p=Payable(Merchant,4,-134.6,Merchant(Clone))
+   state phase=pay started=11.90 purse0=0 target=Payable(Merchant,4,-134.6,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=7.00 last_px='-32.0' still=2.00 black=[('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=4 sel='Payable(Merchant,4,-134.6,Merchant(Clone))' purse=0 ps=None
+stop_move
+-- frame 48 case=6 p=Payable(Merchant,4,-134.5,Merchant(Clone))
+   state phase=pay started=12.15 purse0=0 target=Payable(Merchant,4,-134.5,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=7.25 last_px='-32.0' still=2.25 black=[('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=4 sel='Payable(Merchant,4,-134.5,Merchant(Clone))' purse=0 ps=Holding
+-- frame 49 case=7 p=Payable(Merchant,4,-134.3,Merchant(Clone))
+   state phase=hold started=12.40 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=7.50 last_px='-32.0' still=2.50 black=[('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=4 sel='None' purse=0 ps=None
+finish_pay Payable(Merchant,4,-134.2,Merchant(Clone))
+-- frame 50 case=8 p=Payable(Merchant,4,-134.2,Merchant(Clone))
+   state phase=hold started=2.75 purse0=0 target=Payable(Steed,3,-227.6,Horse Fast(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=7.75 last_px='-32.0' still=2.75 black=[('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=4 sel='None' purse=0 ps=None
+note pay_timeout | Merchant 4
+finish_pay Payable(Merchant,4,-134.1,Merchant(Clone))
+-- frame 51 case=9 p=Payable(Merchant,4,-134.1,Merchant(Clone))
+   state phase=hold started=-987.00 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=8.00 last_px='-32.0' still=3.00 black=[('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=4 sel='None' purse=0 ps=Holding
+-- frame 52 case=10 p=Payable(Merchant,4,-134.0,Merchant(Clone))
+   state phase=hold started=13.15 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=8.25 last_px='-32.0' still=3.25 black=[('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=4 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 53 case=11 p=Payable(Merchant,4,-133.9,Merchant(Clone))
+   state phase=pay started=13.40 purse0=0 target=Payable(Merchant,4,-133.9,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=8.50 last_px='-32.0' still=3.50 black=[('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=4 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Merchant
+-- frame 54 case=12 p=Payable(Merchant,4,-133.7,Merchant(Clone))
+   state phase=pay started=13.65 purse0=0 target=Payable(Merchant,4,-133.7,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=8.75 last_px='-32.0' still=13.75 black=[('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=4 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+-- frame 55 case=13 p=Payable(Merchant,4,-133.6,Merchant(Clone))
+   state phase=pay started=13.90 purse0=0 target=Payable(Merchant,4,-133.6,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=13.00 last_px='-32.0' still=4.00 black=[('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=4 sel='Payable(Merchant,4,-133.6,Merchant(Clone))' purse=5 ps=None
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 56 case=0 p=Payable(Merchant,4,-133.5,Merchant(Clone))
+   state phase=pay started=14.15 purse0=0 target=Payable(Merchant,4,-133.5,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=9.25 last_px='-32.0' still=4.25 black=[('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=4 sel='None' purse=0 ps=None
+stop_move
+-- frame 57 case=1 p=Payable(Merchant,4,-133.4,Merchant(Clone))
+   state phase=pay started=14.40 purse0=0 target=Payable(Merchant,4,-133.4,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=9.50 last_px='-32.0' still=14.50 black=[('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=4 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Merchant @-133.2 -> -132.70 sel=None
+-- frame 58 case=2 p=Payable(Merchant,4,-133.2,Merchant(Clone))
+   state phase=pay started=14.65 purse0=0 target=Payable(Merchant,4,-133.2,Merchant(Clone)) scan_x=-132.700 scan_i=1 scan_t=0.00 since=9.75 last_px='-32.0' still=4.75 black=[('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=4 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Merchant @-133.1
+finish_pay Payable(Merchant,4,-133.1,Merchant(Clone))
+-- frame 59 case=3 p=Payable(Merchant,4,-133.1,Merchant(Clone))
+   state phase=pay started=14.90 purse0=0 target=Payable(Merchant,4,-133.1,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=5.00 last_px='-32.0' still=5.00 black=[('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=5 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+note task | PAY Merchant price=4 purse=5
+-- frame 60 case=4 p=Payable(Merchant,4,-133.0,Merchant(Clone))
+   state phase=hold started=15.25 purse0=5 target=Payable(Merchant,4,-133.0,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=10.25 last_px='-32.0' still=5.25 black=[('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=5 sel='Payable(Merchant,4,-133.0,Merchant(Clone))' purse=5 ps=None
+stop_move
+-- frame 61 case=5 p=Payable(Merchant,4,-132.9,Merchant(Clone))
+   state phase=pay started=15.40 purse0=0 target=Payable(Merchant,4,-132.9,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=10.50 last_px='-32.0' still=5.50 black=[('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=5 sel='Payable(Merchant,4,-132.9,Merchant(Clone))' purse=0 ps=None
+stop_move
+-- frame 62 case=6 p=Payable(Merchant,4,-132.8,Merchant(Clone))
+   state phase=pay started=15.65 purse0=0 target=Payable(Merchant,4,-132.8,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=10.75 last_px='-32.0' still=5.75 black=[('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=5 sel='Payable(Merchant,4,-132.8,Merchant(Clone))' purse=0 ps=Holding
+-- frame 63 case=7 p=Payable(Merchant,4,-132.6,Merchant(Clone))
+   state phase=hold started=15.90 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=11.00 last_px='-32.0' still=6.00 black=[('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=5 sel='None' purse=0 ps=None
+finish_pay Payable(Merchant,4,-132.5,Merchant(Clone))
+-- frame 64 case=8 p=Payable(Merchant,4,-132.5,Merchant(Clone))
+   state phase=hold started=6.25 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=11.25 last_px='-32.0' still=6.25 black=[('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=5 sel='None' purse=0 ps=None
+note pay_timeout | Merchant 4
+finish_pay Payable(Merchant,4,-132.4,Merchant(Clone))
+-- frame 65 case=9 p=Payable(Merchant,4,-132.4,Merchant(Clone))
+   state phase=hold started=-983.50 purse0=0 target=Payable(Steed,3,-227.6,Horse Fast(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=11.50 last_px='-32.0' still=6.50 black=[('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=5 sel='None' purse=0 ps=Holding
+-- frame 66 case=10 p=Payable(Merchant,4,-132.3,Merchant(Clone))
+   state phase=hold started=16.65 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=11.75 last_px='-32.0' still=6.75 black=[('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=5 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 67 case=11 p=Payable(Merchant,4,-132.2,Merchant(Clone))
+   state phase=pay started=16.90 purse0=0 target=Payable(Merchant,4,-132.2,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=12.00 last_px='-32.0' still=7.00 black=[('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=5 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Merchant
+-- frame 68 case=12 p=Payable(Merchant,4,-132.0,Merchant(Clone))
+   state phase=pay started=17.15 purse0=0 target=Payable(Merchant,4,-132.0,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=12.25 last_px='-32.0' still=17.25 black=[('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=5 sel='None' purse=0 ps=None
+stop_move
+-- frame 69 case=13 p=Payable(Merchant,4,-131.9,Merchant(Clone))
+   state phase=pay started=17.40 purse0=0 target=Payable(Merchant,4,-131.9,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=16.50 last_px='-32.0' still=7.50 black=[('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=5 sel='Payable(Merchant,4,-131.9,Merchant(Clone))' purse=5 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 70 case=0 p=Payable(Merchant,4,-131.8,Merchant(Clone))
+   state phase=pay started=17.65 purse0=0 target=Payable(Merchant,4,-131.8,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=12.75 last_px='-32.0' still=7.75 black=[('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=5 sel='None' purse=0 ps=None
+stop_move
+-- frame 71 case=1 p=Payable(Merchant,4,-131.7,Merchant(Clone))
+   state phase=pay started=17.90 purse0=0 target=Payable(Merchant,4,-131.7,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=13.00 last_px='-32.0' still=18.00 black=[('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=5 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Merchant @-131.5 -> -131.00 sel=None
+-- frame 72 case=2 p=Payable(Merchant,4,-131.5,Merchant(Clone))
+   state phase=pay started=18.15 purse0=0 target=Payable(Merchant,4,-131.5,Merchant(Clone)) scan_x=-131.000 scan_i=1 scan_t=0.00 since=13.25 last_px='-32.0' still=8.25 black=[('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=5 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Merchant @-131.4
+finish_pay Payable(Merchant,4,-131.4,Merchant(Clone))
+-- frame 73 case=3 p=Payable(Merchant,4,-131.4,Merchant(Clone))
+   state phase=pay started=18.40 purse0=0 target=Payable(Merchant,4,-131.4,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=8.50 last_px='-32.0' still=8.50 black=[('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=6 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Merchant price=4 purse=5
+-- frame 74 case=4 p=Payable(Merchant,4,-131.3,Merchant(Clone))
+   state phase=hold started=18.75 purse0=5 target=Payable(Merchant,4,-131.3,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=13.75 last_px='-32.0' still=8.75 black=[('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=6 sel='Payable(Merchant,4,-131.3,Merchant(Clone))' purse=5 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+-- frame 75 case=5 p=Payable(Merchant,4,-131.2,Merchant(Clone))
+   state phase=pay started=18.90 purse0=0 target=Payable(Merchant,4,-131.2,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=14.00 last_px='-32.0' still=9.00 black=[('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=6 sel='Payable(Merchant,4,-131.2,Merchant(Clone))' purse=0 ps=None
+stop_move
+-- frame 76 case=6 p=Payable(Merchant,4,-131.1,Merchant(Clone))
+   state phase=pay started=19.15 purse0=0 target=Payable(Merchant,4,-131.1,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=14.25 last_px='-32.0' still=9.25 black=[('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=6 sel='Payable(Merchant,4,-131.1,Merchant(Clone))' purse=0 ps=Holding
+-- frame 77 case=7 p=Payable(Merchant,4,-130.9,Merchant(Clone))
+   state phase=hold started=19.40 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=14.50 last_px='-32.0' still=9.50 black=[('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=6 sel='None' purse=0 ps=None
+finish_pay Payable(Merchant,4,-130.8,Merchant(Clone))
+-- frame 78 case=8 p=Payable(Merchant,4,-130.8,Merchant(Clone))
+   state phase=hold started=9.75 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=14.75 last_px='-32.0' still=9.75 black=[('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=6 sel='None' purse=0 ps=None
+note pay_timeout | Merchant 4
+finish_pay Payable(Merchant,4,-130.7,Merchant(Clone))
+-- frame 79 case=9 p=Payable(Merchant,4,-130.7,Merchant(Clone))
+   state phase=hold started=-980.00 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=15.00 last_px='-32.0' still=10.00 black=[('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=6 sel='None' purse=0 ps=Holding
+-- frame 80 case=10 p=Payable(Merchant,4,-130.6,Merchant(Clone))
+   state phase=hold started=20.15 purse0=0 target=Payable(Steed,3,-227.6,Horse Fast(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=15.25 last_px='-32.0' still=10.25 black=[('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=6 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 81 case=11 p=Payable(Merchant,4,-130.5,Merchant(Clone))
+   state phase=pay started=20.40 purse0=0 target=Payable(Merchant,4,-130.5,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=15.50 last_px='-32.0' still=10.50 black=[('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=6 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Merchant
+-- frame 82 case=12 p=Payable(Merchant,4,-130.3,Merchant(Clone))
+   state phase=pay started=20.65 purse0=0 target=Payable(Merchant,4,-130.3,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=15.75 last_px='-32.0' still=20.75 black=[('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=6 sel='None' purse=0 ps=None
+stop_move
+-- frame 83 case=13 p=Payable(Merchant,4,-130.2,Merchant(Clone))
+   state phase=pay started=20.90 purse0=0 target=Payable(Merchant,4,-130.2,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=20.00 last_px='-32.0' still=11.00 black=[('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=6 sel='Payable(Merchant,4,-130.2,Merchant(Clone))' purse=5 ps=None
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 84 case=0 p=Payable(Merchant,4,-130.1,Merchant(Clone))
+   state phase=pay started=21.15 purse0=0 target=Payable(Merchant,4,-130.1,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=16.25 last_px='-32.0' still=11.25 black=[('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=6 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+-- frame 85 case=1 p=Payable(Merchant,4,-130.0,Merchant(Clone))
+   state phase=pay started=21.40 purse0=0 target=Payable(Merchant,4,-130.0,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=16.50 last_px='-32.0' still=21.50 black=[('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=6 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Merchant @-129.8 -> -129.30 sel=None
+-- frame 86 case=2 p=Payable(Merchant,4,-129.8,Merchant(Clone))
+   state phase=pay started=21.65 purse0=0 target=Payable(Merchant,4,-129.8,Merchant(Clone)) scan_x=-129.300 scan_i=1 scan_t=0.00 since=16.75 last_px='-32.0' still=11.75 black=[('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=6 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Merchant @-129.7
+finish_pay Payable(Merchant,4,-129.7,Merchant(Clone))
+-- frame 87 case=3 p=Payable(Merchant,4,-129.7,Merchant(Clone))
+   state phase=pay started=21.90 purse0=0 target=Payable(Merchant,4,-129.7,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=12.00 last_px='-32.0' still=12.00 black=[('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=7 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Merchant price=4 purse=5
+-- frame 88 case=4 p=Payable(Merchant,4,-129.6,Merchant(Clone))
+   state phase=hold started=22.25 purse0=5 target=Payable(Merchant,4,-129.6,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=17.25 last_px='-32.0' still=12.25 black=[('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=7 sel='Payable(Merchant,4,-129.6,Merchant(Clone))' purse=5 ps=None
+stop_move
+-- frame 89 case=5 p=Payable(Merchant,4,-129.5,Merchant(Clone))
+   state phase=pay started=22.40 purse0=0 target=Payable(Merchant,4,-129.5,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=17.50 last_px='-32.0' still=12.50 black=[('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=7 sel='Payable(Merchant,4,-129.5,Merchant(Clone))' purse=0 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+-- frame 90 case=6 p=Payable(Merchant,4,-129.4,Merchant(Clone))
+   state phase=pay started=22.65 purse0=0 target=Payable(Merchant,4,-129.4,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=17.75 last_px='-32.0' still=12.75 black=[('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=7 sel='Payable(Merchant,4,-129.4,Merchant(Clone))' purse=0 ps=Holding
+-- frame 91 case=7 p=Payable(Merchant,4,-129.2,Merchant(Clone))
+   state phase=hold started=22.90 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=18.00 last_px='-32.0' still=13.00 black=[('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=7 sel='None' purse=0 ps=None
+finish_pay Payable(Merchant,4,-129.1,Merchant(Clone))
+-- frame 92 case=8 p=Payable(Merchant,4,-129.1,Merchant(Clone))
+   state phase=hold started=13.25 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=18.25 last_px='-32.0' still=13.25 black=[('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=7 sel='None' purse=0 ps=None
+note pay_timeout | Merchant 4
+finish_pay Payable(Merchant,4,-129.0,Merchant(Clone))
+-- frame 93 case=9 p=Payable(Merchant,4,-129.0,Merchant(Clone))
+   state phase=hold started=-976.50 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=18.50 last_px='-32.0' still=13.50 black=[('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=7 sel='None' purse=0 ps=Holding
+-- frame 94 case=10 p=Payable(Merchant,4,-128.9,Merchant(Clone))
+   state phase=hold started=23.65 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=18.75 last_px='-32.0' still=13.75 black=[('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=7 sel='None' purse=0 ps=Transaction
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 95 case=11 p=Payable(Merchant,4,-128.7,Merchant(Clone))
+   state phase=pay started=23.90 purse0=0 target=Payable(Merchant,4,-128.7,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=19.00 last_px='-32.0' still=14.00 black=[('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=7 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Merchant
+-- frame 96 case=12 p=Payable(Merchant,4,-128.6,Merchant(Clone))
+   state phase=pay started=24.15 purse0=0 target=Payable(Merchant,4,-128.6,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=19.25 last_px='-32.0' still=24.25 black=[('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=7 sel='None' purse=0 ps=None
+stop_move
+-- frame 97 case=13 p=Payable(Merchant,4,-128.5,Merchant(Clone))
+   state phase=pay started=24.40 purse0=0 target=Payable(Merchant,4,-128.5,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=23.50 last_px='-32.0' still=14.50 black=[('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=7 sel='Payable(Merchant,4,-128.5,Merchant(Clone))' purse=5 ps=None
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 98 case=0 p=Payable(Merchant,4,-128.4,Merchant(Clone))
+   state phase=pay started=24.65 purse0=0 target=Payable(Merchant,4,-128.4,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=19.75 last_px='-32.0' still=14.75 black=[('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=7 sel='None' purse=0 ps=None
+stop_move
+-- frame 99 case=1 p=Payable(Merchant,4,-128.3,Merchant(Clone))
+   state phase=pay started=24.90 purse0=0 target=Payable(Merchant,4,-128.3,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=20.00 last_px='-32.0' still=25.00 black=[('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=7 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+note pay_scan | Merchant @-128.1 -> -127.60 sel=None
+-- frame 100 case=2 p=Payable(Merchant,4,-128.1,Merchant(Clone))
+   state phase=pay started=25.15 purse0=0 target=Payable(Merchant,4,-128.1,Merchant(Clone)) scan_x=-127.600 scan_i=1 scan_t=0.00 since=20.25 last_px='-32.0' still=15.25 black=[('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=7 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Merchant @-128.0
+finish_pay Payable(Merchant,4,-128.0,Merchant(Clone))
+-- frame 101 case=3 p=Payable(Merchant,4,-128.0,Merchant(Clone))
+   state phase=pay started=25.40 purse0=0 target=Payable(Merchant,4,-128.0,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=15.50 last_px='-32.0' still=15.50 black=[('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=8 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Merchant price=4 purse=5
+-- frame 102 case=4 p=Payable(Merchant,4,-127.9,Merchant(Clone))
+   state phase=hold started=25.75 purse0=5 target=Payable(Merchant,4,-127.9,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=20.75 last_px='-32.0' still=15.75 black=[('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=8 sel='Payable(Merchant,4,-127.9,Merchant(Clone))' purse=5 ps=None
+stop_move
+-- frame 103 case=5 p=Payable(Merchant,4,-127.8,Merchant(Clone))
+   state phase=pay started=25.90 purse0=0 target=Payable(Merchant,4,-127.8,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=21.00 last_px='-32.0' still=16.00 black=[('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=8 sel='Payable(Merchant,4,-127.8,Merchant(Clone))' purse=0 ps=None
+stop_move
+-- frame 104 case=6 p=Payable(Merchant,4,-127.7,Merchant(Clone))
+   state phase=pay started=26.15 purse0=0 target=Payable(Merchant,4,-127.7,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=21.25 last_px='-32.0' still=16.25 black=[('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=8 sel='Payable(Merchant,4,-127.7,Merchant(Clone))' purse=0 ps=Holding
+-- frame 105 case=7 p=Payable(Merchant,4,-127.5,Merchant(Clone))
+   state phase=hold started=26.40 purse0=0 target=Payable(Steed,3,-227.6,Horse Fast(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=21.50 last_px='-32.0' still=16.50 black=[('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=8 sel='None' purse=0 ps=None
+finish_pay Payable(Merchant,4,-127.4,Merchant(Clone))
+-- frame 106 case=8 p=Payable(Merchant,4,-127.4,Merchant(Clone))
+   state phase=hold started=16.75 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=21.75 last_px='-32.0' still=16.75 black=[('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=8 sel='None' purse=0 ps=None
+note pay_timeout | Merchant 4
+finish_pay Payable(Merchant,4,-127.3,Merchant(Clone))
+-- frame 107 case=9 p=Payable(Merchant,4,-127.3,Merchant(Clone))
+   state phase=hold started=-973.00 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=22.00 last_px='-32.0' still=17.00 black=[('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=8 sel='None' purse=0 ps=Holding
+-- frame 108 case=10 p=Payable(Merchant,4,-127.2,Merchant(Clone))
+   state phase=hold started=27.15 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=22.25 last_px='-32.0' still=17.25 black=[('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=8 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 109 case=11 p=Payable(Merchant,4,-127.0,Merchant(Clone))
+   state phase=pay started=27.40 purse0=0 target=Payable(Merchant,4,-127.0,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=22.50 last_px='-32.0' still=17.50 black=[('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=8 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+note task | PAY stop, ждём кружки Merchant
+-- frame 110 case=12 p=Payable(Merchant,4,-126.9,Merchant(Clone))
+   state phase=pay started=27.65 purse0=0 target=Payable(Merchant,4,-126.9,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=22.75 last_px='-32.0' still=27.75 black=[('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=8 sel='None' purse=0 ps=None
+stop_move
+-- frame 111 case=13 p=Payable(Merchant,4,-126.8,Merchant(Clone))
+   state phase=pay started=27.90 purse0=0 target=Payable(Merchant,4,-126.8,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=27.00 last_px='-32.0' still=18.00 black=[('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=8 sel='Payable(Merchant,4,-126.8,Merchant(Clone))' purse=5 ps=None
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 112 case=0 p=Payable(Merchant,4,-126.7,Merchant(Clone))
+   state phase=pay started=28.15 purse0=0 target=Payable(Merchant,4,-126.7,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=23.25 last_px='-32.0' still=18.25 black=[('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=8 sel='None' purse=0 ps=None
+stop_move
+-- frame 113 case=1 p=Payable(Merchant,4,-126.6,Merchant(Clone))
+   state phase=pay started=28.40 purse0=0 target=Payable(Merchant,4,-126.6,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=23.50 last_px='-32.0' still=28.50 black=[('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=8 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Merchant @-126.4 -> -125.90 sel=None
+-- frame 114 case=2 p=Payable(Merchant,4,-126.4,Merchant(Clone))
+   state phase=pay started=28.65 purse0=0 target=Payable(Merchant,4,-126.4,Merchant(Clone)) scan_x=-125.900 scan_i=1 scan_t=0.00 since=23.75 last_px='-32.0' still=18.75 black=[('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=8 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+note pay_giveup | Merchant @-126.3
+finish_pay Payable(Merchant,4,-126.3,Merchant(Clone))
+-- frame 115 case=3 p=Payable(Merchant,4,-126.3,Merchant(Clone))
+   state phase=pay started=28.90 purse0=0 target=Payable(Merchant,4,-126.3,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=19.00 last_px='-32.0' still=19.00 black=[('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=9 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Merchant price=4 purse=5
+-- frame 116 case=4 p=Payable(Merchant,4,-126.2,Merchant(Clone))
+   state phase=hold started=29.25 purse0=5 target=Payable(Merchant,4,-126.2,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=24.25 last_px='-32.0' still=19.25 black=[('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=9 sel='Payable(Merchant,4,-126.2,Merchant(Clone))' purse=5 ps=None
+stop_move
+-- frame 117 case=5 p=Payable(Merchant,4,-126.1,Merchant(Clone))
+   state phase=pay started=29.40 purse0=0 target=Payable(Merchant,4,-126.1,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=24.50 last_px='-32.0' still=19.50 black=[('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=9 sel='Payable(Merchant,4,-126.1,Merchant(Clone))' purse=0 ps=None
+stop_move
+-- frame 118 case=6 p=Payable(Merchant,4,-126.0,Merchant(Clone))
+   state phase=pay started=29.65 purse0=0 target=Payable(Merchant,4,-126.0,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=24.75 last_px='-32.0' still=19.75 black=[('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=9 sel='Payable(Merchant,4,-126.0,Merchant(Clone))' purse=0 ps=Holding
+-- frame 119 case=7 p=Payable(Merchant,4,-125.8,Merchant(Clone))
+   state phase=hold started=29.90 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=25.00 last_px='-32.0' still=20.00 black=[('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=9 sel='None' purse=0 ps=None
+finish_pay Payable(Merchant,4,-125.7,Merchant(Clone))
+-- frame 120 case=8 p=Payable(Merchant,4,-125.7,Merchant(Clone))
+   state phase=hold started=20.25 purse0=0 target=Payable(Steed,3,-227.6,Horse Fast(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=25.25 last_px='-32.0' still=20.25 black=[('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=9 sel='None' purse=0 ps=None
+note pay_timeout | Merchant 4
+finish_pay Payable(Merchant,4,-125.6,Merchant(Clone))
+-- frame 121 case=9 p=Payable(Merchant,4,-125.6,Merchant(Clone))
+   state phase=hold started=-969.50 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=25.50 last_px='-32.0' still=20.50 black=[('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=9 sel='None' purse=0 ps=Holding
+-- frame 122 case=10 p=Payable(Merchant,4,-125.5,Merchant(Clone))
+   state phase=hold started=30.65 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=25.75 last_px='-32.0' still=20.75 black=[('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=9 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 123 case=11 p=Payable(Merchant,4,-125.3,Merchant(Clone))
+   state phase=pay started=30.90 purse0=0 target=Payable(Merchant,4,-125.3,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=26.00 last_px='-32.0' still=21.00 black=[('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=9 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Merchant
+-- frame 124 case=12 p=Payable(Merchant,4,-125.2,Merchant(Clone))
+   state phase=pay started=31.15 purse0=0 target=Payable(Merchant,4,-125.2,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=26.25 last_px='-32.0' still=31.25 black=[('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=9 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+-- frame 125 case=13 p=Payable(Merchant,4,-125.1,Merchant(Clone))
+   state phase=pay started=31.40 purse0=0 target=Payable(Merchant,4,-125.1,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=30.50 last_px='-32.0' still=21.50 black=[('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=9 sel='Payable(Merchant,4,-125.1,Merchant(Clone))' purse=5 ps=None
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 126 case=0 p=Payable(Merchant,4,-125.0,Merchant(Clone))
+   state phase=pay started=31.65 purse0=0 target=Payable(Merchant,4,-125.0,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=26.75 last_px='-32.0' still=21.75 black=[('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=9 sel='None' purse=0 ps=None
+stop_move
+-- frame 127 case=1 p=Payable(Merchant,4,-124.9,Merchant(Clone))
+   state phase=pay started=31.90 purse0=0 target=Payable(Merchant,4,-124.9,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=27.00 last_px='-32.0' still=32.00 black=[('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=9 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Merchant @-124.7 -> -124.20 sel=None
+-- frame 128 case=2 p=Payable(Merchant,4,-124.7,Merchant(Clone))
+   state phase=pay started=32.15 purse0=0 target=Payable(Merchant,4,-124.7,Merchant(Clone)) scan_x=-124.200 scan_i=1 scan_t=0.00 since=27.25 last_px='-32.0' still=22.25 black=[('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=9 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Merchant @-124.6
+finish_pay Payable(Merchant,4,-124.6,Merchant(Clone))
+-- frame 129 case=3 p=Payable(Merchant,4,-124.6,Merchant(Clone))
+   state phase=pay started=32.40 purse0=0 target=Payable(Merchant,4,-124.6,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=22.50 last_px='-32.0' still=22.50 black=[('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=10 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-227.6,Horse Fast(Clone))
+stop_move
+note task | PAY Merchant price=4 purse=5
+-- frame 130 case=4 p=Payable(Merchant,4,-124.5,Merchant(Clone))
+   state phase=hold started=32.75 purse0=5 target=Payable(Merchant,4,-124.5,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=27.75 last_px='-32.0' still=22.75 black=[('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=10 sel='Payable(Merchant,4,-124.5,Merchant(Clone))' purse=5 ps=None
+stop_move
+-- frame 131 case=5 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=32.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=28.00 last_px='-68.0' still=23.00 black=[('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=10 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=None
+stop_move
+-- frame 132 case=6 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=33.15 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=28.25 last_px='-68.0' still=23.25 black=[('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=10 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=Holding
+-- frame 133 case=7 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=33.40 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=28.50 last_px='-68.0' still=23.50 black=[('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=10 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 134 case=8 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=23.75 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=28.75 last_px='-68.0' still=23.75 black=[('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=10 sel='None' purse=0 ps=None
+note pay_timeout | Horse Regular 3
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 135 case=9 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=-966.00 purse0=0 target=Payable(Steed,3,-195.6,Horse Fast(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=29.00 last_px='-68.0' still=24.00 black=[('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=10 sel='None' purse=0 ps=Holding
+-- frame 136 case=10 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=34.15 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=29.25 last_px='-68.0' still=24.25 black=[('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=10 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Horse Regular(3) -> -38.00 (px=-68.00)
+walk_to x=-38.000 sprint=False tol=0.60
+-- frame 137 case=11 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=34.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-38.000 scan_i=0 scan_t=0.00 since=29.50 last_px='-68.0' still=24.50 black=[('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=10 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Horse Regular
+-- frame 138 case=12 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=34.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=29.75 last_px='-68.0' still=34.75 black=[('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=10 sel='None' purse=0 ps=None
+stop_move
+-- frame 139 case=13 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=34.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=34.00 last_px='-68.0' still=25.00 black=[('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=10 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=5 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+release_s
+note task | PAY Horse Regular(3) -> -38.00 (px=-68.00)
+walk_to x=-38.000 sprint=False tol=0.60
+-- frame 140 case=0 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=35.15 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-38.000 scan_i=0 scan_t=0.00 since=30.25 last_px='-68.0' still=25.25 black=[('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=10 sel='None' purse=0 ps=None
+stop_move
+-- frame 141 case=1 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=35.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=30.50 last_px='-68.0' still=35.50 black=[('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=10 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Horse Regular @-68.0 -> -67.50 sel=None
+-- frame 142 case=2 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=35.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-67.500 scan_i=1 scan_t=0.00 since=30.75 last_px='-68.0' still=25.75 black=[('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=10 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Horse Regular @-68.0
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 143 case=3 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=35.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.20 since=26.00 last_px='-68.0' still=26.00 black=[('Horse Regular@-68', 41.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=11 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Horse Regular price=3 purse=5
+-- frame 144 case=4 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=36.25 purse0=5 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=31.25 last_px='-68.0' still=26.25 black=[('Horse Regular@-68', 41.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=11 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=5 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+-- frame 145 case=5 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=36.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=31.50 last_px='-68.0' still=26.50 black=[('Horse Regular@-68', 41.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=11 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=None
+stop_move
+-- frame 146 case=6 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=36.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=31.75 last_px='-68.0' still=26.75 black=[('Horse Regular@-68', 41.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=11 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=Holding
+-- frame 147 case=7 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=36.90 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=32.00 last_px='-68.0' still=27.00 black=[('Horse Regular@-68', 41.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=11 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 148 case=8 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=27.25 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=32.25 last_px='-68.0' still=27.25 black=[('Horse Regular@-68', 41.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=11 sel='None' purse=0 ps=None
+note pay_timeout | Horse Regular 3
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 149 case=9 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=-962.50 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=32.50 last_px='-68.0' still=27.50 black=[('Horse Regular@-68', 41.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=11 sel='None' purse=0 ps=Holding
+-- frame 150 case=10 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=37.65 purse0=0 target=Payable(Steed,3,-195.6,Horse Fast(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=32.75 last_px='-68.0' still=27.75 black=[('Horse Regular@-68', 41.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=11 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Horse Regular(3) -> -38.00 (px=-68.00)
+walk_to x=-38.000 sprint=False tol=0.60
+-- frame 151 case=11 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=37.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-38.000 scan_i=0 scan_t=0.00 since=33.00 last_px='-68.0' still=28.00 black=[('Horse Regular@-68', 41.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=11 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Horse Regular
+-- frame 152 case=12 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=38.15 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=33.25 last_px='-68.0' still=38.25 black=[('Horse Regular@-68', 41.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=11 sel='None' purse=0 ps=None
+stop_move
+-- frame 153 case=13 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=38.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=37.50 last_px='-68.0' still=28.50 black=[('Horse Regular@-68', 41.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=11 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=5 ps=None
+release_s
+note task | PAY Horse Regular(3) -> -38.00 (px=-68.00)
+walk_to x=-38.000 sprint=False tol=0.60
+-- frame 154 case=0 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=38.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-38.000 scan_i=0 scan_t=0.00 since=33.75 last_px='-68.0' still=28.75 black=[('Horse Regular@-68', 41.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=11 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+-- frame 155 case=1 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=38.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=34.00 last_px='-68.0' still=39.00 black=[('Horse Regular@-68', 41.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=11 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Horse Regular @-68.0 -> -67.50 sel=None
+-- frame 156 case=2 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=39.15 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-67.500 scan_i=1 scan_t=0.00 since=34.25 last_px='-68.0' still=29.25 black=[('Horse Regular@-68', 41.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=11 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Horse Regular @-68.0
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 157 case=3 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=39.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.20 since=29.50 last_px='-68.0' still=29.50 black=[('Horse Regular@-68', 44.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=12 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Horse Regular price=3 purse=5
+-- frame 158 case=4 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=39.75 purse0=5 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=34.75 last_px='-68.0' still=29.75 black=[('Horse Regular@-68', 44.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=12 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=5 ps=None
+stop_move
+-- frame 159 case=5 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=39.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=35.00 last_px='-68.0' still=30.00 black=[('Horse Regular@-68', 44.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=12 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+-- frame 160 case=6 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=40.15 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=35.25 last_px='-68.0' still=30.25 black=[('Horse Regular@-68', 44.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=12 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=Holding
+-- frame 161 case=7 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=40.40 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=35.50 last_px='-68.0' still=30.50 black=[('Horse Regular@-68', 44.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=12 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 162 case=8 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=30.75 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=35.75 last_px='-68.0' still=30.75 black=[('Horse Regular@-68', 44.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=12 sel='None' purse=0 ps=None
+note pay_timeout | Horse Regular 3
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 163 case=9 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=-959.00 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=36.00 last_px='-68.0' still=31.00 black=[('Horse Regular@-68', 44.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=12 sel='None' purse=0 ps=Holding
+-- frame 164 case=10 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=41.15 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=36.25 last_px='-68.0' still=31.25 black=[('Horse Regular@-68', 44.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=12 sel='None' purse=0 ps=Transaction
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+release_s
+note task | PAY Horse Regular(3) -> -38.00 (px=-68.00)
+walk_to x=-38.000 sprint=False tol=0.60
+-- frame 165 case=11 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=41.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-38.000 scan_i=0 scan_t=0.00 since=36.50 last_px='-68.0' still=31.50 black=[('Horse Regular@-68', 44.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=12 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Horse Regular
+-- frame 166 case=12 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=41.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=36.75 last_px='-68.0' still=41.75 black=[('Horse Regular@-68', 44.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=12 sel='None' purse=0 ps=None
+stop_move
+-- frame 167 case=13 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=41.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=41.00 last_px='-68.0' still=32.00 black=[('Horse Regular@-68', 44.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=12 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=5 ps=None
+release_s
+note task | PAY Horse Regular(3) -> -38.00 (px=-68.00)
+walk_to x=-38.000 sprint=False tol=0.60
+-- frame 168 case=0 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=42.15 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-38.000 scan_i=0 scan_t=0.00 since=37.25 last_px='-68.0' still=32.25 black=[('Horse Regular@-68', 44.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=12 sel='None' purse=0 ps=None
+stop_move
+-- frame 169 case=1 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=42.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=37.50 last_px='-68.0' still=42.50 black=[('Horse Regular@-68', 44.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=12 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+note pay_scan | Horse Regular @-68.0 -> -67.50 sel=None
+-- frame 170 case=2 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=42.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-67.500 scan_i=1 scan_t=0.00 since=37.75 last_px='-68.0' still=32.75 black=[('Horse Regular@-68', 44.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=12 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Horse Regular @-68.0
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 171 case=3 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=42.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.20 since=33.00 last_px='-68.0' still=33.00 black=[('Horse Regular@-68', 48.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=13 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Horse Regular price=3 purse=5
+-- frame 172 case=4 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=43.25 purse0=5 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=38.25 last_px='-68.0' still=33.25 black=[('Horse Regular@-68', 48.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=13 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=5 ps=None
+stop_move
+-- frame 173 case=5 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=43.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=38.50 last_px='-68.0' still=33.50 black=[('Horse Regular@-68', 48.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=13 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=None
+stop_move
+-- frame 174 case=6 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=43.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=38.75 last_px='-68.0' still=33.75 black=[('Horse Regular@-68', 48.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=13 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=Holding
+-- frame 175 case=7 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=43.90 purse0=0 target=Payable(Steed,3,-195.6,Horse Fast(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=39.00 last_px='-68.0' still=34.00 black=[('Horse Regular@-68', 48.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=13 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 176 case=8 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=34.25 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=39.25 last_px='-68.0' still=34.25 black=[('Horse Regular@-68', 48.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=13 sel='None' purse=0 ps=None
+note pay_timeout | Horse Regular 3
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 177 case=9 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=-955.50 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=39.50 last_px='-68.0' still=34.50 black=[('Horse Regular@-68', 48.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=13 sel='None' purse=0 ps=Holding
+-- frame 178 case=10 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=44.65 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=39.75 last_px='-68.0' still=34.75 black=[('Horse Regular@-68', 48.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=13 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Horse Regular(3) -> -38.00 (px=-68.00)
+walk_to x=-38.000 sprint=False tol=0.60
+-- frame 179 case=11 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=44.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-38.000 scan_i=0 scan_t=0.00 since=40.00 last_px='-68.0' still=35.00 black=[('Horse Regular@-68', 48.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=13 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+note task | PAY stop, ждём кружки Horse Regular
+-- frame 180 case=12 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=45.15 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=40.25 last_px='-68.0' still=45.25 black=[('Horse Regular@-68', 48.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=13 sel='None' purse=0 ps=None
+stop_move
+-- frame 181 case=13 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=45.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=44.50 last_px='-68.0' still=35.50 black=[('Horse Regular@-68', 48.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=13 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=5 ps=None
+release_s
+note task | PAY Horse Regular(3) -> -38.00 (px=-68.00)
+walk_to x=-38.000 sprint=False tol=0.60
+-- frame 182 case=0 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=45.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-38.000 scan_i=0 scan_t=0.00 since=40.75 last_px='-68.0' still=35.75 black=[('Horse Regular@-68', 48.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=13 sel='None' purse=0 ps=None
+stop_move
+-- frame 183 case=1 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=45.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=41.00 last_px='-68.0' still=46.00 black=[('Horse Regular@-68', 48.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=13 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Horse Regular @-68.0 -> -67.50 sel=None
+-- frame 184 case=2 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=46.15 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-67.500 scan_i=1 scan_t=0.00 since=41.25 last_px='-68.0' still=36.25 black=[('Horse Regular@-68', 48.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=13 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+note pay_giveup | Horse Regular @-68.0
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 185 case=3 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=46.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.20 since=36.50 last_px='-68.0' still=36.50 black=[('Horse Regular@-68', 51.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=14 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Horse Regular price=3 purse=5
+-- frame 186 case=4 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=46.75 purse0=5 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=41.75 last_px='-68.0' still=36.75 black=[('Horse Regular@-68', 51.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=14 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=5 ps=None
+stop_move
+-- frame 187 case=5 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=46.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=42.00 last_px='-68.0' still=37.00 black=[('Horse Regular@-68', 51.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=14 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=None
+stop_move
+-- frame 188 case=6 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=47.15 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=42.25 last_px='-68.0' still=37.25 black=[('Horse Regular@-68', 51.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=14 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=Holding
+-- frame 189 case=7 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=47.40 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=42.50 last_px='-68.0' still=37.50 black=[('Horse Regular@-68', 51.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=14 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 190 case=8 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=37.75 purse0=0 target=Payable(Steed,3,-195.6,Horse Fast(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=42.75 last_px='-68.0' still=37.75 black=[('Horse Regular@-68', 51.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=14 sel='None' purse=0 ps=None
+note pay_timeout | Horse Regular 3
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 191 case=9 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=-952.00 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=43.00 last_px='-68.0' still=38.00 black=[('Horse Regular@-68', 51.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=14 sel='None' purse=0 ps=Holding
+-- frame 192 case=10 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=48.15 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=43.25 last_px='-68.0' still=38.25 black=[('Horse Regular@-68', 51.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=14 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Horse Regular(3) -> -38.00 (px=-68.00)
+walk_to x=-38.000 sprint=False tol=0.60
+-- frame 193 case=11 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=48.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-38.000 scan_i=0 scan_t=0.00 since=43.50 last_px='-68.0' still=38.50 black=[('Horse Regular@-68', 51.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=14 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Horse Regular
+-- frame 194 case=12 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=48.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=43.75 last_px='-68.0' still=48.75 black=[('Horse Regular@-68', 51.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=14 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+-- frame 195 case=13 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=48.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=48.00 last_px='-68.0' still=39.00 black=[('Horse Regular@-68', 51.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=14 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=5 ps=None
+release_s
+note task | PAY Horse Regular(3) -> -38.00 (px=-68.00)
+walk_to x=-38.000 sprint=False tol=0.60
+-- frame 196 case=0 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=49.15 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-38.000 scan_i=0 scan_t=0.00 since=44.25 last_px='-68.0' still=39.25 black=[('Horse Regular@-68', 51.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=14 sel='None' purse=0 ps=None
+stop_move
+-- frame 197 case=1 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=49.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=44.50 last_px='-68.0' still=49.50 black=[('Horse Regular@-68', 51.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=14 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Horse Regular @-68.0 -> -67.50 sel=None
+-- frame 198 case=2 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=49.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-67.500 scan_i=1 scan_t=0.00 since=44.75 last_px='-68.0' still=39.75 black=[('Horse Regular@-68', 51.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=14 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Horse Regular @-68.0
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 199 case=3 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=49.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.20 since=40.00 last_px='-68.0' still=40.00 black=[('Horse Regular@-68', 55.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=15 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+note task | PAY Horse Regular price=3 purse=5
+-- frame 200 case=4 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=50.25 purse0=5 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=45.25 last_px='-68.0' still=40.25 black=[('Horse Regular@-68', 55.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=15 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=5 ps=None
+stop_move
+-- frame 201 case=5 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=50.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=45.50 last_px='-68.0' still=40.50 black=[('Horse Regular@-68', 55.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=15 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=None
+stop_move
+-- frame 202 case=6 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=50.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=45.75 last_px='-68.0' still=40.75 black=[('Horse Regular@-68', 55.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=15 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=Holding
+-- frame 203 case=7 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=50.90 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=46.00 last_px='-68.0' still=41.00 black=[('Horse Regular@-68', 55.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=15 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 204 case=8 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=41.25 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=46.25 last_px='-68.0' still=41.25 black=[('Horse Regular@-68', 55.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=15 sel='None' purse=0 ps=None
+note pay_timeout | Horse Regular 3
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 205 case=9 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=-948.50 purse0=0 target=Payable(Steed,3,-195.6,Horse Fast(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=46.50 last_px='-68.0' still=41.50 black=[('Horse Regular@-68', 55.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=15 sel='None' purse=0 ps=Holding
+-- frame 206 case=10 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=51.65 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=46.75 last_px='-68.0' still=41.75 black=[('Horse Regular@-68', 55.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=15 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Horse Regular(3) -> -38.00 (px=-68.00)
+walk_to x=-38.000 sprint=False tol=0.60
+-- frame 207 case=11 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=51.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-38.000 scan_i=0 scan_t=0.00 since=47.00 last_px='-68.0' still=42.00 black=[('Horse Regular@-68', 55.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=15 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Horse Regular
+-- frame 208 case=12 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=52.15 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=47.25 last_px='-68.0' still=52.25 black=[('Horse Regular@-68', 55.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=15 sel='None' purse=0 ps=None
+stop_move
+-- frame 209 case=13 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=52.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=51.50 last_px='-68.0' still=42.50 black=[('Horse Regular@-68', 55.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=15 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=5 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+release_s
+note task | PAY Horse Regular(3) -> -38.00 (px=-68.00)
+walk_to x=-38.000 sprint=False tol=0.60
+-- frame 210 case=0 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=52.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-38.000 scan_i=0 scan_t=0.00 since=47.75 last_px='-68.0' still=42.75 black=[('Horse Regular@-68', 55.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=15 sel='None' purse=0 ps=None
+stop_move
+-- frame 211 case=1 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=52.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=48.00 last_px='-68.0' still=53.00 black=[('Horse Regular@-68', 55.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=15 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Horse Regular @-68.0 -> -67.50 sel=None
+-- frame 212 case=2 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=53.15 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-67.500 scan_i=1 scan_t=0.00 since=48.25 last_px='-68.0' still=43.25 black=[('Horse Regular@-68', 55.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=15 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Horse Regular @-68.0
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 213 case=3 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=53.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.20 since=43.50 last_px='-68.0' still=43.50 black=[('Horse Regular@-68', 58.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=16 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Horse Regular price=3 purse=5
+-- frame 214 case=4 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=53.75 purse0=5 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=48.75 last_px='-68.0' still=43.75 black=[('Horse Regular@-68', 58.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=16 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=5 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+-- frame 215 case=5 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=53.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=49.00 last_px='-68.0' still=44.00 black=[('Horse Regular@-68', 58.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=16 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=None
+stop_move
+-- frame 216 case=6 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=54.15 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=49.25 last_px='-68.0' still=44.25 black=[('Horse Regular@-68', 58.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=16 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=Holding
+-- frame 217 case=7 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=54.40 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=49.50 last_px='-68.0' still=44.50 black=[('Horse Regular@-68', 58.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=16 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 218 case=8 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=44.75 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=49.75 last_px='-68.0' still=44.75 black=[('Horse Regular@-68', 58.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=16 sel='None' purse=0 ps=None
+note pay_timeout | Horse Regular 3
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 219 case=9 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=-945.00 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=50.00 last_px='-68.0' still=45.00 black=[('Horse Regular@-68', 58.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=16 sel='None' purse=0 ps=Holding
+-- frame 220 case=10 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=55.15 purse0=0 target=Payable(Steed,3,-195.6,Horse Fast(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=50.25 last_px='-68.0' still=45.25 black=[('Horse Regular@-68', 58.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=16 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Horse Regular(3) -> -38.00 (px=-68.00)
+walk_to x=-38.000 sprint=False tol=0.60
+-- frame 221 case=11 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=55.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-38.000 scan_i=0 scan_t=0.00 since=50.50 last_px='-68.0' still=45.50 black=[('Horse Regular@-68', 58.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=16 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Horse Regular
+-- frame 222 case=12 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=55.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=50.75 last_px='-68.0' still=55.75 black=[('Horse Regular@-68', 58.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=16 sel='None' purse=0 ps=None
+stop_move
+-- frame 223 case=13 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=55.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=55.00 last_px='-68.0' still=46.00 black=[('Horse Regular@-68', 58.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=16 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=5 ps=None
+release_s
+note task | PAY Horse Regular(3) -> -38.00 (px=-68.00)
+walk_to x=-38.000 sprint=False tol=0.60
+-- frame 224 case=0 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=56.15 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-38.000 scan_i=0 scan_t=0.00 since=51.25 last_px='-68.0' still=46.25 black=[('Horse Regular@-68', 58.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=16 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+-- frame 225 case=1 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=56.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=51.50 last_px='-68.0' still=56.50 black=[('Horse Regular@-68', 58.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=16 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Horse Regular @-68.0 -> -67.50 sel=None
+-- frame 226 case=2 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=56.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-67.500 scan_i=1 scan_t=0.00 since=51.75 last_px='-68.0' still=46.75 black=[('Horse Regular@-68', 58.5), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=16 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Horse Regular @-68.0
+finish_pay Payable(Steed,3,-68.0,Horse Regular(Clone))
+-- frame 227 case=3 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=56.90 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.20 since=47.00 last_px='-68.0' still=47.00 black=[('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=17 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Horse Regular price=3 purse=5
+-- frame 228 case=4 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=57.25 purse0=5 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=52.25 last_px='-68.0' still=47.25 black=[('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=17 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=5 ps=None
+stop_move
+-- frame 229 case=5 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=57.40 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=52.50 last_px='-68.0' still=47.50 black=[('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=17 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+-- frame 230 case=6 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=pay started=57.65 purse0=0 target=Payable(Steed,3,-68.0,Horse Regular(Clone)) scan_x=-68.000 scan_i=0 scan_t=0.00 since=52.75 last_px='-68.0' still=47.75 black=[('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=17 sel='Payable(Steed,3,-68.0,Horse Regular(Clone))' purse=0 ps=Holding
+-- frame 231 case=7 p=Payable(Steed,3,-68.0,Horse Regular(Clone))
+   state phase=hold started=57.90 purse0=0 target=None scan_x=-68.000 scan_i=0 scan_t=0.00 since=53.00 last_px='-68.0' still=48.00 black=[('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=17 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-32.0,Horse Regular(Clone))
+-- frame 232 case=8 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=hold started=48.25 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=53.25 last_px='-32.0' still=48.25 black=[('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=17 sel='None' purse=0 ps=None
+note pay_timeout | Horse Regular 3
+finish_pay Payable(Steed,3,-32.0,Horse Regular(Clone))
+-- frame 233 case=9 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=hold started=-941.50 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=53.50 last_px='-32.0' still=48.50 black=[('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=17 sel='None' purse=0 ps=Holding
+-- frame 234 case=10 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=hold started=58.65 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=53.75 last_px='-32.0' still=48.75 black=[('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=17 sel='None' purse=0 ps=Transaction
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+release_s
+note task | PAY Horse Regular(3) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 235 case=11 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=58.90 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=54.00 last_px='-32.0' still=49.00 black=[('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=17 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Horse Regular
+-- frame 236 case=12 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=59.15 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=54.25 last_px='-32.0' still=59.25 black=[('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=17 sel='None' purse=0 ps=None
+stop_move
+-- frame 237 case=13 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=59.40 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=58.50 last_px='-32.0' still=49.50 black=[('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=17 sel='Payable(Steed,3,-32.0,Horse Regular(Clone))' purse=5 ps=None
+release_s
+note task | PAY Horse Regular(3) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 238 case=0 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=59.65 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=54.75 last_px='-32.0' still=49.75 black=[('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=17 sel='None' purse=0 ps=None
+stop_move
+-- frame 239 case=1 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=59.90 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=55.00 last_px='-32.0' still=60.00 black=[('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=17 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+note pay_scan | Horse Regular @-32.0 -> -31.50 sel=None
+-- frame 240 case=2 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=60.15 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-31.500 scan_i=1 scan_t=0.00 since=55.25 last_px='-32.0' still=50.25 black=[('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=17 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Horse Regular @-32.0
+finish_pay Payable(Steed,3,-32.0,Horse Regular(Clone))
+-- frame 241 case=3 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=60.40 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=50.50 last_px='-32.0' still=50.50 black=[('Horse Regular@-32', 65.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=18 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Horse Regular price=3 purse=5
+-- frame 242 case=4 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=hold started=60.75 purse0=5 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=55.75 last_px='-32.0' still=50.75 black=[('Horse Regular@-32', 65.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=18 sel='Payable(Steed,3,-32.0,Horse Regular(Clone))' purse=5 ps=None
+stop_move
+-- frame 243 case=5 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=60.90 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=56.00 last_px='-32.0' still=51.00 black=[('Horse Regular@-32', 65.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=18 sel='Payable(Steed,3,-32.0,Horse Regular(Clone))' purse=0 ps=None
+stop_move
+-- frame 244 case=6 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=61.15 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=56.25 last_px='-32.0' still=51.25 black=[('Horse Regular@-32', 65.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=18 sel='Payable(Steed,3,-32.0,Horse Regular(Clone))' purse=0 ps=Holding
+-- frame 245 case=7 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=hold started=61.40 purse0=0 target=Payable(Steed,3,-195.6,Horse Fast(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=56.50 last_px='-32.0' still=51.50 black=[('Horse Regular@-32', 65.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=18 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-32.0,Horse Regular(Clone))
+-- frame 246 case=8 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=hold started=51.75 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=56.75 last_px='-32.0' still=51.75 black=[('Horse Regular@-32', 65.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=18 sel='None' purse=0 ps=None
+note pay_timeout | Horse Regular 3
+finish_pay Payable(Steed,3,-32.0,Horse Regular(Clone))
+-- frame 247 case=9 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=hold started=-938.00 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=57.00 last_px='-32.0' still=52.00 black=[('Horse Regular@-32', 65.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=18 sel='None' purse=0 ps=Holding
+-- frame 248 case=10 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=hold started=62.15 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=57.25 last_px='-32.0' still=52.25 black=[('Horse Regular@-32', 65.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=18 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Horse Regular(3) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 249 case=11 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=62.40 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=57.50 last_px='-32.0' still=52.50 black=[('Horse Regular@-32', 65.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=18 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+note task | PAY stop, ждём кружки Horse Regular
+-- frame 250 case=12 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=62.65 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=57.75 last_px='-32.0' still=62.75 black=[('Horse Regular@-32', 65.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=18 sel='None' purse=0 ps=None
+stop_move
+-- frame 251 case=13 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=62.90 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=62.00 last_px='-32.0' still=53.00 black=[('Horse Regular@-32', 65.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=18 sel='Payable(Steed,3,-32.0,Horse Regular(Clone))' purse=5 ps=None
+release_s
+note task | PAY Horse Regular(3) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 252 case=0 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=63.15 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=58.25 last_px='-32.0' still=53.25 black=[('Horse Regular@-32', 65.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=18 sel='None' purse=0 ps=None
+stop_move
+-- frame 253 case=1 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=63.40 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=58.50 last_px='-32.0' still=63.50 black=[('Horse Regular@-32', 65.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=18 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Horse Regular @-32.0 -> -31.50 sel=None
+-- frame 254 case=2 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=63.65 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-31.500 scan_i=1 scan_t=0.00 since=58.75 last_px='-32.0' still=53.75 black=[('Horse Regular@-32', 65.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=18 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+note pay_giveup | Horse Regular @-32.0
+finish_pay Payable(Steed,3,-32.0,Horse Regular(Clone))
+-- frame 255 case=3 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=63.90 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=54.00 last_px='-32.0' still=54.00 black=[('Horse Regular@-32', 69.0), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=19 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Horse Regular price=3 purse=5
+-- frame 256 case=4 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=hold started=64.25 purse0=5 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=59.25 last_px='-32.0' still=54.25 black=[('Horse Regular@-32', 69.0), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=19 sel='Payable(Steed,3,-32.0,Horse Regular(Clone))' purse=5 ps=None
+stop_move
+-- frame 257 case=5 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=64.40 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=59.50 last_px='-32.0' still=54.50 black=[('Horse Regular@-32', 69.0), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=19 sel='Payable(Steed,3,-32.0,Horse Regular(Clone))' purse=0 ps=None
+stop_move
+-- frame 258 case=6 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=64.65 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=59.75 last_px='-32.0' still=54.75 black=[('Horse Regular@-32', 69.0), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=19 sel='Payable(Steed,3,-32.0,Horse Regular(Clone))' purse=0 ps=Holding
+-- frame 259 case=7 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=hold started=64.90 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=60.00 last_px='-32.0' still=55.00 black=[('Horse Regular@-32', 69.0), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=19 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-32.0,Horse Regular(Clone))
+-- frame 260 case=8 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=hold started=55.25 purse0=0 target=Payable(Steed,3,-195.6,Horse Fast(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=60.25 last_px='-32.0' still=55.25 black=[('Horse Regular@-32', 69.0), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=19 sel='None' purse=0 ps=None
+note pay_timeout | Horse Regular 3
+finish_pay Payable(Steed,3,-32.0,Horse Regular(Clone))
+-- frame 261 case=9 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=hold started=-934.50 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=60.50 last_px='-32.0' still=55.50 black=[('Horse Regular@-32', 69.0), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=19 sel='None' purse=0 ps=Holding
+-- frame 262 case=10 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=hold started=65.65 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=60.75 last_px='-32.0' still=55.75 black=[('Horse Regular@-32', 69.0), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=19 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Horse Regular(3) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 263 case=11 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=65.90 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=61.00 last_px='-32.0' still=56.00 black=[('Horse Regular@-32', 69.0), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=19 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Horse Regular
+-- frame 264 case=12 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=66.15 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=61.25 last_px='-32.0' still=66.25 black=[('Horse Regular@-32', 69.0), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=19 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+-- frame 265 case=13 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=66.40 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=65.50 last_px='-32.0' still=56.50 black=[('Horse Regular@-32', 69.0), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=19 sel='Payable(Steed,3,-32.0,Horse Regular(Clone))' purse=5 ps=None
+release_s
+note task | PAY Horse Regular(3) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 266 case=0 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=66.65 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=61.75 last_px='-32.0' still=56.75 black=[('Horse Regular@-32', 69.0), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=19 sel='None' purse=0 ps=None
+stop_move
+-- frame 267 case=1 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=66.90 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=62.00 last_px='-32.0' still=67.00 black=[('Horse Regular@-32', 69.0), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=19 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Horse Regular @-32.0 -> -31.50 sel=None
+-- frame 268 case=2 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=67.15 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-31.500 scan_i=1 scan_t=0.00 since=62.25 last_px='-32.0' still=57.25 black=[('Horse Regular@-32', 69.0), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=19 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Horse Regular @-32.0
+finish_pay Payable(Steed,3,-32.0,Horse Regular(Clone))
+-- frame 269 case=3 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=pay started=67.40 purse0=0 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=57.50 last_px='-32.0' still=57.50 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=20 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+note task | PAY Horse Regular price=3 purse=5
+-- frame 270 case=4 p=Payable(Steed,3,-32.0,Horse Regular(Clone))
+   state phase=hold started=67.75 purse0=5 target=Payable(Steed,3,-32.0,Horse Regular(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=62.75 last_px='-32.0' still=57.75 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=20 sel='Payable(Steed,3,-32.0,Horse Regular(Clone))' purse=5 ps=None
+stop_move
+-- frame 271 case=5 p=Payable(Merchant,4,-118.0,Merchant(Clone))
+   state phase=pay started=67.90 purse0=0 target=Payable(Merchant,4,-118.0,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=63.00 last_px='-32.0' still=58.00 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=20 sel='Payable(Merchant,4,-118.0,Merchant(Clone))' purse=0 ps=None
+stop_move
+-- frame 272 case=6 p=Payable(Merchant,4,-117.9,Merchant(Clone))
+   state phase=pay started=68.15 purse0=0 target=Payable(Merchant,4,-117.9,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=63.25 last_px='-32.0' still=58.25 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=20 sel='Payable(Merchant,4,-117.9,Merchant(Clone))' purse=0 ps=Holding
+-- frame 273 case=7 p=Payable(Merchant,4,-117.8,Merchant(Clone))
+   state phase=hold started=68.40 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=63.50 last_px='-32.0' still=58.50 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=20 sel='None' purse=0 ps=None
+finish_pay Payable(Merchant,4,-117.6,Merchant(Clone))
+-- frame 274 case=8 p=Payable(Merchant,4,-117.6,Merchant(Clone))
+   state phase=hold started=58.75 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=63.75 last_px='-32.0' still=58.75 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=20 sel='None' purse=0 ps=None
+note pay_timeout | Merchant 4
+finish_pay Payable(Merchant,4,-117.5,Merchant(Clone))
+-- frame 275 case=9 p=Payable(Merchant,4,-117.5,Merchant(Clone))
+   state phase=hold started=-931.00 purse0=0 target=Payable(Steed,3,-195.6,Horse Fast(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=64.00 last_px='-32.0' still=59.00 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=20 sel='None' purse=0 ps=Holding
+-- frame 276 case=10 p=Payable(Merchant,4,-117.4,Merchant(Clone))
+   state phase=hold started=69.15 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=64.25 last_px='-32.0' still=59.25 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=20 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 277 case=11 p=Payable(Merchant,4,-117.3,Merchant(Clone))
+   state phase=pay started=69.40 purse0=0 target=Payable(Merchant,4,-117.3,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=64.50 last_px='-32.0' still=59.50 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=20 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Merchant
+-- frame 278 case=12 p=Payable(Merchant,4,-117.2,Merchant(Clone))
+   state phase=pay started=69.65 purse0=0 target=Payable(Merchant,4,-117.2,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=64.75 last_px='-32.0' still=69.75 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=20 sel='None' purse=0 ps=None
+stop_move
+-- frame 279 case=13 p=Payable(Merchant,4,-117.0,Merchant(Clone))
+   state phase=pay started=69.90 purse0=0 target=Payable(Merchant,4,-117.0,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=69.00 last_px='-32.0' still=60.00 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=20 sel='Payable(Merchant,4,-117.0,Merchant(Clone))' purse=5 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 280 case=0 p=Payable(Merchant,4,-116.9,Merchant(Clone))
+   state phase=pay started=70.15 purse0=0 target=Payable(Merchant,4,-116.9,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=65.25 last_px='-32.0' still=60.25 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=20 sel='None' purse=0 ps=None
+stop_move
+-- frame 281 case=1 p=Payable(Merchant,4,-116.8,Merchant(Clone))
+   state phase=pay started=70.40 purse0=0 target=Payable(Merchant,4,-116.8,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=65.50 last_px='-32.0' still=70.50 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=20 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Merchant @-116.7 -> -116.20 sel=None
+-- frame 282 case=2 p=Payable(Merchant,4,-116.7,Merchant(Clone))
+   state phase=pay started=70.65 purse0=0 target=Payable(Merchant,4,-116.7,Merchant(Clone)) scan_x=-116.200 scan_i=1 scan_t=0.00 since=65.75 last_px='-32.0' still=60.75 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=20 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Merchant @-116.5
+finish_pay Payable(Merchant,4,-116.5,Merchant(Clone))
+-- frame 283 case=3 p=Payable(Merchant,4,-116.5,Merchant(Clone))
+   state phase=pay started=70.90 purse0=0 target=Payable(Merchant,4,-116.5,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=61.00 last_px='-32.0' still=61.00 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=21 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Merchant price=4 purse=5
+-- frame 284 case=4 p=Payable(Merchant,4,-116.4,Merchant(Clone))
+   state phase=hold started=71.25 purse0=5 target=Payable(Merchant,4,-116.4,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=66.25 last_px='-32.0' still=61.25 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=21 sel='Payable(Merchant,4,-116.4,Merchant(Clone))' purse=5 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+-- frame 285 case=5 p=Payable(Merchant,4,-116.3,Merchant(Clone))
+   state phase=pay started=71.40 purse0=0 target=Payable(Merchant,4,-116.3,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=66.50 last_px='-32.0' still=61.50 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=21 sel='Payable(Merchant,4,-116.3,Merchant(Clone))' purse=0 ps=None
+stop_move
+-- frame 286 case=6 p=Payable(Merchant,4,-116.2,Merchant(Clone))
+   state phase=pay started=71.65 purse0=0 target=Payable(Merchant,4,-116.2,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=66.75 last_px='-32.0' still=61.75 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=21 sel='Payable(Merchant,4,-116.2,Merchant(Clone))' purse=0 ps=Holding
+-- frame 287 case=7 p=Payable(Merchant,4,-116.1,Merchant(Clone))
+   state phase=hold started=71.90 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=67.00 last_px='-32.0' still=62.00 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=21 sel='None' purse=0 ps=None
+finish_pay Payable(Merchant,4,-115.9,Merchant(Clone))
+-- frame 288 case=8 p=Payable(Merchant,4,-115.9,Merchant(Clone))
+   state phase=hold started=62.25 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=67.25 last_px='-32.0' still=62.25 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=21 sel='None' purse=0 ps=None
+note pay_timeout | Merchant 4
+finish_pay Payable(Merchant,4,-115.8,Merchant(Clone))
+-- frame 289 case=9 p=Payable(Merchant,4,-115.8,Merchant(Clone))
+   state phase=hold started=-927.50 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=67.50 last_px='-32.0' still=62.50 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=21 sel='None' purse=0 ps=Holding
+-- frame 290 case=10 p=Payable(Merchant,4,-115.7,Merchant(Clone))
+   state phase=hold started=72.65 purse0=0 target=Payable(Steed,3,-195.6,Horse Fast(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=67.75 last_px='-32.0' still=62.75 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=21 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 291 case=11 p=Payable(Merchant,4,-115.6,Merchant(Clone))
+   state phase=pay started=72.90 purse0=0 target=Payable(Merchant,4,-115.6,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=68.00 last_px='-32.0' still=63.00 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=21 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Merchant
+-- frame 292 case=12 p=Payable(Merchant,4,-115.5,Merchant(Clone))
+   state phase=pay started=73.15 purse0=0 target=Payable(Merchant,4,-115.5,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=68.25 last_px='-32.0' still=73.25 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=21 sel='None' purse=0 ps=None
+stop_move
+-- frame 293 case=13 p=Payable(Merchant,4,-115.3,Merchant(Clone))
+   state phase=pay started=73.40 purse0=0 target=Payable(Merchant,4,-115.3,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=72.50 last_px='-32.0' still=63.50 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=21 sel='Payable(Merchant,4,-115.3,Merchant(Clone))' purse=5 ps=None
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 294 case=0 p=Payable(Merchant,4,-115.2,Merchant(Clone))
+   state phase=pay started=73.65 purse0=0 target=Payable(Merchant,4,-115.2,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=68.75 last_px='-32.0' still=63.75 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=21 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+-- frame 295 case=1 p=Payable(Merchant,4,-115.1,Merchant(Clone))
+   state phase=pay started=73.90 purse0=0 target=Payable(Merchant,4,-115.1,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=69.00 last_px='-32.0' still=74.00 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=21 sel='None' purse=0 ps=None
+stop_move
+note pay_scan | Merchant @-115.0 -> -114.50 sel=None
+-- frame 296 case=2 p=Payable(Merchant,4,-115.0,Merchant(Clone))
+   state phase=pay started=74.15 purse0=0 target=Payable(Merchant,4,-115.0,Merchant(Clone)) scan_x=-114.500 scan_i=1 scan_t=0.00 since=69.25 last_px='-32.0' still=64.25 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=21 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Merchant @-114.8
+finish_pay Payable(Merchant,4,-114.8,Merchant(Clone))
+-- frame 297 case=3 p=Payable(Merchant,4,-114.8,Merchant(Clone))
+   state phase=pay started=74.40 purse0=0 target=Payable(Merchant,4,-114.8,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=64.50 last_px='-32.0' still=64.50 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=22 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Merchant price=4 purse=5
+-- frame 298 case=4 p=Payable(Merchant,4,-114.7,Merchant(Clone))
+   state phase=hold started=74.75 purse0=5 target=Payable(Merchant,4,-114.7,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=69.75 last_px='-32.0' still=64.75 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=22 sel='Payable(Merchant,4,-114.7,Merchant(Clone))' purse=5 ps=None
+stop_move
+-- frame 299 case=5 p=Payable(Merchant,4,-114.6,Merchant(Clone))
+   state phase=pay started=74.90 purse0=0 target=Payable(Merchant,4,-114.6,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=70.00 last_px='-32.0' still=65.00 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=22 sel='Payable(Merchant,4,-114.6,Merchant(Clone))' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+-- frame 300 case=6 p=Payable(Merchant,4,-114.5,Merchant(Clone))
+   state phase=pay started=75.15 purse0=0 target=Payable(Merchant,4,-114.5,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=70.25 last_px='-32.0' still=65.25 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=22 sel='Payable(Merchant,4,-114.5,Merchant(Clone))' purse=0 ps=Holding
+-- frame 301 case=7 p=Payable(Merchant,4,-114.4,Merchant(Clone))
+   state phase=hold started=75.40 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=70.50 last_px='-32.0' still=65.50 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=22 sel='None' purse=0 ps=None
+finish_pay Payable(Merchant,4,-114.2,Merchant(Clone))
+-- frame 302 case=8 p=Payable(Merchant,4,-114.2,Merchant(Clone))
+   state phase=hold started=65.75 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=70.75 last_px='-32.0' still=65.75 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=22 sel='None' purse=0 ps=None
+note pay_timeout | Merchant 4
+finish_pay Payable(Merchant,4,-114.1,Merchant(Clone))
+-- frame 303 case=9 p=Payable(Merchant,4,-114.1,Merchant(Clone))
+   state phase=hold started=-924.00 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=71.00 last_px='-32.0' still=66.00 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=22 sel='None' purse=0 ps=Holding
+-- frame 304 case=10 p=Payable(Merchant,4,-114.0,Merchant(Clone))
+   state phase=hold started=76.15 purse0=0 target=None scan_x=-32.000 scan_i=0 scan_t=0.00 since=71.25 last_px='-32.0' still=66.25 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=22 sel='None' purse=0 ps=Transaction
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 305 case=11 p=Payable(Merchant,4,-113.9,Merchant(Clone))
+   state phase=pay started=76.40 purse0=0 target=Payable(Merchant,4,-113.9,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=71.50 last_px='-32.0' still=66.50 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=22 sel='None' purse=0 ps=None
+stop_move
+note task | PAY stop, ждём кружки Merchant
+-- frame 306 case=12 p=Payable(Merchant,4,-113.7,Merchant(Clone))
+   state phase=pay started=76.65 purse0=0 target=Payable(Merchant,4,-113.7,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=71.75 last_px='-32.0' still=76.75 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=22 sel='None' purse=0 ps=None
+stop_move
+-- frame 307 case=13 p=Payable(Merchant,4,-113.6,Merchant(Clone))
+   state phase=pay started=76.90 purse0=0 target=Payable(Merchant,4,-113.6,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=76.00 last_px='-32.0' still=67.00 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=22 sel='Payable(Merchant,4,-113.6,Merchant(Clone))' purse=5 ps=None
+release_s
+note task | PAY Merchant(4) -> -2.00 (px=-32.00)
+walk_to x=-2.000 sprint=False tol=0.60
+-- frame 308 case=0 p=Payable(Merchant,4,-113.5,Merchant(Clone))
+   state phase=pay started=77.15 purse0=0 target=Payable(Merchant,4,-113.5,Merchant(Clone)) scan_x=-2.000 scan_i=0 scan_t=0.00 since=72.25 last_px='-32.0' still=67.25 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=22 sel='None' purse=0 ps=None
+stop_move
+-- frame 309 case=1 p=Payable(Merchant,4,-113.4,Merchant(Clone))
+   state phase=pay started=77.40 purse0=0 target=Payable(Merchant,4,-113.4,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=72.50 last_px='-32.0' still=77.50 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=22 sel='None' purse=0 ps=None
+finish_pay Payable(Steed,3,-195.6,Horse Fast(Clone))
+stop_move
+note pay_scan | Merchant @-113.3 -> -112.80 sel=None
+-- frame 310 case=2 p=Payable(Merchant,4,-113.3,Merchant(Clone))
+   state phase=pay started=77.65 purse0=0 target=Payable(Merchant,4,-113.3,Merchant(Clone)) scan_x=-112.800 scan_i=1 scan_t=0.00 since=72.75 last_px='-32.0' still=67.75 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=22 sel='None' purse=0 ps=None
+stop_move
+note pay_giveup | Merchant @-113.1
+finish_pay Payable(Merchant,4,-113.1,Merchant(Clone))
+-- frame 311 case=3 p=Payable(Merchant,4,-113.1,Merchant(Clone))
+   state phase=pay started=77.90 purse0=0 target=Payable(Merchant,4,-113.1,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.20 since=68.00 last_px='-32.0' still=68.00 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-113', 83.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=23 sel='None' purse=0 ps=None
+stop_move
+note task | PAY Merchant price=4 purse=5
+-- frame 312 case=4 p=Payable(Merchant,4,-113.0,Merchant(Clone))
+   state phase=hold started=78.25 purse0=5 target=Payable(Merchant,4,-113.0,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=73.25 last_px='-32.0' still=68.25 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-113', 83.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=23 sel='Payable(Merchant,4,-113.0,Merchant(Clone))' purse=5 ps=None
+stop_move
+-- frame 313 case=5 p=Payable(Merchant,4,-112.9,Merchant(Clone))
+   state phase=pay started=78.40 purse0=0 target=Payable(Merchant,4,-112.9,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=73.50 last_px='-32.0' still=68.50 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-113', 83.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=23 sel='Payable(Merchant,4,-112.9,Merchant(Clone))' purse=0 ps=None
+stop_move
+-- frame 314 case=6 p=Payable(Merchant,4,-112.8,Merchant(Clone))
+   state phase=pay started=78.65 purse0=0 target=Payable(Merchant,4,-112.8,Merchant(Clone)) scan_x=-32.000 scan_i=0 scan_t=0.00 since=73.75 last_px='-32.0' still=68.75 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-113', 83.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=23 sel='Payable(Merchant,4,-112.8,Merchant(Clone))' purse=0 ps=Holding
+-- frame 315 skip (нет payables)
+-- frame 316 skip (нет payables)
+-- frame 317 skip (нет payables)
+-- frame 318 skip (нет payables)
+-- frame 319 skip (нет payables)
+-- frame 320 skip (нет payables)
+-- frame 321 skip (нет payables)
+-- frame 322 skip (нет payables)
+-- frame 323 skip (нет payables)
+-- frame 324 skip (нет payables)
+-- frame 325 skip (нет payables)
+-- frame 326 skip (нет payables)
+-- frame 327 skip (нет payables)
+-- frame 328 skip (нет payables)
+-- frame 329 skip (нет payables)
+-- frame 330 skip (нет payables)
+-- frame 331 skip (нет payables)
+-- frame 332 case=10 p=Payable(PayableWall,25,4.0,Wall0)
+   state phase=hold started=78.90 purse0=0 target=None scan_x=20.000 scan_i=0 scan_t=0.00 since=74.00 last_px='20.0' still=69.00 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-113', 83.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=23 sel='None' purse=0 ps=Transaction
+release_s
+note task | PAY Tree_3(10) -> 51.00 (px=21.00)
+walk_to x=51.000 sprint=False tol=0.60
+-- frame 333 case=11 p=Payable(PayableTree,10,5.5,Tree_3)
+   state phase=pay started=79.15 purse0=0 target=Payable(PayableTree,10,5.5,Tree_3) scan_x=51.000 scan_i=0 scan_t=0.00 since=74.25 last_px='21.0' still=69.25 black=[('Horse Regular@-32', 72.5), ('Horse Regular@-68', 62.0), ('Merchant@-113', 83.0), ('Merchant@-115', 79.5), ('Merchant@-116', 76.0), ('Merchant@-125', 37.5), ('Merchant@-126', 34.0), ('Merchant@-128', 30.5), ('Merchant@-130', 27.0), ('Merchant@-131', 23.5), ('Merchant@-133', 20.0), ('Merchant@-135', 16.5), ('Merchant@-136', 13.0), ('Merchant@-138', 9.5), ('Merchant@-140', 6.0)] fail_tree=0 fail_buy=23 sel='None' purse=0 ps=None
+-- frame 334 skip (нет payables)
+-- frame 335 skip (нет payables)
