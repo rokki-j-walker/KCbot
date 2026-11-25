@@ -49,6 +49,10 @@ DATA = kc_common.data_dir()
 SAVES_DIR = os.path.join(DATA, 'saves')
 BASELINE = os.path.join(SAVES_DIR, 'baseline.dat')
 BEST_GENOME = os.path.join(DATA, 'data', 'best_genome.json')
+# P6: score рекорда отдельным файлом рядом с геномом - без него каждый
+# прогон начинал сравнение с -1e9 и первым же раундом затирал
+# best_genome.json, даже если исторический рекорд был выше
+BEST_SCORE = os.path.join(DATA, 'data', 'best_genome_score.json')
 HISTORY = os.path.join(DATA, 'data', 'evo_history.json')
 BOT = os.path.join(HERE, 'bot3.py')       # ресурс, только чтение
 PYTHON = sys.executable
@@ -246,6 +250,48 @@ def load_genome(path):
 def save_genome(path, g):
     """Атомарная запись (kc_common): обрыв не оставляет битый best_genome."""
     kc_common.atomic_json_dump(path, g)
+
+
+def load_best_score(default=-1e9):
+    """P6: score рекорда из сайдкара best_genome.json.
+
+    Возвращает default, если файла нет/битый/не число - тогда сравнение
+    идёт как раньше (с default), но файл генома больше не затирается
+    мёртвым ботом (см. pick_round_best).
+    """
+    try:
+        with open(BEST_SCORE, 'r', encoding='utf-8') as f:
+            v = json.load(f)
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            return default
+        v = float(v)
+        if not (v == v and v not in (float('inf'), float('-inf'))):
+            return default          # NaN/Inf
+        return v
+    except (OSError, ValueError, TypeError):
+        return default
+
+
+def save_best_score(v):
+    """Атомарная запись score рекорда (см. load_best_score)."""
+    try:
+        kc_common.atomic_json_dump(BEST_SCORE, float(v))
+    except Exception as e:
+        print('!! не удалось сохранить score рекорда: %r' % (e,),
+              file=sys.stderr)
+
+
+def pick_round_best(results):
+    """P6: лучший геном раунда - ТОЛЬКО среди выживших; None, если их нет.
+
+    Раньше здесь стояло `[выжившие] or results`: при раунде без выживших
+    в сохранение попадал геном с survival=0, и комментарий «смерть не
+    должна попадать в сохранение» нарушался - мёртвый бот затирал рекорд.
+    """
+    pool = [r for r in results if r.get('survival', 0)]
+    if not pool:
+        return None
+    return max(pool, key=lambda r: r.get('score', -1e9))
 
 
 _DEFAULT_GENOME_CACHE = None
@@ -897,7 +943,8 @@ def main():
 
     if args.resetAll:
         print('=== сброс всего обучения ===')
-        for f in [BEST_GENOME, HISTORY, BASELINE]:
+        # P6: сайдкар score удаляется вместе с геномом
+        for f in [BEST_GENOME, BEST_SCORE, HISTORY, BASELINE]:
             try:
                 os.remove(f)
                 print('  удалён:', f)
@@ -965,6 +1012,12 @@ def main():
         best = default_genome()
         save_genome(BEST_GENOME, best)
         print('стартовый геном:', BEST_GENOME)
+        # P6: сайдкар score относится к удалённому/битому геному -
+        # иначе дефолт никогда не перебьёт чужой рекорд
+        try:
+            os.remove(BEST_SCORE)
+        except OSError:
+            pass
 
     history = []
     if os.path.exists(HISTORY):
@@ -992,7 +1045,8 @@ def main():
     # раньше в best_genome.json попадал топ последнего раунда, даже если
     # он слабее абсолютного рекорда.
     overall_best = dict(best)
-    overall_best_score = -1e9
+    # P6: стартовое сравнение - с СОХРАНЁННЫМ рекордом, а не с -1e9
+    overall_best_score = load_best_score()
     cem = CEMOptimizer(elite, args.cem_sigma) \
         if args.optimizer == 'cem' else None
     for rnd in range(1, args.rounds + 1):
@@ -1148,14 +1202,16 @@ def main():
             else:
                 elite = dict(ranked[0]['genome'])
         prev_ranked = ranked
-        # лучший именно среди выживших: смерть не должна попадать в сохранение
-        round_pool = [r for r in results if r.get('survival', 0)] or results
-        round_best = (max(round_pool, key=lambda r: r.get('score', -1e9))
-                      if round_pool else None)
+        # P6: в сохранение попадают ТОЛЬКО выжившие (pick_round_best) -
+        # раньше `or results` разрешал геному с survival=0 стать «лучшим»
+        round_best = pick_round_best(results)
         if (round_best is not None
                 and round_best.get('score', -1e9) > overall_best_score):
             overall_best_score = round_best.get('score', -1e9)
             overall_best = dict(round_best.get('genome', {}))
+            # score пишем ВМЕСТЕ с геномом: следующий прогон начнёт
+            # сравнение с рекордом, а не с -1e9 (P6)
+            save_best_score(overall_best_score)
         save_genome(BEST_GENOME, overall_best)
         if cem is not None:
             cem.update(ranked, args.elite_frac)
