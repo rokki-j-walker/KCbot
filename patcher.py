@@ -274,7 +274,14 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
         log('!! нет логгера %s' % kclog)
         return False
 
-    c = _Ctx(src)
+    c = None
+    try:
+        c = _Ctx(src)
+    except (dotnet.PEParseError, ValueError, struct.error,
+            IndexError, TypeError) as e:
+        # C12: битый PE/метаданные - чистое сообщение вместо трейсбека
+        log('!! файл не читается (повреждён или не .NET-сборка): %s' % e)
+        return False
     t = c.t
     pe, md = c.pe, c.md
 
@@ -298,11 +305,25 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
         log('!! у Director.Update нет тела')
         return False
     body_off, old_hdr, old_code, is_fat = _read_body(pe, old_rva)
+    # C10: EH-секция (try/catch) за телом при вставке НЕ переносится -
+    # рантайм прочитает мусор после нового тела -> краш игры. Отказ с
+    # понятным сообщением (аудит: сейчас работает только потому, что у
+    # Director.Update EH нет).
+    if is_fat and (struct.unpack_from('<H', old_hdr, 0)[0] & 0x8):
+        log('!! у Director.Update есть EH-секция (try/catch, MoreSects): '
+            'патчер не умеет её переносить - автоматический патч отменён')
+        return False
     log('цель: Director.Update idx=%d RVA=0x%x тело=%d байт (%s)'
         % (mid, old_rva, len(old_code), 'fat' if is_fat else 'tiny'))
 
     # --- сборка-логгер ---
-    asm_name, asm_ver, tick_sig = _parse_kclog(kclog)
+    try:
+        asm_name, asm_ver, tick_sig = _parse_kclog(kclog)
+    except (dotnet.PEParseError, ValueError, struct.error,
+            IndexError, TypeError) as e:
+        # C12: битый логгер - чистое сообщение вместо трейсбека
+        log('!! логгер не читается: %s' % e)
+        return False
     log('логгер: %s v%d.%d.%d.%d, KCDbg.Tick сигнатура=%s'
         % ((asm_name,) + asm_ver + (tick_sig.hex(),)))
 
@@ -392,6 +413,19 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
         log('!! нет секции .reloc')
         return False
     file_end = len(pe.data)
+    # C11: допущение «.reloc последняя секция и кончается на EOF» -
+    # проверяем: overlay/подпись/чужая секция после .reloc дали бы мусор
+    # в raw-диапазоне новой секции (аудит C11)
+    if reloc.pr + reloc.rs != file_end:
+        log('!! .reloc не заканчивается на EOF (raw кончается 0x%x, '
+            'файл 0x%x): есть overlay/подпись - автоматический патч отменён'
+            % (reloc.pr + reloc.rs, file_end))
+        return False
+    for s in pe.sections:
+        if s is not reloc and s.rs and s.pr + s.rs > reloc.pr + reloc.rs:
+            log('!! после .reloc есть данные секции %s - автоматический '
+                'патч отменён' % s.name)
+            return False
     place = (file_end + 3) & ~3
     tilde_off = place
 
@@ -447,6 +481,11 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
     new_rs = end_file - reloc.pr
     align = pe.file_align
     new_rs = (new_rs + align - 1) & ~(align - 1)
+    # C11: SizeOfRawData выравнивается вверх - файл обязан достать до него,
+    # иначе заголовок секции заявляет больше байт, чем есть в файле
+    need_end = reloc.pr + new_rs
+    if len(pe.data) < need_end:
+        pe.data.extend(b'\0' * (need_end - len(pe.data)))
     struct.pack_into('<I', pe.data, reloc.hdr_off + 8, new_vs)
     struct.pack_into('<I', pe.data, reloc.hdr_off + 16, new_rs)
     new_ch = reloc.ch & ~0x02000000              # убрать DISCARDABLE
@@ -494,17 +533,13 @@ def _verify(path, log=print):
     span = t.data_end - t.off
     if span > t.size:
         problems.append('таблицы не влезают в #~ (%d > %d)' % (span, t.size))
-    # счётчики выросли
-    if t.counts.get(0x01, 0) < 393:
-        problems.append('TypeRef не добавился')
-    if t.counts.get(0x0A, 0) < 2915:
-        problems.append('MemberRef не добавился')
-    if t.counts.get(0x23, 0) < 13:
-        problems.append('AssemblyRef не добавился')
-    # маркер
+    # C9: структурные признаки вместо магических чисел конкретной версии
+    # игры (TypeRef>=393 / MemberRef>=2915 / AssemblyRef>=13 ломались при
+    # обновлении игры: ложный отказ либо ложное прохождение).
+    # Маркер + сам вызов: Director.Update -> call MemberRef "KCDbg.Tick"
+    # с сигнатурой void().
     if MARKER not in bytes(c.pe.data):
         problems.append('маркер KCDbg не найден')
-    # тело метода
     td = c.t.find_typedef('Director')
     mid = c.t.find_method(td, 'Update') if td is not None else None
     if mid is None:
@@ -520,7 +555,25 @@ def _verify(path, log=print):
                 if (tok >> 24) != 0x0A:
                     problems.append('токен не MemberRef: 0x%08X' % tok)
                 else:
-                    log('проверка: call MemberRef#%d (0x%08X)' % (tok & 0xFFFFFF, tok))
+                    log('проверка: call MemberRef#%d (0x%08X)'
+                        % (tok & 0xFFFFFF, tok))
+                    try:
+                        mr = c.t.read_fields(0x0A, (tok & 0xFFFFFF) - 1)
+                        if c.t.read_str(mr['Name']) != 'Tick':
+                            problems.append('вызов не ведёт на метод Tick')
+                        if bytes(c.t.read_blob(mr['Signature'])) != \
+                                b'\x00\x00\x01':
+                            problems.append('сигнатура вызова не void()')
+                        cls = mr['Class']      # MemberRefParent, tag = 3 бита
+                        if (cls & 0x7) != 1:   # 1 = TypeRef
+                            problems.append('класс вызова не TypeRef (tag=%d)'
+                                            % (cls & 0x7))
+                        else:
+                            tr = c.t.read_fields(0x01, (cls >> 3) - 1)
+                            if c.t.read_str(tr['Name']) != 'KCDbg':
+                                problems.append('TypeRef не KCDbg')
+                    except Exception as e:
+                        problems.append('строка вызова не читается: %r' % (e,))
         except Exception as e:
             problems.append('тело не читается: %r' % (e,))
 

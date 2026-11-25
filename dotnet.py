@@ -19,6 +19,16 @@
 """
 import struct
 
+
+class PEParseError(Exception):
+    """Битый/несовместимый PE или метаданные (единое исключение, C12).
+
+    Раньше здесь сыпались struct.error/TypeError/IndexError/ValueError
+    трейсбеком из середины патчера - сейчас это чистое сообщение
+    «файл повреждён» в точках входа (patcher.patch/main).
+    """
+
+
 # ---------------------------------------------------------------- PE-заголовки
 
 class Section(object):
@@ -35,35 +45,48 @@ class PE(object):
     def __init__(self, data):
         self.data = bytearray(data)
         d = self.data
-        if d[:2] != b'MZ':
-            raise ValueError('не MZ')
+        # C12: короткий/битый файл -> PEParseError, а не struct.error/IndexError
+        if len(d) < 0x40 or d[:2] != b'MZ':
+            raise PEParseError('не MZ (файл слишком короткий: %d байт)'
+                               % len(d))
         self.e_lfanew = struct.unpack_from('<I', d, 0x3C)[0]
-        if bytes(d[self.e_lfanew:self.e_lfanew + 4]) != b'PE\0\0':
-            raise ValueError('не PE')
+        if self.e_lfanew + 24 > len(d) or \
+                bytes(d[self.e_lfanew:self.e_lfanew + 4]) != b'PE\0\0':
+            raise PEParseError('не PE (смещение 0x%X вне файла)' % self.e_lfanew)
         self.coff = self.e_lfanew + 4
-        (self.machine, self.nsec, self.ts, self.psym, self.nsym,
-         self.optsz, self.chars) = struct.unpack_from('<HHIIIHH', d, self.coff)
-        self.opt = self.coff + 20
-        self.magic = struct.unpack_from('<H', d, self.opt)[0]
-        self.pe32plus = self.magic == 0x20b
-        if self.pe32plus:
-            raise ValueError('PE32+ не поддерживается')
-        self.file_align = struct.unpack_from('<I', d, self.opt + 36)[0]
-        self.sect_align = struct.unpack_from('<I', d, self.opt + 32)[0]
-        self.size_of_image_off = self.opt + 56
-        self.ndd_off = self.opt + 92          # NumberOfRvaAndSizes
-        self.dd_off = self.opt + 96           # данные каталоги
-        self.sec_off = self.opt + self.optsz
+        try:
+            (self.machine, self.nsec, self.ts, self.psym, self.nsym,
+             self.optsz, self.chars) = struct.unpack_from('<HHIIIHH', d, self.coff)
+            self.opt = self.coff + 20
+            if self.opt + self.optsz > len(d):
+                raise PEParseError('Optional header не влезает в файл')
+            self.magic = struct.unpack_from('<H', d, self.opt)[0]
+            self.pe32plus = self.magic == 0x20b
+            if self.pe32plus:
+                raise PEParseError('PE32+ не поддерживается')
+            self.file_align = struct.unpack_from('<I', d, self.opt + 36)[0]
+            self.sect_align = struct.unpack_from('<I', d, self.opt + 32)[0]
+            self.size_of_image_off = self.opt + 56
+            self.ndd_off = self.opt + 92          # NumberOfRvaAndSizes
+            self.dd_off = self.opt + 96           # данные каталоги
+            self.sec_off = self.opt + self.optsz
+            if self.dd_off + 15 * 8 > len(d):
+                raise PEParseError('данные каталоги не влезают в файл')
+            if self.sec_off + self.nsec * 40 > len(d):
+                raise PEParseError('таблица секций (%d) не влезает в файл'
+                                   % self.nsec)
 
-        self.sections = []
-        for i in range(self.nsec):
-            o = self.sec_off + i * 40
-            s = Section()
-            s.hdr_off = o
-            s.name = bytes(d[o:o + 8]).rstrip(b'\0').decode('ascii', 'replace')
-            (s.vs, s.va, s.rs, s.pr, _prl, _pln, _nrl, _nln, s.ch) = \
-                struct.unpack_from('<IIIIIIHHI', d, o + 8)
-            self.sections.append(s)
+            self.sections = []
+            for i in range(self.nsec):
+                o = self.sec_off + i * 40
+                s = Section()
+                s.hdr_off = o
+                s.name = bytes(d[o:o + 8]).rstrip(b'\0').decode('ascii', 'replace')
+                (s.vs, s.va, s.rs, s.pr, _prl, _pln, _nrl, _nln, s.ch) = \
+                    struct.unpack_from('<IIIIIIHHI', d, o + 8)
+                self.sections.append(s)
+        except struct.error as e:
+            raise PEParseError('битый PE-заголовок: %r' % e)
 
     # ---- секции / RVA ----
     def section_of_rva(self, rva):
@@ -119,26 +142,48 @@ class Metadata(object):
     def __init__(self, pe, cli_off):
         self.pe = pe
         d = pe.data
-        _cb, _maj, _min, self.md_rva, self.md_size = struct.unpack_from(
-            '<IHHII', d, cli_off)
+        # C12: cli_off=None (нет каталога) раньше давал TypeError в unpack
+        if cli_off is None:
+            raise PEParseError('нет CLI header (файл не похож на .NET-сборку)')
+        try:
+            _cb, _maj, _min, self.md_rva, self.md_size = struct.unpack_from(
+                '<IHHII', d, cli_off)
+        except struct.error as e:
+            raise PEParseError('битый CLI header: %r' % e)
         self.root = pe.rva_to_off(self.md_rva)
         if self.root is None:
-            raise ValueError('metadata RVA вне секций')
+            raise PEParseError('metadata RVA вне секций')
         m = self.root
-        sig, maj, minr, _res, vlen = struct.unpack_from('<IHHII', d, m)
+        try:
+            sig, maj, minr, _res, vlen = struct.unpack_from('<IHHII', d, m)
+        except struct.error as e:
+            raise PEParseError('битый metadata root: %r' % e)
         if sig != self.SIG:
-            raise ValueError('не BSJB')
+            raise PEParseError('не BSJB (сигнатура 0x%08X)' % sig)
         self.version = bytes(d[m + 16:m + 16 + vlen]).rstrip(b'\0').decode(
             'utf8', 'replace')
         p = m + 16 + ((vlen + 3) & ~3)
-        self.flags, self.nstreams = struct.unpack_from('<HH', d, p)
+        try:
+            self.flags, self.nstreams = struct.unpack_from('<HH', d, p)
+        except struct.error as e:
+            raise PEParseError('битый заголовок потоков: %r' % e)
         p += 4
+        if not (0 < self.nstreams <= 32):
+            # битое число потоков (например, 50000) раньше уводило цикл
+            # в IndexError/"struct.error" на сотнях итераций
+            raise PEParseError('подозрительное число потоков: %d'
+                               % self.nstreams)
         self.streams = []           # [(name, off, size, header_off)]
         for _ in range(self.nstreams):
-            off, size = struct.unpack_from('<II', d, p)
-            hdr = p
-            p += 8
-            end = d.index(b'\0', p)
+            try:
+                off, size = struct.unpack_from('<II', d, p)
+                hdr = p
+                p += 8
+                end = d.index(b'\0', p)
+            except struct.error as e:
+                raise PEParseError('битый stream-заголовок: %r' % e)
+            except ValueError:
+                raise PEParseError('имя потока не terminated')
             name = bytes(d[p:end]).decode('ascii')
             p = (end + 1 + 3) & ~3
             self.streams.append([name, off, size, hdr])
@@ -284,23 +329,29 @@ class Tables(object):
         d = self.pe.data
         s = self.meta.stream('#~')
         if s is None:
-            raise ValueError('нет потока #~')
+            raise PEParseError('нет потока #~')
         self.off = self.meta.root + s[1]
         self.size = s[2]
         t = self.off
-        (_res, self.major, self.minor, self.heapsizes, _r2) = \
-            struct.unpack_from('<IBBBB', d, t)
-        self.valid, self.sorted_mask = struct.unpack_from('<QQ', d, t + 8)
+        try:
+            (_res, self.major, self.minor, self.heapsizes, _r2) = \
+                struct.unpack_from('<IBBBB', d, t)
+            self.valid, self.sorted_mask = struct.unpack_from('<QQ', d, t + 8)
+        except struct.error as e:
+            raise PEParseError('битый заголовок #~: %r' % e)
         self.str_idx = 4 if self.heapsizes & 1 else 2
         self.guid_idx = 4 if self.heapsizes & 2 else 2
         self.blob_idx = 4 if self.heapsizes & 4 else 2
 
         p = t + 24
         self.counts = {}
-        for i in range(64):
-            if self.valid & (1 << i):
-                self.counts[i] = struct.unpack_from('<I', d, p)[0]
-                p += 4
+        try:
+            for i in range(64):
+                if self.valid & (1 << i):
+                    self.counts[i] = struct.unpack_from('<I', d, p)[0]
+                    p += 4
+        except struct.error as e:
+            raise PEParseError('счётчики таблиц не влезают: %r' % e)
         self.data_off = p
 
         # разметка: (смещение, размер_строки)
@@ -311,6 +362,11 @@ class Tables(object):
             self.layout[tid] = (cur, rowlen)
             cur += rowlen * self.counts[tid]
         self.data_end = cur
+        # C12: битые счётчики (например, 0xFFFFFFFF) давали разметку
+        # далеко за концом файла - дальше IndexError в read_fields
+        if self.data_end > len(d):
+            raise PEParseError('таблицы не влезают в файл (%d > %d)'
+                               % (self.data_end, len(d)))
 
     # ---- размеры ----
     def _idx_size(self, spec):
@@ -394,22 +450,31 @@ class Tables(object):
         if idx == 0:
             return ''
         d = self.pe.data
-        end = d.index(b'\0', base + idx)
+        try:
+            end = d.index(b'\0', base + idx)
+        except ValueError:
+            # C12: битый индекс/нет терминатора - раньше ValueError
+            # трейсбеком из середины патчера
+            raise PEParseError('строка #%d не читается (нет \\0)' % idx)
         return bytes(d[base + idx:end]).decode('utf8', 'replace')
 
     def read_blob(self, idx):
         base, size = self.heap_off('blob')
         d = self.pe.data
         p = base + idx
-        b0 = d[p]
-        if b0 < 0x80:
-            ln, p = b0, p + 1
-        elif b0 < 0xC0:
-            ln = ((b0 & 0x3F) << 8) | d[p + 1]; p += 2
-        else:
-            ln = ((b0 & 0x1F) << 24) | (d[p + 1] << 16) | \
-                 (d[p + 2] << 8) | d[p + 3]; p += 4
-        return bytes(d[p:p + ln])
+        try:
+            b0 = d[p]
+            if b0 < 0x80:
+                ln, p = b0, p + 1
+            elif b0 < 0xC0:
+                ln = ((b0 & 0x3F) << 8) | d[p + 1]; p += 2
+            else:
+                ln = ((b0 & 0x1F) << 24) | (d[p + 1] << 16) | \
+                     (d[p + 2] << 8) | d[p + 3]; p += 4
+            return bytes(d[p:p + ln])
+        except IndexError:
+            # C12: раньше IndexError трейсбеком из середины патчера
+            raise PEParseError('blob #%d не читается (конец файла)' % idx)
 
     # ---- удобные выборки ----
     def find_typedef(self, full_name):
