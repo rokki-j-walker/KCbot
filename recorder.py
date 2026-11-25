@@ -60,45 +60,58 @@ def main():
     recording = []
     t0 = time.time()
     last_state = None
-    while time.time() - t0 < duration:
-        st = bot3.read_state()
-        if st is not None:
-            # записываем компактное состояние
-            entry = {
-                't': round(time.time() - t0, 2),
-                'px': st.px,
-                'purse': st.purse,
-                'action': st.action,
-                'pay_state': st.pay_state,
-                'sel': st.sel.base if st.sel else None,
-                'sel_price': st.sel.price if st.sel else 0,
-                'hc': st.hc,
-                'day': st.day,
-                'time': st.time,
-                'playing': st.playing,
-                'arc': st.arc,
-                'wrk': st.wrk,
-                'frm': st.frm,
-                'knt': st.knt,
-                'wall': st.wall,
-                'shop': st.shop,
-                'farm': st.farm,
-                'portal': st.portal,
-                'enemies': st.enemies,
-                'ground_coins': st.ground_coins,
-            }
-            # записываем только если состояние изменилось
-            if last_state is None or entry != last_state:
-                recording.append(entry)
-                last_state = entry
-        time.sleep(0.25)
 
-    # сохраняем (папка создана в начале main)
+    def _save():
+        # сохраняем (папка создана в начале main)
+        try:
+            with open(out_path, 'w', encoding='utf-8') as f:
+                json.dump(recording, f, ensure_ascii=False, indent=2)
+        except OSError as e:
+            raise SystemExit('!! не удалось сохранить запись в %s: %s'
+                             % (out_path, e))
+
     try:
-        with open(out_path, 'w', encoding='utf-8') as f:
-            json.dump(recording, f, ensure_ascii=False, indent=2)
-    except OSError as e:
-        raise SystemExit('!! не удалось сохранить запись в %s: %s' % (out_path, e))
+        while time.time() - t0 < duration:
+            st = bot3.read_state()
+            if st is not None:
+                # записываем компактное состояние
+                entry = {
+                    't': round(time.time() - t0, 2),
+                    'px': st.px,
+                    'purse': st.purse,
+                    'action': st.action,
+                    'pay_state': st.pay_state,
+                    'sel': st.sel.base if st.sel else None,
+                    'sel_price': st.sel.price if st.sel else 0,
+                    'hc': st.hc,
+                    'day': st.day,
+                    'time': st.time,
+                    'playing': st.playing,
+                    'arc': st.arc,
+                    'wrk': st.wrk,
+                    'frm': st.frm,
+                    'knt': st.knt,
+                    'wall': st.wall,
+                    'shop': st.shop,
+                    'farm': st.farm,
+                    'portal': st.portal,
+                    'enemies': st.enemies,
+                    'ground_coins': st.ground_coins,
+                }
+                # записываем только если состояние изменилось
+                if last_state is None or entry != last_state:
+                    recording.append(entry)
+                    last_state = entry
+            time.sleep(0.25)
+    except KeyboardInterrupt:
+        # B9: прерывание на 119-й секунде 120-секундной сессии не должно
+        # терять всю запись - сохраняем частичный результат и выходим.
+        print('\nПрервано (Ctrl+C) - сохраняю частичную запись (%d кадров)...'
+              % len(recording), flush=True)
+        _save()
+        raise
+
+    _save()
     print('Записано %d кадров в %s' % (len(recording), out_path), flush=True)
 
 

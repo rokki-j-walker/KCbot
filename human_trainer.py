@@ -110,26 +110,37 @@ def record_session(duration, output):
     recording = []
     t0 = time.time()
     last_state = None
-    while time.time() - t0 < duration:
-        st = bot3.read_state()
-        if st is not None:
-            entry = {
-                't': round(time.time() - t0, 2),
-                'px': st.px, 'purse': st.purse, 'action': st.action,
-                'pay_state': st.pay_state, 'sel': st.sel.base if st.sel else None,
-                'sel_price': st.sel.price if st.sel else 0, 'hc': st.hc,
-                'day': st.day, 'time': st.time, 'playing': st.playing,
-                'arc': st.arc, 'wrk': st.wrk, 'frm': st.frm, 'knt': st.knt,
-                'wall': st.wall, 'shop': st.shop, 'farm': st.farm,
-                'portal': st.portal, 'enemies': st.enemies,
-                'ground_coins': st.ground_coins,
-            }
-            if last_state is None or entry != last_state:
-                recording.append(entry)
-                last_state = entry
-        time.sleep(0.25)
-    with open(output, 'w', encoding='utf-8') as f:
-        json.dump(recording, f, ensure_ascii=False, indent=2)
+
+    def _save():
+        with open(output, 'w', encoding='utf-8') as f:
+            json.dump(recording, f, ensure_ascii=False, indent=2)
+
+    try:
+        while time.time() - t0 < duration:
+            st = bot3.read_state()
+            if st is not None:
+                entry = {
+                    't': round(time.time() - t0, 2),
+                    'px': st.px, 'purse': st.purse, 'action': st.action,
+                    'pay_state': st.pay_state, 'sel': st.sel.base if st.sel else None,
+                    'sel_price': st.sel.price if st.sel else 0, 'hc': st.hc,
+                    'day': st.day, 'time': st.time, 'playing': st.playing,
+                    'arc': st.arc, 'wrk': st.wrk, 'frm': st.frm, 'knt': st.knt,
+                    'wall': st.wall, 'shop': st.shop, 'farm': st.farm,
+                    'portal': st.portal, 'enemies': st.enemies,
+                    'ground_coins': st.ground_coins,
+                }
+                if last_state is None or entry != last_state:
+                    recording.append(entry)
+                    last_state = entry
+            time.sleep(0.25)
+    except KeyboardInterrupt:
+        # B9: прерывание не должно терять записанную сессию целиком
+        print('\n  Прервано (Ctrl+C) - сохраняю частичную запись (%d кадров)...'
+              % len(recording), flush=True)
+        _save()
+        raise
+    _save()
     print('  Записано %d кадров -> %s' % (len(recording), output), flush=True)
 
 
@@ -153,6 +164,13 @@ def main():
     # D7: потолок 3x - на 4x и выше тайминги игры ломаются
     if not (1.0 <= speed <= 3.0):
         raise SystemExit('!! --speed должен быть от 1 до 3, получено: %s' % speed)
+    # B3: без валидации --sessions 0 (или отрицательное) проходило мимо
+    # цикла сессий, created оставался пустым, и cleanup удалял ВСЕ
+    # существующие human-геномы прошлых запусков.
+    if sessions < 1:
+        raise SystemExit('!! --sessions должен быть >= 1, получено: %s' % sessions)
+    if duration <= 0:
+        raise SystemExit('!! --duration должен быть > 0, получено: %s' % duration)
 
     print('=== Обучение на игре человека: %d сессий по %.0f сек (скорость %.1fx) ===' % (sessions, duration, speed))
     os.makedirs(os.path.join(DATA, 'data'), exist_ok=True)
@@ -203,15 +221,18 @@ def main():
             '!! конвертация не удалась для сессий %s - старые геномы НЕ тронуты, '
             'проверьте записи data/human_*.json' % failed)
 
-    # чистим только лишние геномы прошлых запусков (с другим числом сессий)
-    keep = set(os.path.basename(p) for p in created)
-    for old in _glob.glob(os.path.join(DATA, 'data', 'human_genome_*.json')):
-        if os.path.basename(old) not in keep:
-            try:
-                os.remove(old)
-                print('  удалён устаревший %s' % os.path.basename(old))
-            except OSError:
-                pass
+    # чистим только лишние геномы прошлых запусков (с другим числом сессий).
+    # B3: при пустом created старые геномы НЕ трогаем (защита от полного
+    # затирания при сбое конвертации - см. проверку failed выше).
+    if created:
+        keep = set(os.path.basename(p) for p in created)
+        for old in _glob.glob(os.path.join(DATA, 'data', 'human_genome_*.json')):
+            if os.path.basename(old) not in keep:
+                try:
+                    os.remove(old)
+                    print('  удалён устаревший %s' % os.path.basename(old))
+                except OSError:
+                    pass
 
     print()
     print('=== Готово! ===')

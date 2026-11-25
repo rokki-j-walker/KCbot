@@ -106,14 +106,19 @@ def force_focus(hwnd):
 def tap(sc, hold=0.12):
     """Короткое нажатие клавиши."""
     _key(sc, False)
-    time.sleep(hold)
-    _key(sc, True)
+    try:
+        time.sleep(hold)
+    finally:
+        # B8: Ctrl+C/исключение не оставляет клавишу зажатой
+        _key(sc, True)
 
 
 def hold_key(sc, seconds):
     _key(sc, False)
-    time.sleep(seconds)
-    _key(sc, True)
+    try:
+        time.sleep(seconds)
+    finally:
+        _key(sc, True)
 
 
 def _key(sc, up):
@@ -251,6 +256,7 @@ def create_new_game_save(game_dir, log=_default_log):
     """Сыграть новую игру до автосейва (после первой ночи)."""
     speed_file = os.path.join(game_dir, 'Kingdom_Data', 'speed.txt')
     old_speed = None
+    speed_written = False
     try:
         if find_window():
             log('закрываю висящую игру...')
@@ -264,6 +270,7 @@ def create_new_game_save(game_dir, log=_default_log):
                     old_speed = f.read()
             with open(speed_file, 'w', encoding='utf-8') as f:
                 f.write('8')
+            speed_written = True
         except OSError as e:
             log('  !! не удалось записать скорость: %s' % e)
 
@@ -326,14 +333,6 @@ def create_new_game_save(game_dir, log=_default_log):
                 log('  ожидание... %d с' % i)
             time.sleep(1.0)
 
-        # восстанавливаем скорость
-        if old_speed is not None:
-            try:
-                with open(speed_file, 'w', encoding='utf-8') as f:
-                    f.write(old_speed)
-            except OSError:
-                pass
-
         if has_autosave():
             log('сейв найден, закрываю игру...')
             close_game(log)
@@ -342,13 +341,25 @@ def create_new_game_save(game_dir, log=_default_log):
         log('!! сейв не появился за 4 минуты')
         return False
     finally:
-        # скорость восстанавливаем в любом случае (даже при исключении)
-        if old_speed is not None:
+        # B7: любой выход (успех, таймаут, исключение, Ctrl+C) возвращает
+        # скорость и закрывает игру. Раньше восстановление было только на
+        # успешном пути (дубль с finally), а при old_speed is None значение
+        # 8 оставалось в speed.txt - следующий запуск игры шёл на 8x (обход
+        # потолка D7), а игра висела (аудит B7).
+        if speed_written:
             try:
-                with open(speed_file, 'w', encoding='utf-8') as f:
-                    f.write(old_speed)
+                if old_speed is None:
+                    # файла не было - убираем наш «8», а не пишем 1.0
+                    os.remove(speed_file)
+                else:
+                    with open(speed_file, 'w', encoding='utf-8') as f:
+                        f.write(old_speed)
             except OSError:
                 pass
+        try:
+            close_game(log)    # идемпотентно: игра уже закрыта - no-op
+        except Exception:
+            pass
 
 
 def main(argv=None):

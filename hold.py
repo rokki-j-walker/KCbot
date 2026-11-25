@@ -78,9 +78,12 @@ def main():
         return 1
     send(sc, False)
     print('держу %s %.1f с' % (key, sec))
-    time.sleep(sec)
-    send(sc, True)
-    print('отпустил')
+    try:
+        time.sleep(sec)
+    finally:
+        # B8: Ctrl+C/исключение не оставляет клавишу зажатой глобально
+        send(sc, True)
+        print('отпустил')
     return 0
 
 
