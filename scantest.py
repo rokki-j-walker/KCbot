@@ -120,6 +120,17 @@ def test_structure():
           all('kc_common.complete_lines' in read(f) for f in
               ('bot3.py', 'evo.py', 'baseline.py', 'difftest.py')))
 
+    # P5: kill бота не должен оставлять зажатые клавиши - kill-сайты evo
+    # идут через _kill_bot (release до/после), лаунчер отпускает клавиши
+    # вокруг taskkill /F /T
+    check('P5: evo kill-сайты через _kill_bot',
+          read('evo.py').count('_kill_bot(proc)')
+          - read('evo.py').count('def _kill_bot(proc)') == 6,
+          'найдено %d' % read('evo.py').count('_kill_bot(proc)'))
+    check('P5: stop_training отпускает клавиши до и после taskkill',
+          read('launcher.py').count('hold.release_bot_keys()') >= 2,
+          'найдено %d' % read('launcher.py').count('hold.release_bot_keys()'))
+
     check('нет shell=True в launcher.py',
           'shell=True' not in read('launcher.py'))
     check('нет matplotlib в launcher.py',

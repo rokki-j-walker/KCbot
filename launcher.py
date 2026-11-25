@@ -3596,7 +3596,15 @@ class App:
                 and self.process.poll() is None):
             was_running = True
         self.process_running = False
-        # Убить процесс обучения (evo.py) и все дочерние (боты) по PID
+        # Убить процесс обучения (evo.py) и все дочерние (боты) по PID.
+        # P5: клавиши бота отпускаем ДО и ПОСЛЕ kill - taskkill /F не даёт
+        # bot3 выполнить finally с Input.release(), A/D/S остались бы
+        # нажатыми в ОС
+        try:
+            import hold
+            hold.release_bot_keys()
+        except Exception:
+            pass
         if hasattr(self, 'process') and self.process and self.process.poll() is None:
             try:
                 subprocess.run(['taskkill', '/F', '/T', '/PID', str(self.process.pid)],
@@ -3607,6 +3615,11 @@ class App:
                 self.process.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 self.process.kill()
+        try:
+            import hold
+            hold.release_bot_keys()
+        except Exception:
+            pass
         # Закрыть игру (мягко, WM_CLOSE -> taskkill); только свою - см. B2
         if was_running:
             try:

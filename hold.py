@@ -63,6 +63,29 @@ def send(sc, up=False):
     user32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
 
 
+# P5: всё, что может держать бот/меню (bot3.Input.held + интро-S + Enter/Esc)
+BOT_KEYS = ('a', 'd', 's', 'shift', 'w', 'enter', 'esc')
+
+
+def release_bot_keys(keys=BOT_KEYS):
+    """P5: отпустить клавиши бота (key-up каждой). Идемпотентно.
+
+    Убитый процесс (proc.kill / taskkill /F /T) НЕ выполняет finally
+    бота с Input.release() - A/D/S/Shift остаются нажатыми в ОС, и
+    следующий эпизод/ручная игра стартует с зажатой клавиши (застрявший
+    A/D - бот уходит в сторону ещё до первого решения). Шлём key-up ДО и
+    ПОСЛЕ kill; отпустить «не нажатую» клавишу безопасно.
+    """
+    for name in keys:
+        sc = SC.get(name)
+        if sc is None:
+            continue
+        try:
+            send(sc, True)
+        except Exception:
+            pass
+
+
 def main():
     kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
     args = sys.argv[1:]

@@ -147,6 +147,22 @@ def hold_s(seconds):
         _send(0x1F, True)
 
 
+def _kill_bot(proc):
+    """P5: убить бота-подпроцесс, отпустив клавиши до и после kill.
+
+    proc.kill() не даёт bot3 выполнить finally с Input.release() -
+    A/D/S/Shift остаются нажатыми в ОС, и следующий эпизод стартует с
+    зажатой клавиши. Идемпотентно, исключения kill не глушатся.
+    """
+    import hold
+    hold.release_bot_keys()
+    try:
+        proc.kill()
+        proc.wait()
+    finally:
+        hold.release_bot_keys()
+
+
 def restart_game():
     """Убить игру, восстановить baseline, запустить игру, дождаться playing=True.
 
@@ -424,8 +440,7 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
             # F12 - остановить всё (бот, обучение, игра)
             if _f12_pressed():
                 print('    !! F12 - остановка', flush=True)
-                proc.kill()
-                proc.wait()
+                _kill_bot(proc)
                 # убить игру
                 subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -439,8 +454,7 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
                     paused = m_live.get('paused', False)
                     if m_live.get('deaths', 0) > 0:
                         print('    !! смерть короля - завершаем эпизод', flush=True)
-                        proc.kill()
-                        proc.wait()
+                        _kill_bot(proc)
                         break
                 except Exception:
                     pass
@@ -453,8 +467,7 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
             # реальная длительность = episode / скорость (паузы вычитаем).
             sp = min(3.0, max(1.0, speed))   # как в bot3: D7-потолок 3x
             if now - t0 - pause_time > episode / sp + 60:
-                proc.kill()
-                proc.wait()
+                _kill_bot(proc)
                 break
             # B6: непрерывающаяся пауза (F8 не отпускают) не должна вешать
             # эпизод навсегда: пока идёт пауза, основной таймаут вычитывает
@@ -463,12 +476,10 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
             if now - t0 > episode / sp + 60 + PAUSE_BUDGET:
                 print('    !! пауза/простой %.0f с - завершаю эпизод '
                       'принудительно' % pause_time, flush=True)
-                proc.kill()
-                proc.wait()
+                _kill_bot(proc)
                 break
     except KeyboardInterrupt:
-        proc.kill()
-        proc.wait()
+        _kill_bot(proc)
         subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         raise
@@ -477,8 +488,7 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
     except Exception:
         # C16: неожиданное исключение цикла опроса не должно оставлять
         # бота-подпроцесс осиротевшим до его собственного таймаута
-        proc.kill()
-        proc.wait()
+        _kill_bot(proc)
         raise
     # читаем результат (финальный или живой)
     for p in (rpath, lpath):
