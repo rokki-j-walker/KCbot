@@ -670,8 +670,10 @@ def read_state(path: str = KCDBG) -> State | None:
                   'зависла; бот остановлен до появления данных' % age)
         return None
     _last_size = size
+    # P4: недописанная последняя строка не принимается за полный кадр -
+    # иначе ложные дельты (_track_trees и т.п.) уводят score вверх
     last = None
-    for line in data.splitlines():
+    for line in kc_common.complete_lines(data):
         if line.startswith('KC|'):
             last = line
     return parse_line(last) if last else None

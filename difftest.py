@@ -75,12 +75,16 @@ def collect_samples():
         size = os.path.getsize(kcdbg)
         with open(kcdbg, 'rb') as f:
             f.seek(max(0, size - 2_000_000))
-            for raw in f:
-                line = raw.decode('utf-8', 'replace').rstrip('\r\n')
-                if line.startswith('KC|'):
-                    real.append(line)
-                    if len(real) >= 3000:
-                        break
+            data = f.read().decode('utf-8', 'replace')
+        lines = kc_common.complete_lines(data)
+        if size > 2_000_000 and lines:
+            lines = lines[1:]      # первая строка могла быть обрезана seek'ом
+        # P4: недописанный хвост kcdbg не попадает в образцы
+        for line in lines:
+            if line.startswith('KC|'):
+                real.append(line)
+                if len(real) >= 3000:
+                    break
     except OSError:
         pass
     seen = set(real)

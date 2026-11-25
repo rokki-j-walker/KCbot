@@ -158,7 +158,8 @@ def read_state(game_dir):
     except OSError:
         return None
     last = None
-    for line in data.splitlines():
+    # P4: недописанный хвост не принимаем за полный кадр
+    for line in kc_common.complete_lines(data):
         if line.startswith('KC|'):
             last = line
     try:

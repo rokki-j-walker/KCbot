@@ -113,6 +113,13 @@ def test_structure():
     check('логика поиска окна (EnumWindows) в одном месте', n_enum == 1,
           'найдено %d' % n_enum)
 
+    # P4: недописанный хвост kcdbg не принимается за кадр - все читатели
+    # лога обязаны идти через kc_common.complete_lines (отдельно читаем
+    # файлы: difftest.py исключён из all_py как *test.py)
+    check('P4: bot3/evo/baseline/difftest читают через complete_lines',
+          all('kc_common.complete_lines' in read(f) for f in
+              ('bot3.py', 'evo.py', 'baseline.py', 'difftest.py')))
+
     check('нет shell=True в launcher.py',
           'shell=True' not in read('launcher.py'))
     check('нет matplotlib в launcher.py',

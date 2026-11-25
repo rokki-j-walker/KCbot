@@ -83,6 +83,24 @@ def atomic_json_dump(path, obj, indent=2):
         raise
 
 
+def complete_lines(data):
+    """Строки из data с отбрасыванием недописанного хвоста (P4).
+
+    KCLog5 дописывает строку целиком (File.AppendAllText, '\\n' в конце),
+    но читатель работает ПАРАЛЛЕЛЬНО с записью и может увидеть префикс
+    строки без '|pay:'/'|tow:' (буфер StreamWriter ~1 КБ при строке
+    1.5-2 КБ). Такой «кадр» даёт ложные дельты (_track_trees: +970 очков,
+    ложные building_complete/coin) и ложное playing=True в ожидании
+    старта. Любая строка без завершающего '\\n' считается недописанной.
+    """
+    if not data:
+        return []
+    if not data.endswith('\n'):
+        idx = data.rfind('\n')
+        data = data[:idx + 1] if idx >= 0 else ''
+    return data.splitlines()
+
+
 def _process_is(pid, name):
     """Принадлежит ли процесс pid образу с именем name (подстрока).
 

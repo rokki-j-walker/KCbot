@@ -192,7 +192,8 @@ def restart_game():
                 f.seek(max(0, size - 65536))
                 data = f.read().decode('utf-8', 'replace')
             last = None
-            for line in data.splitlines():
+            # P4: недописанный хвост не принимаем за playing=True
+            for line in kc_common.complete_lines(data):
                 if line.startswith('KC|'):
                     last = line
             if last and 'playing=True' in last:
