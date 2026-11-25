@@ -631,6 +631,11 @@ _last_cleanup = 0.0              # когда последний раз чист
 KCDBG_STALE = 5.0
 _last_stale_warn = 0.0
 _last_size = 0
+# P7: сколько секунд без данных kcdbg бот ждёт, прежде чем завершить
+# эпизод с ошибкой (evo ретраит). Меньше минимального таймаута evo
+# (10/3 + 60 ~ 63 с): бот выходит ПЕРВЫМ и с понятной причиной, а не
+# умирает от kill по таймауту с «выживанием» (deaths=0).
+NO_DATA_LIMIT = 45.0
 
 
 def _cleanup_kcdbg(path: str) -> None:
@@ -2538,6 +2543,10 @@ def main() -> None:
     # Бюджет эпизода - в ИГРОВЫХ секундах: реальная длительность = episode/speed.
     t_end = episode if episode else None
     bot.episode_end = t_end
+    # P7: сколько эпизод живёт без данных kcdbg (см. NO_DATA_LIMIT)
+    no_data_since = None
+    no_data_total = 0.0
+    no_data_abort = False
     try:
         while True:
             try:
@@ -2650,6 +2659,23 @@ def main() -> None:
                     bot.fit.last_interaction = time.time()
                     log('ФОКУС ВОЗВРАЩЁН (+%.1f с к эпизоду)' % lost)
                 st = read_state()
+                # P7: логгер молчит - тикаем таймер и через NO_DATA_LIMIT
+                # завершаем эпизод ошибкой (ретрай в evo), а не висим с
+                # застрявшими метриками и нулевым game_seconds()
+                if st is None:
+                    now_nd = time.time()
+                    if no_data_since is None:
+                        no_data_since = now_nd
+                        log('нет данных kcdbg - жду до %.0f с' % NO_DATA_LIMIT)
+                    elif now_nd - no_data_since >= NO_DATA_LIMIT:
+                        no_data_total += now_nd - no_data_since
+                        no_data_abort = True
+                        log('!! %.0f с без данных kcdbg - завершаю эпизод '
+                            'с ошибкой' % (now_nd - no_data_since))
+                        break
+                elif no_data_since is not None:
+                    no_data_total += time.time() - no_data_since
+                    no_data_since = None
                 if st is not None:
                     if bot.track(st):
                         # Экран проигрыша: track() уже зафиксировал смерть.
@@ -2680,6 +2706,14 @@ def main() -> None:
     finally:
         inp.release()
         m = bot.metrics()
+        # P7: суммарно секунд без данных + пометка неполноты: без неё
+        # evo читал бы такой результат как обычный (survival=1 при deaths=0)
+        if no_data_since is not None:
+            no_data_total += time.time() - no_data_since
+        m['no_data_seconds'] = round(no_data_total, 1)
+        if no_data_abort:
+            m['error'] = 'no_data_%.0fs' % NO_DATA_LIMIT
+            m['score'] = -1e9
         log('итог эпизода: %s' % (m,))
         if result_path:
             try:

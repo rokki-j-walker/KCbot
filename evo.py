@@ -478,6 +478,10 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
     t0 = time.time()
     pause_time = 0.0
     last_iter = time.time()
+    # P7: эпизод, прерванный по таймауту/budget пауз (kill), - неполный:
+    # без пометки aggregate_evals ставил бы survival=1 (deaths=0) и
+    # зависший бот попадал в элиту
+    incomplete = False
     try:
         while proc.poll() is None:
             time.sleep(2)
@@ -513,6 +517,7 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
             # реальная длительность = episode / скорость (паузы вычитаем).
             sp = min(3.0, max(1.0, speed))   # как в bot3: D7-потолок 3x
             if now - t0 - pause_time > episode / sp + 60:
+                incomplete = True           # P7: kill по таймауту
                 _kill_bot(proc)
                 break
             # B6: непрерывающаяся пауза (F8 не отпускают) не должна вешать
@@ -522,6 +527,7 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
             if now - t0 > episode / sp + 60 + PAUSE_BUDGET:
                 print('    !! пауза/простой %.0f с - завершаю эпизод '
                       'принудительно' % pause_time, flush=True)
+                incomplete = True           # P7: kill по wall-потолку
                 _kill_bot(proc)
                 break
     except KeyboardInterrupt:
@@ -553,9 +559,14 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
                 # Для отбора: пауза искажает эпизод (игра идёт, бот нет).
                 m['pause_time'] = pause_time
                 m['wall_seconds'] = time.time() - t0
+                if incomplete:
+                    # P7: kill по таймауту - результат неполный
+                    m['incomplete'] = True
                 return m
             except Exception:
                 pass
+    # P7: файл результата не найден/битый - None, вызывающий ретраит
+    # (при incomplete таймаут и так не должен считаться успехом)
     return None
 
 
@@ -728,9 +739,13 @@ def aggregate_evals(genome, evals):
     out['evals'] = len(evals)
     out['deaths'] = sum(m.get('deaths', 0) for m in evals)
     out['crown_lost'] = sum(m.get('crown_lost', 0) for m in evals)
+    # P7: неполный эпизод (kill по таймауту/budget) - НЕ выживание:
+    # зависший бот не должен получать survival-очки и попадать в элиту
+    incomplete = any(bool(m.get('incomplete')) for m in evals)
+    out['incomplete'] = 1 if incomplete else 0
     # C4: штрафной эпизод (-1e9) - НЕ выживание: иначе пупавший бот
     # попадал в группу выживших выше честно погибших (deaths=0 в штрафе).
-    if out['deaths'] or out['crown_lost'] or min(scores) <= -1e8:
+    if incomplete or out['deaths'] or out['crown_lost'] or min(scores) <= -1e8:
         out['survival'] = 0
     else:
         out['survival'] = 1
@@ -1117,14 +1132,17 @@ def main():
                     m = run_episode(g, episode_len, args.restart,
                                     generation=rnd, speed=args.speed,
                                     log_file=log_path)
-                    # B5: None (нет файла результата/битый JSON) и заглушка
-                    # раннего выхода бота ретраятся как и остальные сбои.
+                    # B5: None (нет файла результата/битый JSON), заглушка
+                    # раннего выхода бота и НЕПОЛНЫЙ эпизод (P7: kill по
+                    # таймауту/budget) ретраятся как и остальные сбои.
                     # Раньше None давал break сразу - один сбой искажал отбор.
-                    if m is None or m.get('error'):
+                    if m is None or m.get('error') or m.get('incomplete'):
+                        reason = (m.get('error') if m and m.get('error')
+                                  else ('эпизод не завершился (таймаут/kill)'
+                                        if m and m.get('incomplete')
+                                        else 'нет результата'))
                         retries += 1
-                        print('    !! %s - перезапуск' %
-                              (m.get('error') if m else 'нет результата'),
-                              flush=True)
+                        print('    !! %s - перезапуск' % reason, flush=True)
                         m = None
                         if retries < 3:
                             continue
