@@ -6,17 +6,18 @@ human_trainer.py — обучение бота на игре человека.
     py human_trainer.py --sessions 4 --duration 120
 
 Процесс:
-  1. Запускает игру.
-  2. Ждёт 5 сек (скип обучения).
-  3. Записывает действия игрока 2 минуты.
+  1. Запускает игру (со старта baseline).
+  2. Ждёт окно, берёт фокус и скипывает обучение (до 3 попыток S).
+  3. Записывает действия игрока (120 сек по умолчанию).
   4. Сохраняет запись.
   5. Перезапускает игру.
-  6. Повторяет 4 раза.
+  6. Повторяет sessions раз (4 по умолчанию).
   7. Конвертирует записи в геномы.
-  8. Сохраняет геномы в human_genome_1..4.json.
+  8. Сохраняет геномы в human_genome_1..N.json.
+  В finally: закрывает игру и возвращает исходную скорость (C7/D14).
 
 После этого можно запустить эволюцию с подмешиванием:
-  py evo.py --pop 50 --rounds 15 --episode 20 --human-genomes human_genome_1.json,human_genome_2.json,...
+  py evo.py --pop 50 --rounds 15 --episode 60 --human-genomes human_genome_1.json,human_genome_2.json,...
 """
 import json
 import os
@@ -297,7 +298,7 @@ def _main():
     print('=== Готово! ===')
     print('Геномы: human_genome_1.json .. human_genome_%d.json' % sessions)
     print('Для эволюции с подмешиванием запустите:')
-    print('  py evo.py --pop 50 --rounds 15 --episode 20 --human-genomes human_genome_1.json,human_genome_2.json,...')
+    print('  py evo.py --pop 50 --rounds 15 --episode 60 --human-genomes human_genome_1.json,human_genome_2.json,...')
 
 
 if __name__ == '__main__':

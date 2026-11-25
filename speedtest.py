@@ -3,15 +3,17 @@
 
 С фиксом после меню rate возвращается к ~0.30 (3x пере-применяется).
 Без фикса stuck на 1x -> ~0.10.
+
+ВНИМАНИЕ (D21): перезаписывает <game>/Kingdom_Data/speed.txt значением
+3.0 - не запускать во время обучения (evo держит свою скорость).
 """
+import os
 import sys
 import time
 
-sys.path.insert(0, '.')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bot3
 import hold
-
-SPD = r'c:\program files (x86)\steam\steamapps\common\Kingdom\Kingdom_Data\speed.txt'
 
 
 def read():
@@ -72,7 +74,15 @@ def tap_esc():
 
 
 def main():
-    open(SPD, 'w').write('3.0')
+    # D21: путь к speed.txt - из gamepath, а не хардкод Steam-каталога
+    import gamepath
+    gd = gamepath.game_dir()
+    if not gd:
+        print('!! папка игры не задана (укажите в лаунчере)')
+        return 4
+    spd = os.path.join(gd, 'Kingdom_Data', 'speed.txt')
+    with open(spd, 'w') as f:
+        f.write('3.0')
     time.sleep(2.5)
 
     if not wait_playing():

@@ -33,8 +33,10 @@ def parse_args(argv=None):
     ap.add_argument('--duration', type=float, default=120.0,
                     help='длительность записи, сек (по умолчанию 120)')
     ap.add_argument('--output', default='human_recording.json',
-                    help='выходной файл, относительно папки скрипта '
-                         '(по умолчанию human_recording.json)')
+                    help='выходной файл относительно ПАПКИ ДАННЫХ '
+                         '(data_dir(): разработка - папка проекта, '
+                         'frozen - %%APPDATA%%\\KCbot; D2), '
+                         'по умолчанию human_recording.json')
     return ap.parse_args(argv)
 
 

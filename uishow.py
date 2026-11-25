@@ -94,8 +94,10 @@ def main():
     print('start_btn height/font:', app.start_btn.cget('height'),
           app.start_btn.cget('font').cget('size'))
     root.destroy()
+    # D21: раньше всегда exit 0 даже при FAIL - валидация должна
+    # попадать в exit-код (CI/скрипты не видели поломку)
+    return ok
 
 
 if __name__ == '__main__':
-    main()
-    sys.exit(0)
+    sys.exit(0 if main() else 1)

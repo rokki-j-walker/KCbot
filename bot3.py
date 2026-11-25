@@ -10,7 +10,8 @@
              или бросок монеты (если Payable не выбран - бот так не делает)
 
 Состояние игры читается из <Game>_Data/kcdbg.txt - его пишет логгер KCLog5.dll,
-вклеенный в Assembly-CSharp.dll (патч через Mono.Cecil).
+вклеенный в Assembly-CSharp.dll (патчер на Python: patcher.py + dotnet.py,
+без Mono.Cecil - D22).
 
     py bot3.py --dry      # только решения, без нажатий клавиш
     py bot3.py --once     # одно решение и выход

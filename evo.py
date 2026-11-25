@@ -3,17 +3,20 @@
 Эволюция ботов для Kingdom: Classic.
 
 Запуск:
-    py evo.py --baseline          # сделать baseline из текущей сохранёнки (один раз)
-    py evo.py --pop 12 --rounds 10 --episode 30
+    py evo.py --baseline                    # сделать baseline (один раз)
+    py evo.py --pop 50 --rounds 15 --episode 60
+    py evo.py --help                        # все опции и диапазоны (D1)
 
-Что делает:
-  - берёт базовую сохранёнку (baseline.dat) - состояние свежей партии
-  - для каждого поколения: создаёт POP ботов (12 по умолчанию)
-  - каждый бот играет EPISODE секунд (начинаем с 30), затем "умирает"
-  - отбираем 3 наилучших стратегии, от них мутируем 4 бота каждую (12 всего)
-  - боты с наименьшим числом очков отбрасываются
-  - время жизни бота увеличивается с каждым поколением
-  - повторяем ROUNDS раз
+Что делает (D2: актуальное поведение, а не C#-версия):
+  - берёт базовую сохранёнку (baseline.dat) - состояние свежей партии;
+  - для каждого раунда оценивает POP ботов (50 по умолчанию), по
+    eval_repeats эпизодов на геном;
+  - каждый бот играет EPISODE ИГРОВЫХ секунд (60 по умолчанию; растёт на
+    episode-increment с каждым раундом - D52, игровые секунды);
+  - отбор: Pareto по (выживание, очки, экономика) - по умолчанию, либо
+    чистые очки (--no-pareto); оптимизатор CEM (по умолчанию) или GA;
+  - повторяем ROUNDS раз (15 по умолчанию), лучший геном сохраняется
+    в data/best_genome.json.
 """
 import argparse
 import baseline
@@ -142,16 +145,6 @@ def hold_s(seconds):
         # B8: Ctrl+C/исключение не должны оставлять клавишу зажатой
         # глобально (ловушка закрыта в bot3 через Input.release)
         _send(0x1F, True)
-
-
-def tap(sc, hold=0.08):
-    from hold import send as _send
-    _send(sc, False)
-    try:
-        time.sleep(hold)
-    finally:
-        _send(sc, True)
-    time.sleep(0.3)
 
 
 def restart_game():
@@ -408,7 +401,9 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
     # PYTHONUTF8=1: вывод ботов - UTF-8 в любом случае. Без флага (прямой
     # запуск `py evo.py` мимо лаунчера) боты пишут в локальную кодировку,
     # и кириллица превращается в кракозабры у любого читателя-UTF8 (аудит).
-    env = os.environ.copy()
+    # D15: база - launcher_env(): ребёнок не должен наследовать
+    # KC_EVO_ARGS/KC_FROM_LAUNCHER (дух D49 - скрытых вторых запусков нет).
+    env = launcher_env()
     env['PYTHONUTF8'] = '1'
     if getattr(sys, 'frozen', False):
         env['KC_RUN_MODULE'] = 'bot3'
@@ -806,6 +801,36 @@ def main():
     ap.add_argument('--game-dir', type=str, default=None,
                     help='папка с установленной игрой Kingdom: Classic')
     args = ap.parse_args()
+    # D1: единая валидация CLI. Раньше --pop 0 молча работал как 1
+    # (human-геном не попадал в выборку), --episode <=0 и
+    # --episode-increment <0 не проверялись вовсе, --elite-window <=0
+    # ломал срез [-0:], --crossover-rate >1 раздувал популяцию,
+    # --elite-frac молча клампился. Теперь - SystemExit с перечнем;
+    # диапазоны episode/increment продублированы из UI (VALIDATION_RULES).
+    errs = []
+    if args.pop < 1:
+        errs.append('--pop >= 1 (получено %g)' % args.pop)
+    if args.rounds < 1:
+        errs.append('--rounds >= 1 (получено %g)' % args.rounds)
+    if not (10 <= args.episode <= 300):
+        errs.append('--episode 10..300 игровых с (получено %g)'
+                    % args.episode)
+    if not (0 <= args.episode_increment <= 60):
+        errs.append('--episode-increment 0..60 игровых с (получено %g)'
+                    % args.episode_increment)
+    if args.elite_window < 1:
+        errs.append('--elite-window >= 1 (получено %g)' % args.elite_window)
+    if not (0.0 <= args.crossover_rate <= 1.0):
+        errs.append('--crossover-rate 0..1 (получено %g)' % args.crossover_rate)
+    if not (0.05 <= args.elite_frac <= 1.0):
+        errs.append('--elite-frac 0.05..1 (получено %g)' % args.elite_frac)
+    if args.eval_repeats < 1:
+        errs.append('--eval-repeats >= 1 (получено %g)' % args.eval_repeats)
+    if args.speed <= 0:
+        errs.append('--speed > 0 (получено %g)' % args.speed)
+    if errs:
+        raise SystemExit('!! неверные аргументы evo:\n  - '
+                         + '\n  - '.join(errs))
     # C6: один прогон evo - см. _acquire_lock (общие _tmp_* файлы).
     # --help уже вышел внутри parse_args; снятие - через atexit (все
     # возвраты/ SystemExit), краш чистится PID-проверкой следующего старта.
@@ -1019,9 +1044,11 @@ def main():
                            retries + 1), flush=True)
                     suffix = ('' if args.eval_repeats == 1
                               else '_оценка%d' % (rep + 1))
+                    # D15: попытки ретраев раньше перезаписывали один файл
+                    attempt = ('_попытка%d' % (retries + 1)) if retries else ''
                     log_path = os.path.join(
-                        LOGS_DIR, '%d поколения_%d бота%s.log' %
-                        (rnd, i, suffix))
+                        LOGS_DIR, '%d поколения_%d бота%s%s.log' %
+                        (rnd, i, suffix, attempt))
                     m = run_episode(g, episode_len, args.restart,
                                     generation=rnd, speed=args.speed,
                                     log_file=log_path)
@@ -1110,7 +1137,6 @@ def main():
             else:
                 elite = dict(ranked[0]['genome'])
         prev_ranked = ranked
-        best = elite
         # лучший именно среди выживших: смерть не должна попадать в сохранение
         round_pool = [r for r in results if r.get('survival', 0)] or results
         round_best = (max(round_pool, key=lambda r: r.get('score', -1e9))

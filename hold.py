@@ -89,4 +89,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    # D12: exit-код main() не должен теряться
+    sys.exit(main())

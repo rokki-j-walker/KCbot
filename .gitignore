@@ -25,7 +25,7 @@ kc_src/
 _tmp_*.json
 _tmp_*.py
 .tmp_*.json      # остатки atomic_json_dump (kc_common)
-*.kcbtmp         # временные файлы патчера (patcher.py)
+.kcbtmp*         # временные файлы патчера (patcher.py, mkstemp)
 human_recording.json
 bot_log.txt
 bot_log.old.txt

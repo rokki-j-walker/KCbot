@@ -143,7 +143,6 @@ def t_raw(key):
 load_locale('ru')
 APPDATA_DIR = os.path.join(os.environ.get('APPDATA', os.path.expanduser('~')), 'KCbot')
 CONFIG_FILE = os.path.join(APPDATA_DIR, 'launcher_config.json')
-HISTORY_FILE = os.path.join(kc_common.data_dir(), 'data', 'evo_history.json')
 
 # Средний простой на перезапуск игры/эпизод. Измерено по 600 логам
 # прогона 2026-11-24 (pop=50, rounds=6, eval_repeats=2, speed=3):
@@ -184,10 +183,11 @@ def apply_taskbar_style(win):
                 WM_SETICON = 0x0080
                 ctypes.windll.user32.SendMessageW(hwnd, WM_SETICON, 0, hicon)
                 ctypes.windll.user32.SendMessageW(hwnd, WM_SETICON, 1, hicon)
-        except Exception:
-            pass
-    except Exception:
-        pass
+        except Exception as e:
+            # D7: иконка/стиль панели задач - не критично, но молчать нельзя
+            print('!! apply_taskbar_style (иконка): %r' % (e,), file=sys.stderr)
+    except Exception as e:
+        print('!! apply_taskbar_style: %r' % (e,), file=sys.stderr)
 
 
 def setup_scrollbar_style():
@@ -218,10 +218,11 @@ DEFAULTS = {
     'rounds': 15,
     'episode': 60.0,        # игровые секунды (D52): старый дефолт 20 был
                             # реальными, на 3x это 60 игровых - свели к ним
-    'episode_increment': 15.0,  # игровые секунды (A1/п.6.6): старый
-                            # дефолт 5.0 был РЕАЛЬНЫМИ (5×3=15 при миграции) -
-                            # свежая установка должна совпадать с мигрированным
-                            # конфигом, иначе обучение растёт в 3 раза медленнее
+    'episode_increment': 15.0,  # игровые секунды (A1/п.6.6): старый 5.0 был
+                            # реальными (5x3=15 при миграции) - свежая
+                            # установка должна совпадать с мигрированным
+                            # конфигом, иначе обучение растёт в 3 раза
+                            # медленнее
     'speed': 3.0,           # D7: потолок 3x, на 4x+ игра ломается
     'top_percent': 0.1,
     'restart': True,
@@ -229,12 +230,10 @@ DEFAULTS = {
     'optimizer': 'cem',      # CEM/ES вместо GA (2026-11-22)
     'eval_repeats': 2,       # 2 эпизода на геном = меньше шума
     'theme': 'dark',
-    'console_content': 'both',
-    'show_console': True,
-    'show_params': True,
-    'show_detail': True,
-    'detail_side': 'left',
-    'console_side': 'right',
+    # D4 (25.11): show_console/show_params/show_detail/detail_side/
+    # console_side/console_content удалены - остатки attach/detach (D36):
+    # ключи никто не читал, а show_params=false без UI-переключателя
+    # ЛИШАЛ главного окно панели параметров вместе со «Старт».
     'language': 'ru',
     'ui_scale': 'auto',      # auto / 1.0 / 1.1 / 1.25
     # D52: episode/increment в ИГРОВЫХ секундах. Маркер есть только у конфигов,
@@ -282,31 +281,31 @@ COLOR_SCHEMES = {
         'bg': '#1a1a1a', 'fg': '#e0e0e0', 'entry_bg': '#252525',
         'accent': '#2E7D32', 'graph_bg': '#202020', 'graph_fg': '#e0e0e0',
         'title_bg': '#252525', 'btn_hover': '#333333', 'border': '#333333',
-        'panel_bg': '#222222', 'muted': '#9a9a9a', 'success': '#4CAF50',
+        'panel_bg': '#222222', 'muted': '#9a9a9a', 'success': '#4CAF50', 'error': '#ff5555',
     },
     'light': {
         'bg': '#f0f0f0', 'fg': '#1e1e1e', 'entry_bg': '#ffffff',
         'accent': '#0078D4', 'graph_bg': '#ffffff', 'graph_fg': '#1e1e1e',
         'title_bg': '#e0e0e0', 'btn_hover': '#d0d0d0', 'border': '#cccccc',
-        'panel_bg': '#f5f5f5', 'muted': '#666666', 'success': '#2E7D32',
+        'panel_bg': '#f5f5f5', 'muted': '#666666', 'success': '#2E7D32', 'error': '#ff5555',
     },
     'blue': {
         'bg': '#0d1b2a', 'fg': '#e0e1dd', 'entry_bg': '#1b263b',
         'accent': '#1565C0', 'graph_bg': '#1b263b', 'graph_fg': '#e0e1dd',
         'title_bg': '#1b263b', 'btn_hover': '#2a3a5a', 'border': '#2a3a5a',
-        'panel_bg': '#152238', 'muted': '#9a9a9a', 'success': '#4CAF50',
+        'panel_bg': '#152238', 'muted': '#9a9a9a', 'success': '#4CAF50', 'error': '#ff5555',
     },
     'green': {
         'bg': '#0a1f0a', 'fg': '#d4e8d4', 'entry_bg': '#1a2f1a',
         'accent': '#2E7D32', 'graph_bg': '#1a2f1a', 'graph_fg': '#d4e8d4',
         'title_bg': '#1a2f1a', 'btn_hover': '#2a3f2a', 'border': '#2a3f2a',
-        'panel_bg': '#152a15', 'muted': '#9a9a9a', 'success': '#4CAF50',
+        'panel_bg': '#152a15', 'muted': '#9a9a9a', 'success': '#4CAF50', 'error': '#ff5555',
     },
     'white': {
         'bg': '#ffffff', 'fg': '#000000', 'entry_bg': '#f5f5f5',
         'accent': '#000000', 'graph_bg': '#ffffff', 'graph_fg': '#000000',
         'title_bg': '#f0f0f0', 'btn_hover': '#e0e0e0', 'border': '#e0e0e0',
-        'panel_bg': '#fafafa', 'muted': '#666666', 'success': '#2E7D32',
+        'panel_bg': '#fafafa', 'muted': '#666666', 'success': '#2E7D32', 'error': '#ff5555',
     },
     'black': {
         'bg': '#000000', 'fg': '#ffffff', 'entry_bg': '#111111',
@@ -314,7 +313,7 @@ COLOR_SCHEMES = {
         # кнопками с белым текстом. Тёмно-серый читается на чёрном.
         'accent': '#3f3f3f', 'graph_bg': '#000000', 'graph_fg': '#ffffff',
         'title_bg': '#111111', 'btn_hover': '#222222', 'border': '#222222',
-        'panel_bg': '#0a0a0a', 'muted': '#9a9a9a', 'success': '#4CAF50',
+        'panel_bg': '#0a0a0a', 'muted': '#9a9a9a', 'success': '#4CAF50', 'error': '#ff5555',
     },
     # Светлые с акцентами Fluent 2 (D29): нейтрали взяты из ThemeService.cs
     # старой WPF-версии (paper/card/body/divider/border).
@@ -322,13 +321,13 @@ COLOR_SCHEMES = {
         'bg': '#f5f5f5', 'fg': '#1a1a1a', 'entry_bg': '#ffffff',
         'accent': '#0067C0', 'graph_bg': '#ffffff', 'graph_fg': '#1a1a1a',
         'title_bg': '#e0e0e0', 'btn_hover': '#e8e8e8', 'border': '#c4c4c4',
-        'panel_bg': '#ffffff', 'muted': '#666666', 'success': '#2E7D32',
+        'panel_bg': '#ffffff', 'muted': '#666666', 'success': '#2E7D32', 'error': '#ff5555',
     },
     'light_green': {
         'bg': '#f5f5f5', 'fg': '#1a1a1a', 'entry_bg': '#ffffff',
         'accent': '#107C10', 'graph_bg': '#ffffff', 'graph_fg': '#1a1a1a',
         'title_bg': '#e0e0e0', 'btn_hover': '#e8e8e8', 'border': '#c4c4c4',
-        'panel_bg': '#ffffff', 'muted': '#666666', 'success': '#2E7D32',
+        'panel_bg': '#ffffff', 'muted': '#666666', 'success': '#2E7D32', 'error': '#ff5555',
     },
 }
 
@@ -393,7 +392,6 @@ FS_MONO = 13         # моно-тела: результат, консоль
 FS_DETAIL = 9        # панель «Детали» — заметно мельче основного текста
 FS_BIG = 12          # финальное время — чуть крупнее текста «Деталей»
 PAD_CARD = 12        # внутренний отступ карточек/разделов
-GAP_SECTION = 16     # вертикальный ритм между блоками
 
 # ---------- Иконки (моно-глифы Windows) ----------
 # Segoe Fluent Icons (Win11) / Segoe MDL2 Assets (Win10) - одинаковые
@@ -815,21 +813,6 @@ def win_ui_scale():
     return 1.0
 
 
-def _work_area():
-    """Рабочая область экрана (без панели задач) в px: (ширина, высота)."""
-    class _RECT(ctypes.Structure):
-        _fields_ = [('left', ctypes.c_long), ('top', ctypes.c_long),
-                    ('right', ctypes.c_long), ('bottom', ctypes.c_long)]
-    r = _RECT()
-    try:
-        # SPI_GETWORKAREA =0x0030
-        ctypes.windll.user32.SystemParametersInfoW(0x0030, 0,
-                                                   ctypes.byref(r), 0)
-        return r.right - r.left, r.bottom - r.top
-    except Exception:
-        return 1920, 1040
-
-
 # ----------------------------------------------------- мониторы и позиция окна
 def monitor_rects():
     """Все мониторы: [((монитор), (рабочая область))] в физических пикселях.
@@ -1024,7 +1007,6 @@ def load_config():
     old_config = os.path.join(kc_common.data_dir(), 'data', '.launcher_config.json')
     if not os.path.exists(CONFIG_FILE) and os.path.exists(old_config):
         try:
-            import shutil
             shutil.copy2(old_config, CONFIG_FILE)
         except Exception:
             pass
@@ -1295,15 +1277,33 @@ def _window_minimize(win):
 
 
 def _window_toggle_max(win):
-    """Развернуть/вернуть (та же логика, что у главного окна)."""
+    """Развернуть/вернуть (та же логика, что у главного окна).
+
+    D9 (п.8.1): winfo_screen* отдаёт ФИЗИЧЕСКИЕ пиксели, geometry -
+    единицы Tk: при масштабе 125% разворот получался больше экрана, а
+    '+0+0' сажал окно на основной монитор (при левом втором мониторе) и
+    перекрывал панель задач. Теперь - рабочая область ТЕКУЩЕГО монитора
+    окна с переводом единиц (как _fit_window).
+    """
     try:
         if getattr(win, '_maximized', False):
             win.geometry(getattr(win, '_normal_geo', '800x600+0+0'))
             win._maximized = False
         else:
             win._normal_geo = win.geometry()
-            win.geometry('%dx%d+0+0' % (win.winfo_screenwidth(),
-                                       win.winfo_screenheight()))
+            import re as _re
+            m = _re.search(r'([+-]\d+)([+-]\d+)$', win._normal_geo)
+            x, y = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+            scale = win_ui_scale()
+            found = monitor_for_rect(x, y, 100, 100)
+            if found:
+                wl, wt, wr, wb = found[1]        # рабочая область (без задач)
+            else:
+                wl, wt, wr, wb = primary_work_area()
+            w = max(200, int((wr - wl) / scale))
+            h = max(200, int((wb - wt) / scale))
+            # координаты в geometry физические, размер - в единицах Tk
+            win.geometry('%dx%d+%d+%d' % (w, h, wl, wt))
             win._maximized = True
     except tk.TclError:
         pass
@@ -1509,14 +1509,13 @@ class ConsoleWindow:
     FLUSH_MS = 80           # как часто сбрасываем накопленное в виджет
     MAX_QUEUE = 20000       # потолок очереди до _tick (защита от утечки)
 
-    def __init__(self, parent, colors, detached=False, content='both',
-                 on_finish=None):
-        # content/on_finish оставлены для совместимости со старыми
-        # вызовами; график больше не строится.
+    def __init__(self, parent, colors, detached=False):
+        # D3 (25.11): параметры content/on_finish и атрибуты
+        # process/reader_thread/running/_stopped_by_user удалены - это
+        # совместимость с давно удалённым attach/detach (D36), никто не читал.
         self.parent = parent
         self.colors = colors
         self.detached = detached
-        self.on_finish = on_finish
 
         # потокобезопасная очередь: пишет reader-поток, читает главный
         self._queue = queue.Queue()
@@ -1525,12 +1524,6 @@ class ConsoleWindow:
         self._buffer = collections.deque(maxlen=self.MAX_LINES)
         self._follow = True             # автоскролл включён
         self._after_id = None
-        self._find_pos = None
-
-        self.process = None             # совместимость: раньше был процесс
-        self.reader_thread = None
-        self.running = False
-        self._stopped_by_user = False
 
         if detached:
             self.window, self._content = create_themed_toplevel(
@@ -1707,7 +1700,16 @@ class ConsoleWindow:
             self.console_text.insert(tk.END, ''.join(chunk))
             self._trim()
             if self._follow:
-                self.console_text.see(tk.END)
+                # D10 (п.8.3): стрелки/PageUp/Home не проходят через
+                # _sync_follow - раньше следующий батч рвал пользователя
+                # вниз. Дёргаем see(END) только если виджет и так показывает
+                # конец; автоскролл вернётся, когда юзер досмотрит.
+                try:
+                    at_end = self.console_text.yview()[1] >= 0.999
+                except (tk.TclError, AttributeError):
+                    at_end = True
+                if at_end:
+                    self.console_text.see(tk.END)
         self._update_status()
 
     def _trim(self):
@@ -1757,7 +1759,6 @@ class ConsoleWindow:
         """Очистить всё перед новым запуском."""
         self._pending = []
         self._buffer.clear()
-        self._find_pos = None
         if self.console_text is not None:
             self.console_text.delete('1.0', tk.END)
             self.console_text.tag_remove('found', '1.0', tk.END)
@@ -1801,7 +1802,8 @@ class ConsoleWindow:
         from tkinter import filedialog
         path = filedialog.asksaveasfilename(
             defaultextension='.txt',
-            filetypes=[('Text', '*.txt'), ('All files', '*.*')])
+            # D6: подписи файлов - через t(), а не захардкоженный английский
+            filetypes=[(t('file_text'), '*.txt'), (t('file_all'), '*.*')])
         if not path:
             return
         try:
@@ -1811,18 +1813,8 @@ class ConsoleWindow:
         except OSError as e:
             self.append('\n' + t('console_export_fail', err=e) + '\n')
 
-    def _find_next(self):
-        """Совместимость: поиск теперь в единой строке SearchBar."""
-        if getattr(self, 'search_bar', None) is not None:
-            self.search_bar.next()
-
     # ------------------------------------------------------------- жизненный цикл
-    def stop(self):
-        self._stopped_by_user = True
-        self.running = False
-
     def destroy(self):
-        self.stop()
         if self._after_id is not None:
             try:
                 self.window.after_cancel(self._after_id)
@@ -1871,15 +1863,12 @@ class App:
             pass
         self.console_window = None
         self.process_running = False
-        self.settings_dialog = None
         self._maximized = False
         self._scale_ready = False
         self._update_busy = False
         # Сохраняем позицию/размер, применённые при старте (2-й монитор),
         # а не сбрасываем в 1000x700 — иначе окно уезжает на основной.
         self._normal_geometry = self.root.geometry() or '1000x700'
-        self.detail_panel = None
-        self.console_panel = None
 
         root.geometry(self._normal_geometry)
         root.minsize(800, 500)
@@ -1949,7 +1938,7 @@ class App:
 
         if self.console_window is None or not self.console_window.window.winfo_exists():
             self.console_window = ConsoleWindow(self.root, self.colors,
-                                                detached=True, content='both')
+                                                detached=True)
         self.console_window.append('\n--- %s ---\n' % t('patch_title'))
 
         try:
@@ -2177,7 +2166,6 @@ class App:
         self.root.geometry('+%d+%d' % (x, y))
 
     def minimize(self):
-        self._was_overrideredirect = True
         self.root.overrideredirect(False)
         self.root.iconify()
         self.root.bind('<Map>', self._on_restore)
@@ -2194,17 +2182,6 @@ class App:
             apply_taskbar_style(self.root)
         else:
             self.root.after(50, self._do_restore)
-
-    def toggle_maximize(self):
-        if self._maximized:
-            self.root.geometry(self._normal_geometry)
-            self._maximized = False
-        else:
-            self._normal_geometry = self.root.geometry()
-            sw = self.root.winfo_screenwidth()
-            sh = self.root.winfo_screenheight()
-            self.root.geometry('%dx%d+0+0' % (sw, sh))
-            self._maximized = True
 
     def _build_game_dir_row(self, c):
         """Карточка «Папка игры»: подпись, путь + кнопки, бейдж патча."""
@@ -2257,7 +2234,7 @@ class App:
         # Статус папки — только при ошибке: пустая строка раньше отодвигала
         # «патч применён» и раздувала карточку.
         self.game_dir_status = ctk.CTkLabel(inner, text='', font=F(FS_CAPTION),
-                                            text_color='#ff5555', anchor='w')
+                                            text_color=c.get('error', '#ff5555'), anchor='w')
         self._refresh_game_dir_status()
         self._refresh_patch_status()
 
@@ -2269,15 +2246,18 @@ class App:
             code, _msg = patcher.status(
                 (self.game_dir_var.get() or '').strip() or None)
         except Exception as e:
+            # D6: сырой str(e)[:80] в статус не показываем - деталь в
+            # stderr, в статус - локализованное «неизвестно»
+            print('!! статус патча: %r' % (e,), file=sys.stderr)
             code = 'unknown'
-            label = str(e)[:80]
-            color = '#ff5555'
+            label = t('patch_state_unknown')
+            color = self.colors.get('error', '#ff5555')
         else:
             label = {'ok': t('patch_state_ok'),
                      'not_patched': t('patch_state_no')}.get(
                          code, t('patch_state_unknown'))
             color = {'ok': self.colors.get('success', '#4CAF50'),
-                     'not_patched': '#ff5555'}.get(
+                     'not_patched': self.colors.get('error', '#ff5555')}.get(
                          code, self.colors.get('muted', '#888888'))
         self.patch_status.configure(text=label, text_color=color)
 
@@ -2313,7 +2293,7 @@ class App:
             return
         if self.console_window is None or not self.console_window.window.winfo_exists():
             self.console_window = ConsoleWindow(self.root, self.colors,
-                                                detached=True, content='both')
+                                                detached=True)
         logs = []
 
         def _log(s):
@@ -2366,7 +2346,7 @@ class App:
                 self.game_dir_status.pack_forget()
             return True
         self.game_dir_status.configure(text=t('game_dir_missing'),
-                                       text_color='#ff5555')
+                                       text_color=self.colors.get('error', '#ff5555'))
         if not self.game_dir_status.winfo_manager():
             self.game_dir_status.pack(fill=tk.X, pady=(2, 0))
         return False
@@ -2384,7 +2364,7 @@ class App:
         path = gamepath.autodetect_game_dir()
         if not path:
             self.game_dir_status.configure(text=t('game_dir_not_found'),
-                                        text_color='#ff5555')
+                                        text_color=self.colors.get('error', '#ff5555'))
             return
         self.game_dir_var.set(path)
         self._save_game_dir()
@@ -2394,7 +2374,13 @@ class App:
         try:
             gamepath.set_game_dir(path)
         except OSError as e:
-            self.game_dir_status.configure(text=str(e), text_color='#ff5555')
+            # D6: сырой текст исключения в UI не показываем - деталь в
+            # stderr, в статус - локализованное сообщение
+            print('!! не удалось сохранить папку игры: %r' % (e,),
+                  file=sys.stderr)
+            self.game_dir_status.configure(
+                text=t('game_dir_missing'),
+                text_color=self.colors.get('error', '#ff5555'))
             return
         self._refresh_game_dir_status()
         self._refresh_patch_status()
@@ -2418,11 +2404,12 @@ class App:
         self.main_frame.grid_columnconfigure(1, minsize=400, weight=0)
         self.main_frame.grid_rowconfigure(0, weight=1)
 
-        # Левая колонка: параметры
+        # Левая колонка: параметры. D4: ключ show_params удалён - без UI
+        # переключателя false ЛИШАЛ окно панели вместе со «Старт»;
+        # панель теперь строится всегда.
         self.params_frame = ctk.CTkFrame(self.main_frame, fg_color='transparent',
                                          corner_radius=0)
-        if self.config.get('show_params', True):
-            self.params_frame.grid(row=0, column=0, sticky='nsew', padx=(0, 10))
+        self.params_frame.grid(row=0, column=0, sticky='nsew', padx=(0, 10))
 
         ctk.CTkLabel(self.params_frame, text=t('params_title'),
                      font=F(FS_SECTION, 'bold'),
@@ -2502,7 +2489,7 @@ class App:
             desc.pack(fill='x', pady=(2, 0))
             self._desc_labels[key] = desc
             hint = ctk.CTkLabel(group, text='', font=F(11),
-                                text_color='#ff5555', anchor='w')
+                                text_color=c.get('error', '#ff5555'), anchor='w')
             self._hint_labels[key] = hint
 
         # Для speed событие смены уходит из CTkOptionMenu(command=...)
@@ -2533,7 +2520,7 @@ class App:
             desc_lbl.pack(fill='x', pady=(2, 0))
             self._desc_labels[key] = desc_lbl
             hint = ctk.CTkLabel(group, text='', font=F(11),
-                                text_color='#ff5555', anchor='w')
+                                text_color=c.get('error', '#ff5555'), anchor='w')
             self._hint_labels[key] = hint
             return var
 
@@ -2663,8 +2650,10 @@ class App:
                 return
             self.root.geometry(
                 center_geometry(int(m.group(1)), int(m.group(2))))
-        except Exception:
-            pass
+        except Exception as e:
+            # D7: раньше молчаливый pass - центрирование «просто не
+            # срабатывало» без единой зацепки
+            print('!! _finish_centering: %r' % (e,), file=sys.stderr)
     def _fit_window(self):
         """Растянуть окно под содержимое с учётом масштаба Windows.
 
@@ -2755,8 +2744,10 @@ class App:
             y = min(max(y, wt), max(wt, wb - new_h_phys))
             self.root.geometry('%dx%d+%d+%d' % (new_w, new_h, x, y))
             self._normal_geometry = '%dx%d' % (new_w, new_h)
-        except Exception:
-            pass
+        except Exception as e:
+            # D7: на _fit_window живут п.1.2/1.3/2.8 - сбой должен быть
+            # виден (stderr), а не молчать
+            print('!! _fit_window: %r' % (e,), file=sys.stderr)
 
     def _build_detail_panel(self):
         """Панель «Детали» - ВСЕГДА внутри главного окна (правая колонка).
@@ -2822,8 +2813,8 @@ class App:
             self.console_window.destroy()
             self.console_window = None
         else:
-            self.console_window = ConsoleWindow(self.root, self.colors, detached=True,
-                                               content=self.config.get('console_content', 'both'))
+            self.console_window = ConsoleWindow(self.root, self.colors,
+                                                detached=True)
     def _apply_theme(self, name):
         self.config['theme'] = name
         save_config(self.config)
@@ -2936,8 +2927,7 @@ class App:
                     pass
                 try:
                     self.console_window = ConsoleWindow(
-                        self.root, self.colors, detached=True,
-                        content=self.config.get('console_content', 'both'))
+                        self.root, self.colors, detached=True)
                     self.console_window._buffer.extend(buf)
                     self.console_window._follow = follow
                     self.console_window._rebuild()
@@ -2985,6 +2975,19 @@ class App:
         self._set_update_button(t('update_checking'), tk.DISABLED)
         threading.Thread(target=self._fetch_update, daemon=True).start()
 
+    def _after_main(self, fn):
+        """D11: запланировать fn в главном потоке из ФОНОВОГО потока.
+
+        root.after() бросает RuntimeError/TclError, если mainloop уже
+        остановлен (закрытие приложения) - раньше исключение убивало
+        worker молча, а _update_busy оставался True: кнопка «Обновить»
+        навсегда оставалась DISABLED и ошибка не показывалась.
+        """
+        try:
+            self.root.after(0, fn)
+        except (RuntimeError, tk.TclError):
+            self._update_busy = False
+
     def _fetch_update(self):
         try:
             req = urllib.request.Request(
@@ -2993,9 +2996,9 @@ class App:
             with urllib.request.urlopen(req, timeout=12) as resp:
                 data = json.load(resp)
         except Exception as e:
-            self.root.after(0, lambda err=e: self._update_error(err))
+            self._after_main(lambda err=e: self._update_error(err))
             return
-        self.root.after(0, lambda: self._update_fetched(data))
+        self._after_main(lambda: self._update_fetched(data))
 
     def _update_fetched(self, data):
         from tkinter import messagebox
@@ -3065,9 +3068,9 @@ class App:
                     os.remove(path)
             except OSError:
                 pass
-            self.root.after(0, lambda err=e: self._update_error(err, True))
+            self._after_main(lambda err=e: self._update_error(err, True))
             return
-        self.root.after(0, lambda: self._update_downloaded(path, tag))
+        self._after_main(lambda: self._update_downloaded(path, tag))
 
     def _update_downloaded(self, path, tag):
         from tkinter import messagebox
@@ -3237,7 +3240,8 @@ class App:
             if val is None or val < min_val or val > max_val:
                 # CTk-поле: подсветка через fg_color/border_color
                 # (bg/highlight* из tk CTk не принимает - колбэк падал)
-                e.configure(fg_color='#3a1a1a', border_color='#ff5555')
+                e.configure(fg_color='#3a1a1a',
+                            border_color=self.colors.get('error', '#ff5555'))
                 self._set_hint(hint, t(msg))
                 all_valid = False
             else:
@@ -3296,8 +3300,9 @@ class App:
         # в основном окне строка остаётся только для ошибок.
         self._set_result('')
 
-        # Обновляем обе панели деталей
-        for dt in [self.detail_text, getattr(self, 'detail_right_text', None)]:
+        # Обновляем панель деталей (D36: правая панель и атрибут
+        # detail_right_text упразднены - их больше никто не создаёт)
+        for dt in [self.detail_text]:
             if dt is None:
                 continue
             dt.delete('1.0', tk.END)
@@ -3351,7 +3356,7 @@ class App:
             self._set_result(msg)
             if self.console_window is None or not self.console_window.window.winfo_exists():
                 self.console_window = ConsoleWindow(self.root, self.colors,
-                                                    detached=True, content='both')
+                                                    detached=True)
             self.console_window.append('!! %s\n' % msg)
             return
         self.config.update(cfg)
@@ -3361,8 +3366,8 @@ class App:
 
         # Создать окно консоли если нет
         if self.console_window is None or not self.console_window.window.winfo_exists():
-            self.console_window = ConsoleWindow(self.root, self.colors, detached=True,
-                                               content='both')
+            self.console_window = ConsoleWindow(self.root, self.colors,
+                                                detached=True)
 
         # Очистить консоль (потокобезопасно, через сам объект консоли)
         if self.console_window is not None:

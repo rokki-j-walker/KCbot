@@ -102,27 +102,15 @@ class PE(object):
             return None
         return s.pr + (rva - s.va)
 
-    def off_to_rva(self, off):
-        for s in self.sections:
-            if s.pr <= off < s.pr + s.rs:
-                return s.va + (off - s.pr)
-        return None
-
     # ---- CLI header ----
     # CLI header лежит в данных каталогах (индекс 14) - НЕ путать с полем
     # MetaData.RVA/Size внутри самого CLI header (смещение +8/+12).
+    # D3 (25.11): helpers off_to_rva/cli_rva/metadata_size_off удалены -
+    # их никто не вызывал (Size менять не нужно - см. комментарий в patch()).
     @property
     def cli_off(self):
         rva, _size = struct.unpack_from('<II', self.data, self.dd_off + 14 * 8)
         return self.rva_to_off(rva)
-
-    @property
-    def cli_rva(self):
-        return struct.unpack_from('<II', self.data, self.dd_off + 14 * 8)[0]
-
-    def metadata_size_off(self):
-        """Смещение поля MetaData.Size внутри CLI header."""
-        return self.cli_off + 12
 
     # ---- размеры ----
     def size_of_image(self):

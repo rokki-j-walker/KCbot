@@ -14,7 +14,6 @@ import ctypes
 import ctypes.wintypes as wt
 import os
 import subprocess
-import sys
 import time
 
 import gamepath
@@ -65,7 +64,27 @@ def save_info():
 def main():
     global GAME_DIR, GAME_EXE
     kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
-    only_close = '--close' in sys.argv
+    import argparse
+    ap = argparse.ArgumentParser(
+        prog='restart.py',
+        description='Перезапустить игру Kingdom: сначала закрыть окно '
+                    '(WM_CLOSE - игра успевает сохранить партию), потом '
+                    'запустить заново с теми же размером и позицией.')
+    ap.add_argument('--close', action='store_true',
+                    help='только закрыть игру, без перезапуска')
+    ap.add_argument('--kill', action='store_true',
+                    help='если игра не закрылась за 30 с - убить принудительно')
+    args = ap.parse_args()
+
+    # D18: папку игры и наличие exe резолвим ДО закрытия - раньше
+    # require_game_dir() мог упасть SystemExit уже ПОСЛЕ kill, и игра
+    # оставалась закрытой без перезапуска
+    if not args.close:
+        GAME_DIR = gamepath.require_game_dir()
+        GAME_EXE = os.path.join(GAME_DIR, 'Kingdom.exe')
+        if not os.path.isfile(GAME_EXE):
+            raise SystemExit('!! не найден файл игры: %s' % GAME_EXE)
+
     print('сохранение до: %s' % save_info())
     hwnd = find_window()
     if hwnd:
@@ -79,7 +98,7 @@ def main():
                 break
         else:
             print('!! процесс не завершился за 30 с')
-            if '--kill' in sys.argv:
+            if args.kill:
                 h = kernel32.OpenProcess(1, False, pid)
                 if h:
                     kernel32.TerminateProcess(h, 1)
@@ -92,13 +111,8 @@ def main():
 
     time.sleep(2)
     print('сохранение после выхода: %s' % save_info())
-    if only_close:
+    if args.close:
         return
-
-    GAME_DIR = gamepath.require_game_dir()
-    GAME_EXE = os.path.join(GAME_DIR, 'Kingdom.exe')
-    if not os.path.isfile(GAME_EXE):
-        raise SystemExit('!! не найден файл игры: %s' % GAME_EXE)
 
     print('запускаю %s' % GAME_EXE)
     subprocess.Popen([GAME_EXE], cwd=os.path.dirname(GAME_EXE))

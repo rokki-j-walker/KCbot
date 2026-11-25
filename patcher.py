@@ -46,13 +46,13 @@ import argparse
 import os
 import struct
 import sys
+import tempfile
 
 import dotnet
 import gamepath
 
 # ------------------------------------------------------------- константы
 
-TEXT_SLACK_HINT = 444          # непокрытый хвост .text (см. докстринг)
 MARKER = b'KCDbg'              # признак пропатченной сборки
 
 
@@ -85,7 +85,7 @@ def is_patched(path=None):
 
 
 def status(game_dir=None):
-    """Человеческий статус: ('ok'|'not_patched'|'missing', сообщение)."""
+    """Человеческий статус: ('ok'|'not_patched'|'missing'|'unknown', сообщение)."""
     game_dir = game_dir or gamepath.game_dir()
     if not game_dir:
         return 'missing', 'папка игры не задана'
@@ -94,7 +94,12 @@ def status(game_dir=None):
         return 'missing', 'нет файла %s' % dll
     if not os.path.isfile(kclog_dll(game_dir)):
         return 'missing', 'нет %s (нужен для патча)' % kclog_dll(game_dir)
-    if is_patched(dll):
+    patched = is_patched(dll)
+    # D17: нечитаемый файл раньше трактовался как «НЕ пропатчена» -
+    # это отдельное состояние unknown (is_patched вернул None)
+    if patched is None:
+        return 'unknown', 'файл не читается: %s' % dll
+    if patched:
         return 'ok', 'игра пропатчена'
     return 'not_patched', 'игра НЕ пропатчена - логгер не будет писать kcdbg.txt'
 
@@ -111,20 +116,19 @@ def _find_blob(heap, content):
     n = len(heap)
     while p < n:
         b0 = heap[p]
+        # D17: схема ECMA-335 сжатых длин - только1/2/4 байта
+        # (байты 0xC0-0xDF это 4-байтовая форма110xxxxx; 3-байтовой
+        # формы нет вообще - прежняя ветка <0xE0 ломала разбор)
         if b0 < 0x80:
             ln, hdr = b0, 1
         elif b0 < 0xC0:
             if p + 1 >= n:
                 break
             ln, hdr = ((b0 & 0x3F) << 8) | heap[p + 1], 2
-        elif b0 < 0xE0:
-            if p + 2 >= n:
-                break
-            ln, hdr = ((b0 & 0x1F) << 16) | (heap[p + 1] << 8) | heap[p + 2], 3
         else:
             if p + 3 >= n:
                 break
-            ln = ((b0 & 0x0F) << 24) | (heap[p + 1] << 16) | \
+            ln = ((b0 & 0x1F) << 24) | (heap[p + 1] << 16) | \
                  (heap[p + 2] << 8) | heap[p + 3]
             hdr = 4
         start = p
@@ -374,6 +378,12 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
     insertions = {0x23: [(ar_i, row_ar)],
                   0x01: [(tr_i, row_tr)],
                   0x0A: [(mr_i, row_mr)]}
+    # D17: строка в таблицу, которой нет в маске Valid #~, не читаются
+    # рантаймом - раньше здесь был KeyError, сейчас явный отказ
+    for _tid in insertions:
+        if _tid not in t.counts:
+            log('!! таблица 0x%02X отсутствует в #~ - патч отменён' % _tid)
+            return False
 
     token = 0x0A000000 | (mr_i + 1)          # MemberRef токен, 1-based
     log('новые строки: AssemblyRef#%d TypeRef#%d MemberRef#%d -> токен 0x%08X'
@@ -429,6 +439,17 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
     place = (file_end + 3) & ~3
     tilde_off = place
 
+    # D17: переполнение 2-байтовых индексов куч молча давало бы
+    # битые ссылки - отказ ДО каких-либо правок файла
+    if len(new_str) > 0xFFFF and t.str_idx == 2:
+        log('!! #Strings вырос до %d байт - индекс кучи 2 байта, '
+            'патч отменён' % len(new_str))
+        return False
+    if new_blob is not None and len(new_blob) > 0xFFFF and t.blob_idx == 2:
+        log('!! #Blob вырос до %d байт - индекс кучи 2 байта, '
+            'патч отменён' % len(new_blob))
+        return False
+
     # --- применяем изменения ---
     # 1. тело метода + RVA
     pe.data[body_file:body_file + len(new_code_body)] = new_code_body
@@ -443,9 +464,10 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
     # 3. пересбор #~ (теперь RVA уже обновлён)
     new_tilde, counts = _build_tilde(t, insertions)
     strings_off = (tilde_off + len(new_tilde) + 3) & ~3
+    # D3: «корректировка end_file на размер нового blob» удалена - ниже
+    # (ветка new_blob) end_file пересчитывается целиком, а без нового
+    # blob куча не переезжает и корректировка не нужна.
     end_file = strings_off + len(new_str)
-    if new_blob is not None:
-        end_file += len(new_blob) - bsize
 
     log('#~: 0x%x (%d байт)  #Strings: 0x%x (%d байт)'
         % (tilde_off, len(new_tilde), strings_off, len(new_str)))
@@ -500,7 +522,10 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
         log('SizeOfImage -> 0x%x' % img)
 
     # --- запись (сначала во временный файл, проверяем, потом подменяем) ---
-    tmp = dst + '.kcbtmp'
+    # D17: фиксированное имя давало гонку параллельных запусков -
+    # mkstemp даёт уникальное (паттерн .kcbtmp* в .gitignore)
+    fd, tmp = tempfile.mkstemp(prefix='.kcbtmp', dir=os.path.dirname(dst) or '.')
+    os.close(fd)
     with open(tmp, 'wb') as f:
         f.write(pe.data)
     if not _verify(tmp, log):
@@ -588,6 +613,8 @@ def _verify(path, log=print):
 # ------------------------------------------------------------- бэкап/откат
 
 def backup_path(game_dir=None):
+    # D17: без fallback на gamepath падал TypeError при вызове без аргумента
+    game_dir = game_dir or gamepath.game_dir()
     return target_dll(game_dir) + '.bak'
 
 
@@ -599,6 +626,7 @@ def make_backup(game_dir=None, log=print):
     для отката, поэтому при наличии настоящего оригинала его перезаписываем.
     """
     import shutil
+    game_dir = game_dir or gamepath.game_dir()   # D17 fallback
     src = target_dll(game_dir)
     bak = backup_path(game_dir)
     if os.path.isfile(bak):
@@ -627,6 +655,7 @@ def unpatch(game_dir=None, log=print):
     """
     import shutil
     import tempfile
+    game_dir = game_dir or gamepath.game_dir()   # D17 fallback
     src = target_dll(game_dir)
     bak = backup_path(game_dir)
     if not os.path.isfile(bak):
@@ -689,7 +718,8 @@ def main(argv=None):
     if args.status or not (args.patch or args.unpatch):
         code, msg = status(game_dir)
         print(msg)
-        return {'ok': 0, 'not_patched': 1, 'missing': 2}[code]
+        return {'ok': 0, 'not_patched': 1, 'missing': 2,
+                'unknown': 2}[code]
 
     if args.unpatch:
         return 0 if unpatch(game_dir) else 1
@@ -698,7 +728,8 @@ def main(argv=None):
     if code == 'ok':
         print(msg)
         return 0
-    if code == 'missing':
+    if code in ('missing', 'unknown'):
+        # D17: нечитаемый файл - не пытаемся патчить (как и отсутствующий)
         print('!! %s' % msg)
         return 2
 

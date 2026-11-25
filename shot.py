@@ -115,27 +115,52 @@ def _grab_screen(hwnd):
     vy = user32.GetSystemMetrics(77)        # SM_YVIRTUALSCREEN
     box = (r.left - vx, r.top - vy, r.right - vx, r.bottom - vy)
     focus_window(hwnd)
+    # D12: запоминаем, был ли окно TOPMOST до нас, и возвращаем ИСХОДНОЕ
+    # состояние (раньше всегда сбрасывалось в NOTOPMOST - меняли чужой
+    # Z-порядок)
+    ex_style = user32.GetWindowLongW(hwnd, -8)          # GWL_EXSTYLE
+    was_topmost = bool(ex_style & 0x0008)               # WS_EX_TOPMOST
     user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x0001 | 0x0002)   # TOPMOST
     try:
         time.sleep(0.15)
         return ImageGrab.grab(bbox=box, all_screens=True)
     finally:
-        user32.SetWindowPos(hwnd, -2, 0, 0, 0, 0, 0x0001 | 0x0002)  # NOTOPMOST
+        user32.SetWindowPos(hwnd, -1 if was_topmost else -2, 0, 0, 0, 0,
+                            0x0001 | 0x0002)   # вернуть исходный TOPMOST
 
 
 def main():
     kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
+    # D12: DPI-aware ДО первого DPI-зависимого вызова (find_window ->
+    # GetWindowRect в unaware-процессе отдаёт виртуализированные координаты)
+    _make_dpi_aware()
     out = sys.argv[1] if len(sys.argv) > 1 else 'shot.png'
     hwnd = find_window()
     if not hwnd:
         print('окно не найдено')
         return 1
-    img = _printwindow(hwnd)
+    img = None
     how = 'PrintWindow'
+    try:
+        img = _printwindow(hwnd)
+    except Exception as e:
+        print('!! PrintWindow упал: %r' % (e,))
     if img is None:
-        img = _grab_screen(hwnd)
+        # D12: ошибки фолбэка не должны ронять трейсбеком
         how = 'ImageGrab+TOPMOST'
-    img.save(out)
+        try:
+            img = _grab_screen(hwnd)
+        except Exception as e:
+            print('!! фолбэк не удался: %r' % (e,))
+            return 1
+    if img is None:
+        print('!! снимок не удался (оба способа)')
+        return 1
+    try:
+        img.save(out)
+    except OSError as e:
+        print('!! не удалось сохранить %s: %s' % (out, e))
+        return 1
     print('окно %s, %s -> %s %s' % (hwnd, how, out, img.size))
     return 0
 

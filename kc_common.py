@@ -83,28 +83,29 @@ def atomic_json_dump(path, obj, indent=2):
         raise
 
 
-def read_json(path, default=None):
-    """Прочитать JSON, при любой ошибке вернуть default (не падать)."""
-    try:
-        with open(path, 'r', encoding='utf-8') as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return default
-
-
 def _process_is(pid, name):
-    """Принадлежит ли процесс pid образу с именем name (подстрока)."""
+    """Принадлежит ли процесс pid образу с именем name (подстрока).
+
+    D12: handle закрывается в finally - раньше исключение внутри
+    (GetModuleBaseNameW) утекало мимо CloseHandle (утечка handle).
+    """
     import ctypes
+    h = None
     try:
         h = ctypes.windll.kernel32.OpenProcess(0x0410, False, pid)  # QUERY|VM_READ
         if not h:
             return False
         buf = ctypes.create_unicode_buffer(260)
         ctypes.windll.psapi.GetModuleBaseNameW(h, None, buf, 260)
-        ctypes.windll.kernel32.CloseHandle(h)
         return name.lower() in buf.value.lower()
     except Exception:
         return False
+    finally:
+        if h:
+            try:
+                ctypes.windll.kernel32.CloseHandle(h)
+            except Exception:
+                pass
 
 
 def find_window(title='Kingdom', require_process=True):

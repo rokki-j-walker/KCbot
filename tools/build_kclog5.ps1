@@ -48,16 +48,16 @@ $out = Join-Path $outDir 'KCLog5_new.dll'     # имя файла = манифе
 if ($LASTEXITCODE -ne 0) { throw "сборка провалена: $LASTEXITCODE" }
 
 # результат должен называться KCLog5.dll (имя файла резолвится игрой)
-$final = Join-Path $outDir 'KClog5.dll'
+$final = Join-Path $outDir 'KCLog5.dll'
 Move-Item -Force $out $final
 $size = (Get-Item $final).Length
 Write-Host "собрано: $final ($size байт)"
 
 # копии: в репозиторий (референс) и в игру (с заменой - игра должна быть закрыта)
-Copy-Item -Force $final (Join-Path $PSScriptRoot 'KClog5.dll')
-Write-Host "референс обновлён: tools\KClog5.dll"
+Copy-Item -Force $final (Join-Path $PSScriptRoot 'KCLog5.dll')
+Write-Host "референс обновлён: tools\KCLog5.dll"
 
-$deploy = Join-Path $managed 'KClog5.dll'
+$deploy = Join-Path $managed 'KCLog5.dll'
 if (Get-Process Kingdom -ErrorAction SilentlyContinue) {
     Write-Host "!! ИГРА ЗАПУЩЕНА - $deploy НЕ заменён (закройте игру и скопируйте вручную)"
 } else {

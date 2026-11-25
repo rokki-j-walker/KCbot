@@ -50,6 +50,8 @@
   "help_search_placeholder": "Search help...",
   "console_title": "Console",
   "detail_title": "Details",
+  "file_text": "Text files (*.txt)",
+  "file_all": "All files (*.*)",
   "game_dir_title": "Game folder",
   "game_dir_browse": "Browse...",
   "game_dir_autodetect": "Find",

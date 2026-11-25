@@ -40,8 +40,18 @@ def save_file():
         os.environ.get('USERPROFILE', ''),
         'AppData', 'LocalLow', 'noio', 'Kingdom',
     )
-    found = sorted(_glob.glob(os.path.join(base, 'storage_*_AUTO.dat')))
+    found = _glob.glob(os.path.join(base, 'storage_*_AUTO.dat'))
     if found:
+        # D12: сортировка по ЧИСЛОВОМУ индексу версии - лексикографическая
+        # путала порядок (storage_v100 шло раньше storage_v26, и брался
+        # устаревший сейв)
+        def _ver(p):
+            parts = os.path.basename(p).split('_')
+            try:
+                return int(parts[1].lstrip('v'))
+            except (IndexError, ValueError):
+                return -1
+        found.sort(key=_ver)
         return found[-1]
     # файла ещё нет - возвращаем ожидаемый путь по умолчанию
     return os.path.join(base, 'storage_v26_AUTO.dat')

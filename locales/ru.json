@@ -50,6 +50,8 @@
   "help_search_placeholder": "Поиск по справке...",
   "console_title": "Консоль",
   "detail_title": "Детали",
+  "file_text": "Текстовый файл (*.txt)",
+  "file_all": "Все файлы (*.*)",
   "game_dir_title": "Папка игры",
   "game_dir_browse": "Обзор...",
   "game_dir_autodetect": "Автопоиск",
