@@ -24,6 +24,8 @@ _game_analysis/
 kc_src/
 _tmp_*.json
 _tmp_*.py
+.tmp_*.json      # остатки atomic_json_dump (kc_common)
+*.kcbtmp         # временные файлы патчера (patcher.py)
 human_recording.json
 bot_log.txt
 bot_log.old.txt

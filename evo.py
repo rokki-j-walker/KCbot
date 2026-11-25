@@ -100,6 +100,11 @@ def launcher_env():
 def wait_window(timeout=90):
     t0 = time.time()
     while time.time() - t0 < timeout:
+        # C15: F12 ловится и во время ожидания окна - иначе до ~200 с
+        # рестарта была «мёртвая зона» и стоп игнорировался
+        if _f12_pressed():
+            print('Остановка по F12 (ожидание окна)', flush=True)
+            raise SystemExit
         h = find_window()
         if h:
             return h
@@ -150,7 +155,16 @@ def tap(sc, hold=0.08):
 
 
 def restart_game():
-    """Убить игру, восстановить baseline, запустить игру, дождаться playing=True."""
+    """Убить игру, восстановить baseline, запустить игру, дождаться playing=True.
+
+    C14: таймаут playing=True - ИСКЛЮЧЕНИЕ, а не «успех» с зависшим меню:
+    иначе эпизод шёл бы на меню/интро, 3 ретрая x ~200 с и штраф. Теперь
+    ретрай evo начинает с нового перезапуска.
+    C15: F12 ловится во всех циклах ожидания (см. также wait_window).
+    """
+    if _f12_pressed():
+        print('Остановка по F12', flush=True)
+        raise SystemExit
     if not GAME_DIR:
         raise RuntimeError('не указана папка игры (--game-dir)')
     subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
@@ -176,6 +190,9 @@ def restart_game():
     not_playing_since = None
     last_hold = 0.0
     while time.time() - t0 < 90:
+        if _f12_pressed():
+            print('Остановка по F12 (интро)', flush=True)
+            raise SystemExit
         try:
             size = os.path.getsize(kcdbg)
             with open(kcdbg, 'rb') as f:
@@ -202,8 +219,9 @@ def restart_game():
         except Exception:
             pass
         time.sleep(1)
-    print('  !! playing=True не дождался за 90 с', flush=True)
-    return hwnd
+    # C14: таймаут - исключение, чтобы ретрай начал с нового перезапуска
+    raise RuntimeError('игра не перешла в playing=True за 90 с '
+                       '(меню/интро зависло)')
 
 
 def load_genome(path):
@@ -358,7 +376,15 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
         print('Остановка по F12', flush=True)
         raise SystemExit
     if restart:
-        restart_game()
+        try:
+            restart_game()
+        except Exception as e:
+            # C14: неудачный перезапуск (нет окна/playing зависло) - ретрай
+            # у evo начнёт с нового перезапуска, а не уронит всю сессию
+            # (SystemExit - F12 - сюда не попадает, он выше по иерархии)
+            print('    !! перезапуск игры не удался: %r - ретрай' % (e,),
+                  flush=True)
+            return None
     hwnd = find_window()
     if hwnd:
         focus_window(hwnd)
@@ -447,6 +473,12 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         raise
     except SystemExit:
+        raise
+    except Exception:
+        # C16: неожиданное исключение цикла опроса не должно оставлять
+        # бота-подпроцесс осиротевшим до его собственного таймаута
+        proc.kill()
+        proc.wait()
         raise
     # читаем результат (финальный или живой)
     for p in (rpath, lpath):
@@ -567,10 +599,19 @@ def economy_value(m):
 
 
 def _dominates(a, b):
-    """Pareto-доминирование по (выживание, очки, экономика)."""
-    keys = ('survival', 'score', 'economy')
-    return (all(a.get(k, 0) >= b.get(k, 0) for k in keys)
-            and any(a.get(k, 0) > b.get(k, 0) for k in keys))
+    """Pareto-доминирование по (выживание, оценка, экономика).
+
+    C5: по оценке берётся rank_score - у элиты это сглаженная по
+    elite_window оценка, у остальных она равна сырой. Без этого
+    сглаживание не участвовало в pareto-режиме по умолчанию:
+    фронты строились по сырому score («Что не ломать» №7).
+    """
+    def _sc(x):
+        return x.get('rank_score', x.get('score', 0))
+    ka = (a.get('survival', 0), _sc(a), a.get('economy', 0))
+    kb = (b.get('survival', 0), _sc(b), b.get('economy', 0))
+    return (all(x >= y for x, y in zip(ka, kb))
+            and any(x > y for x, y in zip(ka, kb)))
 
 
 def pareto_sort(items):
@@ -594,7 +635,13 @@ def pareto_sort(items):
                 front = [rest[0]]
             for x in front:
                 x['pareto_rank'] = front_no
-            front.sort(key=lambda x: x.get('score', 0), reverse=True)
+            # C5: внутри фронта сортируем по rank_score - иначе сглаживание
+            # оценки элиты (elite_window) не участвовало в pareto-режиме по
+            # умолчанию (rank_score читался только в ветке --no-pareto),
+            # «Что не ломать» №7. У остальных rank_score == сырой score.
+            front.sort(key=lambda x: x.get('rank_score',
+                                           x.get('score', 0)),
+                       reverse=True)
             ranked.extend(front)
             used = {id(x) for x in front}
             rest = [x for x in rest if id(x) not in used]
@@ -635,6 +682,71 @@ def aggregate_evals(genome, evals):
     out['genome'] = genome
     return out
 
+
+
+def _pid_alive(pid):
+    """Жив ли процесс pid (Windows).
+
+    ВНИМАНИЕ: os.kill(pid, 0) на Windows - это TerminateProcess, а НЕ
+    проверка existence! Используем OpenProcess + STILL_ACTIVE (паттерн
+    restart.py/baseline.py).
+    """
+    import ctypes
+    import ctypes.wintypes as wt
+    try:
+        h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+        if not h:
+            return False
+        code = wt.DWORD()
+        ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code))
+        ctypes.windll.kernel32.CloseHandle(h)
+        return code.value == 259                    # STILL_ACTIVE
+    except Exception:
+        return False
+
+
+def _acquire_lock():
+    """C6: один прогон evo на машину. Вернуть путь к lock или None.
+
+    Общие файлы обмена _tmp_genome/_tmp_live/_tmp_result пишут оба
+    прогона - параллельный второй evo (консоль, CLI) перетирал бы
+    результаты первого. В lock - PID: мёртвый PID (краш без чистки)
+    не мешает новому старту, живой - даёт отказ с понятным текстом.
+    """
+    path = os.path.join(DATA, 'data', 'evo.lock')
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        if os.path.exists(path):
+            try:
+                with open(path, 'r', encoding='utf-8') as f:
+                    pid = int((f.read() or '0').strip() or 0)
+            except (OSError, ValueError):
+                pid = 0
+            if pid and pid != os.getpid() and _pid_alive(pid):
+                raise SystemExit(
+                    '!! evo уже запущен (pid %d): второй параллельный прогон '
+                    'перетёр бы общие _tmp_* файлы. Дождитесь первого или '
+                    'остановите его.' % pid)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(str(os.getpid()))
+        return path
+    except SystemExit:
+        raise
+    except OSError:
+        return None            # lock - страховка, не условие работы
+
+
+def _release_lock(path):
+    """Снять lock, если в нём наш PID (чужой не трогаем)."""
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            holder = (f.read() or '').strip()
+        # удаляем ПОСЛЕ закрытия файла: на Windows remove открытого
+        # файла даёт PermissionError (он же молча глотался раньше)
+        if holder == str(os.getpid()):
+            os.remove(path)
+    except OSError:
+        pass
 
 
 def main():
@@ -690,6 +802,13 @@ def main():
     ap.add_argument('--game-dir', type=str, default=None,
                     help='папка с установленной игрой Kingdom: Classic')
     args = ap.parse_args()
+    # C6: один прогон evo - см. _acquire_lock (общие _tmp_* файлы).
+    # --help уже вышел внутри parse_args; снятие - через atexit (все
+    # возвраты/ SystemExit), краш чистится PID-проверкой следующего старта.
+    _lock = _acquire_lock()
+    if _lock is not None:
+        import atexit
+        atexit.register(_release_lock, _lock)
 
     # D7: жёсткий потолок скорости. Раньше --speed вообще не валидировался -
     # можно было передать хоть 50, и игра ломалась по таймингам.
@@ -792,6 +911,11 @@ def main():
     if os.path.exists(BEST_GENOME):
         try:
             best = load_genome(BEST_GENOME)
+            # C17: тип JSON обязан совпадать с контрактом - строка вместо
+            # dict ломала бы раунд уже после _TRAINING=True
+            if not isinstance(best, dict):
+                raise ValueError('ожидался объект, получен %s'
+                                 % type(best).__name__)
         except Exception as e:
             # битый JSON не должен убивать всю сессию - откатываемся к дефолту
             print('!! %s не читается (%r) - использую геном по умолчанию'
@@ -807,7 +931,12 @@ def main():
         try:
             with open(HISTORY, 'r', encoding='utf-8') as f:
                 history = json.load(f)
-        except Exception:
+            # C17: строка/объект вместо списка ломали бы append в раунде
+            if not isinstance(history, list):
+                raise ValueError('ожидался список, получен %s'
+                                 % type(history).__name__)
+        except Exception as e:
+            print('!! история не читается (%r) - начинаю с пустой' % (e,))
             history = []
 
     print('=== эволюция: pop=%d rounds=%d episode=%.0f игровых с restart=%s '
