@@ -131,6 +131,12 @@ def _grab_screen(hwnd):
 
 def main():
     kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
+    # S18: '--help' раньше становился именем файла и скриншот писался
+    # в файл с именем "--help"
+    if len(sys.argv) > 1 and sys.argv[1] in ('--help', '-h'):
+        print('использование: py shot.py [выходной.png] '
+              '(по умолчанию shot.png)')
+        return 0
     # D12: DPI-aware ДО первого DPI-зависимого вызова (find_window ->
     # GetWindowRect в unaware-процессе отдаёт виртуализированные координаты)
     _make_dpi_aware()

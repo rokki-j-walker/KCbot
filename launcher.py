@@ -11,6 +11,7 @@ import gamepath
 import hashlib
 import json
 import kc_common
+import math
 import os
 import patcher
 import queue
@@ -149,6 +150,10 @@ CONFIG_FILE = os.path.join(APPDATA_DIR, 'launcher_config.json')
 # прогона 2026-11-24 (pop=50, rounds=6, eval_repeats=2, speed=3):
 # 16.36-17.41 с, среднее ≈16.9. Старое значение 30 давало +2 ч 11 мин
 # к оценке (11 ч 15 мин вместо фактических 9 ч 04 мин).
+# S25: худший случай НЕ учтён: если рестарт упирается в интро-цикл
+# (ожидание playing до 90 с), оценка «Реального времени» занижается на
+# эти секунды. Среднее оставлено осознанно - добавлять worst-case только
+# вместе с новыми замерами (открытая задача «тюнинг/P1» в todo.md).
 RESTART_OVERHEAD = 16.9
 
 # Минимальная популяция для нормального обучения (генетический алгоритм)
@@ -856,6 +861,19 @@ def monitor_rects():
     return out
 
 
+def _geo_coord(s):
+    """Координата из Tk-строки geometry: '+100', '-200', '+-1450', '--60'.
+
+    S7: Tk пишет отрицательную координату как '+-1450'; для ВТОРОЙ
+    отрицательной ('+-1450+-60') старый regex '([+-]\\d+)' не находил
+    пару вообще (None -> окно уезжало/брало fallback). Разрешаем знак
+    длиной 1-2 и нормализуем перед int().
+    """
+    if s[:2] in ('+-', '--'):
+        return int(s[1:])
+    return int(s)
+
+
 def geometry_rect(geo):
     """'1000x700+100+100' -> (x, y, ширина, высота) в физических пикселях.
 
@@ -867,9 +885,10 @@ def geometry_rect(geo):
     s = str(geo or '').strip()
     # Tk форматирует отрицательную координату как '+-1450' (проверено:
     # geometry() -> '1000x700+-1450+60'), поэтому размер и позицию
-    # ищем разными кусками regex, а не одним по всему строке.
+    # ищем разными кусками regex, а не одним по всему строке. S7: знак
+    # координаты бывает длиной 2 ('+-60') - см. _geo_coord.
     m = _re.match(r'(\d+)x(\d+)', s)
-    p = _re.search(r'([+-]\d+)([+-]\d+)$', s)
+    p = _re.search(r'([+-]{1,2}\d+)([+-]{1,2}\d+)$', s)
     if not m or not p:
         return None
     try:
@@ -878,7 +897,7 @@ def geometry_rect(geo):
         sc = 1.0
     w = max(1, int(round(int(m.group(1)) * sc)))
     h = max(1, int(round(int(m.group(2)) * sc)))
-    return int(p.group(1)), int(p.group(2)), w, h
+    return _geo_coord(p.group(1)), _geo_coord(p.group(2)), w, h
 
 
 def geometry_visible(geo, min_px=100):
@@ -915,7 +934,12 @@ def monitor_for_rect(x, y, w, h):
     best, best_area = None, 0
     for mon, work in mons:
         ml, mt, mr, mb = mon
-        area = (min(x + w, mr) - max(x, ml)) * (min(y + h, mb) - max(y, mt))
+        # S8: размеры ОБЯЗАНЫ быть >=0 - иначе прямоугольник ВНЕ мониторов
+        # (3000, -1000) давал два отрицательных множителя и ЛОЖНО
+        # считался пересекающимся (побеждал левый монитор)
+        iw = max(0, min(x + w, mr) - max(x, ml))
+        ih = max(0, min(y + h, mb) - max(y, mt))
+        area = iw * ih
         if area > best_area:
             best, best_area = (mon, work), area
     return best
@@ -1355,7 +1379,11 @@ def _window_minimize(win):
         def _finish_restore(w):
             if w.state() in ('normal', 'zoomed'):
                 w.overrideredirect(True)
-                make_resizable(w)      # wm снял стиль - возвращаем ресайз
+                # S13: ресайз-хваты возвращаем ТОЛЬКО для ресайзных окон -
+                # справка (фиксированный размер) после свернуть/восстановить
+                # получала хваты и тёмные полосы поверх своего фона
+                if getattr(w, '_kc_resizable', True):
+                    make_resizable(w)   # wm снял стиль - возвращаем ресайз
                 w.update_idletasks()
                 w.update()
                 apply_taskbar_style(w)
@@ -1383,8 +1411,9 @@ def _window_toggle_max(win):
         else:
             win._normal_geo = win.geometry()
             import re as _re
-            m = _re.search(r'([+-]\d+)([+-]\d+)$', win._normal_geo)
-            x, y = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+            m = _re.search(r'([+-]{1,2}\d+)([+-]{1,2}\d+)$', win._normal_geo)
+            x, y = ((_geo_coord(m.group(1)), _geo_coord(m.group(2)))
+                    if m else (0, 0))
             scale = win_ui_scale()
             found = monitor_for_rect(x, y, 100, 100)
             if found:
@@ -1411,6 +1440,7 @@ def create_themed_toplevel(parent, title, colors, width=800, height=600,
     win = tk.Toplevel(parent)
     win.title(title)
     win.overrideredirect(True)
+    win._kc_resizable = bool(resizable)   # S13: флаг для _finish_restore
     if resizable:
         make_resizable(win, colors['title_bg'], colors['bg'])
     if geometry_key is None:
@@ -1426,9 +1456,10 @@ def create_themed_toplevel(parent, title, colors, width=800, height=600,
         import re as _re
         # Tk пишет отрицательную координату как '+-1450' - размер и позицию
         # ищем разными кусками regex, иначе match не находится и ниже
-        # m.group(1) падает с AttributeError.
+        # m.group(1) падает с AttributeError. S7: знак бывает длиной 2
+        # ('+-1450+-60') - см. _geo_coord.
         sz = _re.match(r'(\d+)x(\d+)', _saved)
-        pos = _re.search(r'([+-]\d+)([+-]\d+)$', _saved)
+        pos = _re.search(r'([+-]{1,2}\d+)([+-]{1,2}\d+)$', _saved)
         # Переносим к родителю, если:
         # 1) монитор, на котором окно стояло, больше не подключён
         #    (geometry_visible == False) - иначе окно уедет в пустоту;
@@ -1440,20 +1471,23 @@ def create_themed_toplevel(parent, title, colors, width=800, height=600,
             def _sign(value):
                 return 1 if value >= 0 else -1
             try:
-                pm = _re.search(r'(\d+)x(\d+)([+-]\d+)([+-]\d+)$',
+                pm = _re.search(r'(\d+)x(\d+)([+-]{1,2}\d+)([+-]{1,2}\d+)$',
                                 parent.geometry())
-                pmon = (monitor_for_rect(int(pm.group(3)), int(pm.group(4)),
+                pmon = (monitor_for_rect(_geo_coord(pm.group(3)),
+                                         _geo_coord(pm.group(4)),
                                          int(pm.group(1)), int(pm.group(2)))
                         if pm else None)
-                smon = monitor_for_rect(int(pos.group(1)), int(pos.group(2)),
+                smon = monitor_for_rect(_geo_coord(pos.group(1)),
+                                        _geo_coord(pos.group(2)),
                                         int(sz.group(1)), int(sz.group(2)))
                 if pmon is not None and smon is not None:
                     if pmon[0] != smon[0]:
                         recenter = True      # чужой монитор -> к родителю
                 else:
                     # мониторы не определились - прежняя эвристика по знаку X
-                    parent_x = int(pm.group(3)) if pm else parent.winfo_x()
-                    if _sign(int(pos.group(1))) != _sign(parent_x):
+                    parent_x = (_geo_coord(pm.group(3)) if pm
+                                else parent.winfo_x())
+                    if _sign(_geo_coord(pos.group(1))) != _sign(parent_x):
                         recenter = True
             except Exception:
                 pass
@@ -1724,6 +1758,10 @@ class ConsoleWindow:
         self.console_text.bind('<MouseWheel>', self._on_user_scroll, add='+')
         scroll.bind('<ButtonRelease-1>', self._on_user_scroll, add='+')
         scroll.bind('<B1-Motion>', self._on_user_scroll, add='+')
+        # S10: лог не редактируется с клавиатуры (ввод/BackSpace меняли
+        # текст, копирование брало изменённое); вставка - отдельно
+        self.console_text.bind('<Key>', self._no_console_edit, add='+')
+        self.console_text.bind('<<Paste>>', lambda e: 'break', add='+')
 
         # поиск ПЕРЕД телом: pack(side=BOTTOM) резервирует нижнюю полосу
         self.search_bar = SearchBar(self._content, c, self.console_text,
@@ -1842,7 +1880,16 @@ class ConsoleWindow:
         except (tk.TclError, ValueError):
             return
         if total > self.MAX_LINES:
-            self.console_text.delete('1.0', '%d.0' % (total - self.MAX_LINES + 1))
+            cut = total - self.MAX_LINES + 1
+            self.console_text.delete('1.0', '%d.0' % cut)
+            # S11: индексы совпадений поиска жили в удалённых строках -
+            # «найти» прыгал по устаревшим позициям; сбрасываем
+            sb = getattr(self, 'search_bar', None)
+            if sb is not None:
+                try:
+                    sb.reset_matches()
+                except Exception:
+                    pass
 
     def _update_status(self):
         self.status_var.set(t('console_status', n=len(self._buffer)))
@@ -1922,6 +1969,22 @@ class ConsoleWindow:
             _scroll_to_line(self.console_text, top)
         if getattr(self, 'search_bar', None) is not None:
             self.search_bar.reset_matches()
+
+    def _no_console_edit(self, event):
+        """S10: запрет редактирования лога с клавиатуры.
+
+        Ввод/BackSpace/Enter меняли текст (копирование брало изменённое);
+        выделение мышью и Ctrl+C/A (без Control-вставки) работают,
+        вставка перехватывается отдельным биндингом <<Paste>>.
+        """
+        if event.state & 0x4:               # Control - копирование/выделение
+            return None
+        if event.keysym in ('BackSpace', 'Delete', 'Return', 'KP_Enter',
+                            'Tab'):
+            return 'break'
+        if event.char and event.char.isprintable():
+            return 'break'
+        return None
 
     def copy_all(self):
         if self.console_text is None:
@@ -2077,7 +2140,12 @@ class App:
         """
         if check_dir and not self._refresh_game_dir_status():
             return False                # папка игры не настроена - не спорим
-        if self._patch_prompted:
+        # S15: отказ/успех действителен только для ТЕКУЩЕЙ папки - после
+        # смены пути (обзор/автопоиск/ввод) состояние сбрасывается и патч
+        # предлагается для новой папки
+        _cur_dir = (self.game_dir_var.get() or '').strip()
+        if (self._patch_prompted
+                and getattr(self, '_patch_prompted_dir', None) == _cur_dir):
             return False                # уже спрашивали и получили отказ
 
         from tkinter import messagebox
@@ -2087,7 +2155,7 @@ class App:
         if self.process_running:
             messagebox.showwarning(t('patch_title'), t('patch_running'))
             return False
-        game_dir = (self.game_dir_var.get() or '').strip()
+        game_dir = _cur_dir
         try:
             code, msg = patcher.status(game_dir or None)
         except Exception as e:
@@ -2101,7 +2169,7 @@ class App:
             # «missing» молча прерывал патч без объяснения).
             code = self._install_kclog(game_dir)
             if code is None:
-                self._patch_prompted = True
+                self._mark_patch_prompted()
                 return False
 
         if code == 'ok':
@@ -2114,7 +2182,7 @@ class App:
 
         # not_patched -> спрашиваем про патч
         if not messagebox.askyesno(t('patch_title'), message):
-            self._patch_prompted = True
+            self._mark_patch_prompted()
             return False
 
         # затем - про бэкап (решение D22)
@@ -2148,15 +2216,20 @@ class App:
         if ok:
             messagebox.showinfo(t('patch_title'), t('patch_ok'))
             self.console_window.append('=== %s ===\n' % t('patch_ok'))
-            self._patch_prompted = True
+            self._mark_patch_prompted()
             self._refresh_patch_status()
             return True
 
         messagebox.showerror(t('patch_title'),
                              t('patch_fail', err='\n'.join(logs[-3:]) or '?'))
-        self._patch_prompted = True
+        self._mark_patch_prompted()
         self._refresh_patch_status()
         return False
+
+    def _mark_patch_prompted(self):
+        # S15: фиксируем, для КАКОЙ папки спрашивали/проверяли
+        self._patch_prompted = True
+        self._patch_prompted_dir = (self.game_dir_var.get() or '').strip()
 
     def _on_speed_change(self, event=None):
         """Смена скорости: игра должна быть пропатчена, иначе лог не пишется."""
@@ -2185,6 +2258,7 @@ class App:
         было вовсе (аудит: «насильственная миграция конфига»).
         """
         changed = False
+        _fixes = []
         for key, rules in self.VALIDATION_RULES.items():
             if key not in self.config:
                 continue
@@ -2192,13 +2266,20 @@ class App:
             try:
                 fv = float(self.config[key])
             except (TypeError, ValueError):
+                _fixes.append('%s: %r -> %s' % (key, self.config[key],
+                                                DEFAULTS.get(key)))
                 self.config[key] = DEFAULTS.get(key, self.config[key])
                 changed = True
                 continue
             if fv < min_val or fv > max_val:
-                self.config[key] = min(max(fv, min_val), max_val)
+                new_v = min(max(fv, min_val), max_val)
+                _fixes.append('%s: %g -> %g (допустимо %g..%g)'
+                              % (key, fv, new_v, min_val, max_val))
+                self.config[key] = new_v
                 changed = True
         if self.config.get('optimizer') not in ('cem', 'ga'):
+            _fixes.append('optimizer: %r -> cem'
+                          % (self.config.get('optimizer'),))
             self.config['optimizer'] = DEFAULTS.get('optimizer', 'cem')
             changed = True
         try:
@@ -2207,9 +2288,15 @@ class App:
             rep = 2
         rep = min(3, max(1, rep))
         if self.config.get('eval_repeats') != rep:
+            _fixes.append('eval_repeats: %r -> %d'
+                          % (self.config.get('eval_repeats'), rep))
             self.config['eval_repeats'] = rep
             changed = True
         if changed:
+            # S24: миграция раньше молча ужимала значения (например,
+            # episode 360 -> 300) - теперь причина видна в stderr
+            print('!! миграция конфига: ' + '; '.join(_fixes),
+                  file=sys.stderr)
             try:
                 save_config(self.config)
             except OSError:
@@ -2525,6 +2612,10 @@ class App:
 
         self._refresh_patch_status()
         if ok:
+            # S15: после отката игра снова НЕ пропатчена - следующий «Старт»
+            # обязан предложить патч (раньше «уже спрашивали» глушало его)
+            self._patch_prompted = False
+            self._patch_prompted_dir = None
             messagebox.showinfo(t('patch_title'), t('patch_unpatch_ok'))
         else:
             messagebox.showerror(t('patch_title'),
@@ -2579,6 +2670,10 @@ class App:
         if not path:
             self.game_dir_status.configure(text=t('game_dir_not_found'),
                                         text_color=self.colors.get('error', '#ff5555'))
+            # S14: статус мог быть скрыт (pack_forget после успешной
+            # проверки) - ошибка была невидима, показываем явно
+            if not self.game_dir_status.winfo_manager():
+                self.game_dir_status.pack(fill=tk.X, pady=(2, 0))
             return
         self.game_dir_var.set(path)
         self._save_game_dir()
@@ -2818,6 +2913,9 @@ class App:
             except Exception:
                 pass
             self._on_param_change()
+            # S15: сброс меняет и скорость - проверка патча обязана
+            # сработать, как при выборе скорости из списка (п.5.2)
+            self._on_speed_change()
         ctk.CTkButton(actions, text=t('btn_default'), command=_reset_defaults,
                       height=H_BTN, corner_radius=4, font=F(FS_BODY),
                       fg_color='transparent', text_color=c['fg'],
@@ -2890,9 +2988,9 @@ class App:
             # позиция может быть и 'x+y', и '-1450+60' (2-й монитор слева);
             # координаты в geometry ФИЗИЧЕСКИЕ (замер: '-1450+60' ->
             # GetWindowRect.left = -1450), размер - в единицах Tk.
-            pm = _re.search(r'([+-]\d+)([+-]\d+)$', geo_str)
+            pm = _re.search(r'([+-]{1,2}\d+)([+-]{1,2}\d+)$', geo_str)
             if pm:
-                x, y = int(pm.group(1)), int(pm.group(2))
+                x, y = _geo_coord(pm.group(1)), _geo_coord(pm.group(2))
             else:
                 x, y = 80, 60
             # Окно прижимаем к МОНИТОРУ, на котором оно стоит, а не к
@@ -2907,14 +3005,14 @@ class App:
                 cur_w, cur_h = 1000, 700
             found = monitor_for_rect(x, y, max(1, cur_w), max(1, cur_h))
             if found:
-                (ml, mt, mr, mb), (wl, wt, wr, wb) = found
+                _mon, (wl, wt, wr, wb) = found
             else:
                 wl, wt, wr, wb = primary_work_area()
-                ml, mt, mr, mb = wl, wt, wr, wb
-            # предел размера - полный монитор (как раньше по winfo_screen*),
-            # позиция - по рабочей области (без панели задач)
-            work_w = max(200, int((mr - ml - 8) / scale))
-            work_h = max(200, int((mb - mt - 80) / scale))
+            # S12: предел размера - РАБОЧАЯ область (wl..wb), а не полный
+            # монитор: панель задач слева/сверху съедала бы место, из-за
+            # чего окно упиралось в неё (п.1.3). Позиция и так по work.
+            work_w = max(200, int((wr - wl - 8) / scale))
+            work_h = max(200, int((wb - wt - 80) / scale))
             req_w = self.main_frame.winfo_reqwidth() + 32
             # Высоту берём по левой колонке: правые «Детали» при нехватке
             # высоты прокручиваются, а внизу основного окна не остаётся
@@ -3456,10 +3554,18 @@ class App:
         try:
             for key, (e, typ) in self.entries.items():
                 val = e.get().strip()
+                fv = float(val)
+                # S9: NaN/Inf и нецелое в int-поле - ошибка валидации,
+                # а не молчаливое обрезание (50.9 -> 50) или падение
+                # int(float(nan)) уже после «зелёной» проверки
+                if not math.isfinite(fv):
+                    return None
                 if typ == 'int':
-                    cfg[key] = int(float(val))
+                    if fv != int(fv):
+                        return None
+                    cfg[key] = int(fv)
                 else:
-                    cfg[key] = float(val)
+                    cfg[key] = fv
         except (ValueError, TypeError):
             return None
         cfg['restart'] = self.restart_var.get()
@@ -3532,7 +3638,14 @@ class App:
 
             min_val, max_val, msg = rules
             hint = self._hint_labels.get(key)
-            if val is None or val < min_val or val > max_val:
+            # S9: NaN проходит val < min / val > max (оба False) - поле
+            # подсвечивалось «зелёным», а int(float(nan)) падал уже при
+            # старте; нецелое в int-поле тоже красное (не молчаливое
+            # обрезание 50.9 -> 50 в get_params)
+            bad = (val is None or not math.isfinite(val)
+                   or val < min_val or val > max_val
+                   or (typ == 'int' and val != int(val)))
+            if bad:
                 # CTk-поле: подсветка через fg_color/border_color
                 # (bg/highlight* из tk CTk не принимает - колбэк падал)
                 e.configure(fg_color='#3a1a1a',
@@ -3841,7 +3954,9 @@ class App:
                 self.process.kill()
         # L17: обнуляем ссылку - reader в finally увидит «нас вытеснили»
         # и НЕ добавит второе «Завершено»/повторный close_game после
-        # «Остановлено» (п.11.3)
+        # «Остановлено» (п.11.3). PID запоминаем ДО обнуления - он нужен
+        # для добивания потомков (S23)
+        own_pid = self.process.pid if getattr(self, 'process', None) else None
         self.process = None
         try:
             import hold
@@ -3850,17 +3965,51 @@ class App:
             pass
         # Закрыть игру (мягко, WM_CLOSE -> taskkill); только свою - см. B2.
         # L16: в ФОНОМ потоке - close_game ждёт до ~5 с, в главном окно
-        # «замерзало» на всё время ожидания
+        # «замерзало» на всё время ожидания. S23: в том же потоке добиваем
+        # осиротевших потомков evo (см. _close_game_safe).
         if was_running:
             self._close_thread = threading.Thread(
-                target=self._close_game_safe, daemon=True)
+                target=self._close_game_safe, args=(own_pid,), daemon=True)
             self._close_thread.start()
         if self.console_window is not None:
             self.console_window.append('\n' + t('msg_stopped') + '\n')
         self._set_running_ui(False)
 
-    def _close_game_safe(self):
-        """L16: закрытие игры из фонового потока (см. stop_training)."""
+    def _close_game_safe(self, parent_pid=None):
+        """L16/S23: фоновое закрытие игры + добивание осиротевших ботов.
+
+        S23: если evo уже завершился, но оставил потомков (taskkill /T
+        по мёртвому PID их не находит) - Windows помнит ParentProcessId
+        у сирот: опрашиваем W32_Process и убиваем ТОЛЬКО потомков с
+        именем python/KCbot (защита от переиспользования PID).
+        """
+        if parent_pid:
+            try:
+                out = subprocess.run(
+                    ['powershell', '-NoProfile', '-NonInteractive',
+                     '-Command',
+                     'Get-CimInstance Win32_Process -Filter '
+                     '"ParentProcessId=%d" | ForEach-Object { '
+                     '"$($_.ProcessId)|$($_.Name)" }' % parent_pid],
+                    capture_output=True, timeout=20, text=True)
+                for line in (out.stdout or '').splitlines():
+                    line = line.strip()
+                    if '|' not in line:
+                        continue
+                    pid_s, name = line.split('|', 1)
+                    low = name.lower()
+                    if not (low.startswith('python') or low.startswith('kcbot')):
+                        continue          # S23: не наш процесс - не трогаем
+                    try:
+                        pid = int(pid_s)
+                    except ValueError:
+                        continue
+                    if pid and pid != os.getpid():
+                        subprocess.run(['taskkill', '/F', '/PID', str(pid)],
+                                       stdout=subprocess.DEVNULL,
+                                       stderr=subprocess.DEVNULL)
+            except Exception as e:
+                print('!! добивание потомков evo: %r' % (e,), file=sys.stderr)
         try:
             close_game()
         except Exception as e:

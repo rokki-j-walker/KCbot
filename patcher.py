@@ -208,13 +208,29 @@ def ensure_kclog(game_dir=None, log=print):
 # ------------------------------------------------------------- детект
 
 def is_patched(path=None):
-    """Пропатчена ли сборка (ищем строку KCDbg в #Strings)."""
+    """Пропатчена ли сборка (ищем строку KCDbg в #Strings).
+
+    S17: маркер ОБЯЗАН быть в полном PE - усечённый DLL, в котором
+    остался маркер, раньше считался «пропатчен» (status -> ok), хотя
+    патч/игра на нём не работают. Усечённый/нечитаемый -> None
+    (статус unknown, а не ok).
+    """
     path = path or target_dll(gamepath.game_dir())
     try:
         with open(path, 'rb') as f:
-            return MARKER in f.read()
+            data = f.read()
     except OSError:
         return None            # файла нет / не читается - неизвестно
+    if MARKER not in data:
+        return False
+    try:
+        pe = dotnet.PE(bytearray(data))
+        end = max((s.pr + s.rs for s in pe.sections), default=0)
+        if end > len(data):
+            return None        # S17: секции не влезают в файл - усечён
+    except Exception:
+        return None
+    return True
 
 
 def status(game_dir=None):
@@ -369,18 +385,33 @@ def _build_strings(t, new_names):
 # ------------------------------------------------------------- тело метода
 
 def _read_body(pe, rva):
-    """Вернуть (смещение, заголовок_байты, код, фатический_флаг)."""
+    """Вернуть (смещение, заголовок_байты, код, фатический_флаг).
+
+    S17: все чтения ограничены концом файла - усечённый DLL даёт
+    PEParseError (чистый отказ в точке входа), а не struct.error/
+    IndexError трейсбек из середины патча.
+    """
     off = pe.rva_to_off(rva)
     if off is None:
-        raise ValueError('RVA 0x%x вне секций' % rva)
+        raise dotnet.PEParseError('RVA 0x%x вне секций' % rva)
     d = pe.data
+    if off >= len(d):
+        raise dotnet.PEParseError('тело метода вне файла (off=0x%X)' % off)
     b0 = d[off]
     if (b0 & 3) == 2:
-        return off, bytes(d[off:off + 1]), bytes(d[off + 1:off + 1 + (b0 >> 2)]), False
+        ln = b0 >> 2
+        if off + 1 + ln > len(d):
+            raise dotnet.PEParseError('tiny-тело (%d байт) не влезает в файл'
+                                      % ln)
+        return off, bytes(d[off:off + 1]), bytes(d[off + 1:off + 1 + ln]), False
+    if off + 12 > len(d):
+        raise dotnet.PEParseError('заголовок fat не влезает в файл')
     flags_size, maxstack, codesize, lvt = struct.unpack_from('<HHII', d, off)
     hdr = (flags_size >> 12) * 4
     if hdr < 12:
         hdr = 12
+    if off + hdr + codesize > len(d):
+        raise dotnet.PEParseError('код (%d байт) не влезает в файл' % codesize)
     return off, bytes(d[off:off + hdr]), bytes(d[off + hdr:off + hdr + codesize]), True
 
 
@@ -450,7 +481,13 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
     if not old_rva:
         log('!! у Director.Update нет тела')
         return False
-    body_off, old_hdr, old_code, is_fat = _read_body(pe, old_rva)
+    body_off, old_hdr, old_code, is_fat = None, None, None, False
+    try:
+        body_off, old_hdr, old_code, is_fat = _read_body(pe, old_rva)
+    except dotnet.PEParseError as e:
+        # S17: усечённое/битое тело - чистый отказ, а не трейсбек
+        log('!! тело Director.Update не читается: %s' % e)
+        return False
     # C10: EH-секция (try/catch) за телом при вставке НЕ переносится -
     # рантайм прочитает мусор после нового тела -> краш игры. Отказ с
     # понятным сообщением (аудит: сейчас работает только потому, что у

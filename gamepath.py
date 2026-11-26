@@ -40,20 +40,29 @@ def save_file():
         os.environ.get('USERPROFILE', ''),
         'AppData', 'LocalLow', 'noio', 'Kingdom',
     )
+
+    def _ver(p):
+        # D12: ЧИСЛОВОЙ индекс версии - лексикографическая сортировка
+        # путала порядок (storage_v100 шло раньше storage_v26)
+        parts = os.path.basename(p).split('_')
+        try:
+            return int(parts[1].lstrip('v'))
+        except (IndexError, ValueError):
+            return -1
+
     found = _glob.glob(os.path.join(base, 'storage_*_AUTO.dat'))
     if found:
-        # D12: сортировка по ЧИСЛОВОМУ индексу версии - лексикографическая
-        # путала порядок (storage_v100 шло раньше storage_v26, и брался
-        # устаревший сейв)
-        def _ver(p):
-            parts = os.path.basename(p).split('_')
-            try:
-                return int(parts[1].lstrip('v'))
-            except (IndexError, ValueError):
-                return -1
         found.sort(key=_ver)
         return found[-1]
-    # файла ещё нет - возвращаем ожидаемый путь по умолчанию
+    # S16: AUTO-файла нет, но сейвы другой версии есть - берём их, а не
+    # жёсткий storage_v26: копия baseline в файл чужой версии игнорируется
+    # игрой (путь, который она реально читает, - другой)
+    any_save = _glob.glob(os.path.join(base, 'storage_*'))
+    if any_save:
+        any_save.sort(key=_ver)
+        return any_save[-1]
+    # игры ещё ни разу не сохраняла - ожидаемый путь по умолчанию
+    # (S16: единственное место жёсткого v26; предупреждает вызывающий)
     return os.path.join(base, 'storage_v26_AUTO.dat')
 
 

@@ -115,7 +115,12 @@ def _speed(args):
     if not gd:
         print('!! папка игры не задана')
         return 1
-    path = os.path.join(gd, 'Kingdom_Data', 'speed.txt')
+    # S18: без Kingdom_Data запись падала FileNotFoundError-трейсбеком
+    spd_dir = os.path.join(gd, 'Kingdom_Data')
+    if not os.path.isdir(spd_dir):
+        print('!! нет папки %s - это не похоже на установку игры' % spd_dir)
+        return 1
+    path = os.path.join(spd_dir, 'speed.txt')
     if not args:
         try:
             with open(path, 'r', encoding='utf-8') as f:
@@ -138,8 +143,8 @@ def _speed(args):
                   'записи: speed %s --force' % v)
             return 1
         print('!! принудительно: %sx >3x (D7: тайминги игры сломаются)' % v)
-    with open(path, 'w', encoding='utf-8') as f:
-        f.write(str(v))
+    # S22: атомарно - игра-читатель не увидит пустой/обрезанный файл
+    kc_common.atomic_write_text(path, str(v))
     print('speed.txt = %s -> игра применит за ~1-2 с' % v)
     return 0
 

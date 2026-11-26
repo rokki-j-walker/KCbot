@@ -112,8 +112,8 @@ def main():
         except OSError:
             old_speed = None
     try:
-        with open(spd, 'w') as f:
-            f.write('3.0')
+        # S22: атомарно - игра-читатель не увидит пустой файл
+        kc_common.atomic_write_text(spd, '3.0')
         time.sleep(2.5)
 
         if not wait_playing():
@@ -158,8 +158,8 @@ def main():
                 if os.path.isfile(spd):
                     os.remove(spd)
             else:
-                with open(spd, 'w', encoding='utf-8') as f:
-                    f.write(old_speed)
+                # S22: атомарное восстановление
+                kc_common.atomic_write_text(spd, old_speed)
             print('скорость возвращена: %s' % (old_speed or '<нет файла>'))
         except OSError as e:
             print('!! не удалось вернуть скорость: %s' % e)

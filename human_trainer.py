@@ -175,8 +175,8 @@ def _restore_speed():
         return
     try:
         if _old_speed is not None:
-            with open(_speed_file, 'w', encoding='utf-8') as f:
-                f.write(_old_speed)
+            # S22: атомарное восстановление
+            kc_common.atomic_write_text(_speed_file, _old_speed)
         else:
             # файла не было - убираем нашу запись, а не оставляем чужую
             os.remove(_speed_file)
@@ -268,8 +268,8 @@ def _main():
             with open(_speed_file, 'r', encoding='utf-8',
                       errors='replace') as f:
                 _old_speed = f.read()
-        with open(_speed_file, 'w') as f:
-            f.write(str(speed))
+        # S22: атомарно - игра-читатель не увидит пустой файл
+        kc_common.atomic_write_text(_speed_file, str(speed))
         _speed_written = True
         print('Скорость игры: %.1fx (записано в %s)' % (speed, _speed_file))
     except Exception as e:

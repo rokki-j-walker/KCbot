@@ -631,8 +631,11 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
                     # P7: kill по таймауту - результат неполный
                     m['incomplete'] = True
                 return m
-            except Exception:
-                pass
+            except Exception as e:
+                # S4: чтение/скоринг раньше молча глотались в None - причина
+                # исчезала, оставался только «нет результата» в ретрае
+                print('!! результат %s не разобран/ошибка скоринга: %r'
+                      % (p, e), file=sys.stderr)
     # P7: файл результата не найден/битый - None, вызывающий ретраит
     # (при incomplete таймаут и так не должен считаться успехом)
     return None
@@ -817,7 +820,15 @@ def aggregate_evals(genome, evals):
     # это осознанная консервативная семантика: геном с хотя бы одним
     # проваленным эпизодом не считается «выжившим» (иначе средний score
     # маскировал бы нестабильность), менять только вместе со спекой.
-    if incomplete or out['deaths'] or out['crown_lost'] or min(scores) <= -1e8:
+    # S5: потеря короны обнуляет survival ТОЛЬКО если её не подняли
+    # обратно. prev_hc стартует с 1, поэтому crown_picked считает именно
+    # ВОССТАНОВЛЕНИЯ (0->1), а не первый подбор: подняли всё, что потеряли
+    # (picked >= lost) -> эпизод не провальный по короне.
+    crown_recovered = (out['crown_lost'] <= 0
+                       or out['crown_picked'] >= out['crown_lost'])
+    if (incomplete or out['deaths']
+            or (out['crown_lost'] and not crown_recovered)
+            or min(scores) <= -1e8):
         out['survival'] = 0
     else:
         out['survival'] = 1
@@ -1112,13 +1123,14 @@ def main():
         ok = baseline.ensure(GAME_DIR, log=print)
         if not ok:
             print('!! не удалось создать baseline')
-        return
+            return 1                # S19: неудача -> exit 1, а не 0
+        return 0
 
     if not baseline.exists():
         print('baseline отсутствует - создаю автоматически (D32)...')
         if not baseline.ensure(GAME_DIR, log=print):
             print('!! не удалось создать baseline')
-            return
+            return 1                # S19
 
     # Q28: ранняя проверка папки/exe ДО _TRAINING: раньше неверный
     # --game-dir давал pop*rounds*3 эпизодов со штрафами (каждый
@@ -1491,10 +1503,12 @@ def main():
 
 
 if __name__ == '__main__':
+    _rc = 0
     try:
-        main()
+        _rc = main() or 0            # S19: коды возврата main() не теряются
     except KeyboardInterrupt:
         print('\nОстановлено пользователем (Ctrl+C)')
+        _rc = 130
     except SystemExit:
         raise
     except Exception as e:
@@ -1506,3 +1520,4 @@ if __name__ == '__main__':
         #  безвреден)
         if _TRAINING:
             close_game(timeout=5.0)
+    sys.exit(_rc)

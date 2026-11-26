@@ -157,8 +157,11 @@ def click(x, y):
     user32.SetCursorPos(int(x), int(y))
     time.sleep(0.2)
     user32.mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0)
-    time.sleep(0.1)
-    user32.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
+    try:
+        time.sleep(0.1)
+    finally:
+        # S20: Ctrl+C между DOWN и UP оставлял ЛКК зажатой навсегда
+        user32.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
     time.sleep(0.4)
 
 
@@ -379,8 +382,8 @@ def create_new_game_save(game_dir, log=_default_log):
             if os.path.isfile(speed_file):
                 with open(speed_file, 'r', encoding='utf-8', errors='replace') as f:
                     old_speed = f.read()
-            with open(speed_file, 'w', encoding='utf-8') as f:
-                f.write('8')
+            # S22: атомарно - игра не увидит пустой/обрезанный файл
+            kc_common.atomic_write_text(speed_file, '8')
             speed_written = True
         except OSError as e:
             log('  !! не удалось записать скорость: %s' % e)
@@ -477,8 +480,8 @@ def create_new_game_save(game_dir, log=_default_log):
                     # файла не было - убираем наш «8», а не пишем 1.0
                     os.remove(speed_file)
                 else:
-                    with open(speed_file, 'w', encoding='utf-8') as f:
-                        f.write(old_speed)
+                    # S22: атомарное восстановление
+                    kc_common.atomic_write_text(speed_file, old_speed)
             except OSError:
                 pass
         try:

@@ -172,8 +172,13 @@ def main():
     try:
         with open(inp, 'r', encoding='utf-8') as f:
             recording = json.load(f)
+    except FileNotFoundError:
+        # S18: FileNotFoundError-трейсбек -> внятное сообщение
+        raise SystemExit('!! файл не найден: %s' % inp)
     except json.JSONDecodeError as e:
         raise SystemExit('!! %s - не валидный JSON: %s' % (inp, e))
+    except OSError as e:
+        raise SystemExit('!! не удалось прочитать %s: %s' % (inp, e))
     # C13: пустая/короткая/не-списковая запись - понятная ошибка,
     # а не IndexError/KeyError трейсбеком из analyze()/genome_from_analysis()
     if not isinstance(recording, list) or len(recording) < 2:

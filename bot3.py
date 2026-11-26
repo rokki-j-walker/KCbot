@@ -986,7 +986,12 @@ class BotLog(object):
                 self._rotate()
         except Exception:
             pass
-        print(msg, flush=True)
+        # S3: print в pipe без обработки -> BrokenPipeError вылетал МИМО
+        # try и ронял бота до записи результата (evo делал ретрай зря)
+        try:
+            print(msg, flush=True)
+        except Exception:
+            pass
 
     def _rotate(self) -> None:
         """Закрыть текущий файл, сложить его в .old и начать новый."""
@@ -1966,8 +1971,12 @@ class Bot(object):
         Рефакторинг D27: ветки вынесены в _exec_*. Порядок и поведение
         прежние; неизвестный task, как и раньше, молча игнорируется.
         """
-        # после броска монеты отходим, чтобы бомж успел её подобрать
-        if self.now() < self._retreat_until:
+        # после броска монеты отходим, чтобы бомж успел её подобрать.
+        # S2: раньше ретрит (1.2 с реальных = 3.6 игровых на 3x) шёл ПЕРЕД
+        # диспетчером и перекрывал flee/crown; длительность масштабируется
+        # по скорости, а срочные задачи ретрит не прерывает
+        if (self.now() < self._retreat_until
+                and self.task and self.task[0] not in ('flee', 'crown')):
             self.note('task', 'RECRUIT retreat -> %.1f' % self._retreat_x)
             self.release_s()
             self.walk_to(st, self._retreat_x, sprint=False, tol=1.0)
@@ -2044,7 +2053,8 @@ class Bot(object):
         # монета падает назад от короля -> уходим ВПЕРЁД (по направлению движения)
         forward = 1.0 if getattr(self, '_last_move_dir', 1) >= 0 else -1.0
         self._retreat_x = st.px + forward * 4.0
-        self._retreat_until = self.now() + 1.2
+        # S2: 1.2 игровых секунд (раньше 1.2 РЕАЛЬНЫХ = 3.6 игровых на 3x)
+        self._retreat_until = self.now() + 1.2 / self.speed
 
     def _exec_crown(self, st: State, payload) -> None:
         """Поднять корону."""
@@ -2079,7 +2089,9 @@ class Bot(object):
             self.stop_move()
             self.release_s()
             if self.tax_until == 0.0:
-                self.tax_until = self.now() + CFG['tax_wait']
+                # S1: self.tax_wait (= CFG/speed) был мёртв - брался сырой
+                # CFG: на 3x остановка длилась 6.6 ИГРОВЫХ секунд вместо 2.2
+                self.tax_until = self.now() + self.tax_wait
             if self.now() < self.tax_until:
                 return
             self.tax_until = 0.0
@@ -2403,8 +2415,14 @@ class Bot(object):
                 # продолжаем уже начатый скип
                 if self.skip_until > 0:
                     if self.now() < self.skip_until:
-                        if not self.dry:
+                        # S6: повторная проверка фокуса перед каждым
+                        # пере-нажатием - фокус могли отнять, и S ушло бы
+                        # в чужое окно (редактор/чат)
+                        if not self.dry and self.inp.is_focused():
                             self.inp.down(SC_S)
+                        elif not self.dry:
+                            self.inp.up(SC_S)
+                            self.skip_until = 0.0
                     else:
                         if not self.dry:
                             self.inp.up(SC_S)
@@ -2412,12 +2430,16 @@ class Bot(object):
                 # или начинаем новый скип (с кулдауном) - забираем фокус разово
                 elif self.now() - self.last_skip > self.skip_cooldown:
                     self.inp.force_focus()
-                    if self.inp.is_focused() or self.own_focus:
+                    # S6: обход «или own_focus» без реальной проверки давал
+                    # S в чужое окно - подтверждаем захват как при обычном
+                    if self.inp.is_focused():
                         self.skip_until = self.now() + 5.0 / self.speed
                         self.last_skip = self.now()
                         self.note('skip_tutorial', 'начал')
                         if not self.dry:
                             self.inp.down(SC_S)
+                    else:
+                        self.last_skip = self.now()   # не взяли - повтор по кулдауну
             # Скип обучения/интро: подсказка на экране просит «нажать вниз»,
             # а «вниз» в этой игре = клавиша S. Достаточно 2-3 секунд
             # (проверено вживую; 5 с работает, но избыточно).
@@ -2425,16 +2447,24 @@ class Bot(object):
             # отпускает S каждый кадр - держим его пере-нажатием, как skip_until.
             if not self.dry and st.day == 0:
                 if self.now() < self._intro_hold:
-                    self.inp.down(SC_S)            # продолжаем удержание
+                    # S6: продолжаем удержание только при живом фокусе
+                    if self.inp.is_focused():
+                        self.inp.down(SC_S)
+                    else:
+                        self.inp.up(SC_S)
+                        self._intro_hold = 0.0
                 elif self._intro_hold > 0.0:
                     self.inp.up(SC_S)              # время вышло (страховка)
                     self._intro_hold = 0.0
                 elif self.now() - self._intro_skip_time > 5.0:
                     self._intro_skip_time = self.now()
-                    self._intro_hold = self.now() + 3.0
-                    self.inp.force_focus()
-                    self.inp.down(SC_S)
-                    self.note('intro_skip', 'удержание S для скипа обучения')
+                    # S6: результат force_focus обязан подтверждаться -
+                    # иначе S уходило в чужое активное окно
+                    if self.inp.force_focus():
+                        self._intro_hold = self.now() + 3.0
+                        self.inp.down(SC_S)
+                        self.note('intro_skip', 'удержание S для скипа обучения')
+                    # фокус не взяли - не шлём S, повтор через 5 с
             self.note('not_playing', st.next)
             return
 
@@ -2569,26 +2599,28 @@ def main() -> None:
     if not GAME_DIR and not dry:
         print('!! папка игры не задана (--game-dir), запустите через лаунчер KC Bot')
         _write_error_result(result_path, 'no_game_dir')
-        return
+        return 1                    # S19
     if genome:
         load_genome(genome)
     inp = Input(dry=dry)
     log = BotLog(log_file) if log_file else BotLog()
-    # записываем скорость в файл для игры (в dry-режиме не трогаем игру)
-    if not dry:
-        try:
-            with open(SPEED_FILE, 'w') as f:
-                f.write(str(speed))
-            log('скорость игры: %.1fx (записано в %s)' % (speed, SPEED_FILE))
-        except Exception as e:
-            log('не смог записать скорость: %r' % (e,))
+    # S19: окно игры проверяем ДО записи speed.txt - раньше без окна файл
+    # всё равно перезаписывался, а выход был exit 0
     hwnd = inp.find_window('Kingdom')
     log('окно игры: %s  режим: %s  эпизод: %s  own_focus: %s' %
         (hwnd, 'DRY' if dry else 'LIVE', episode, own_focus))
     if not hwnd:
         log('!! окно игры не найдено')
         _write_error_result(result_path, 'no_window')
-        return
+        return 1                    # S19
+    # записываем скорость в файл для игры (в dry-режиме не трогаем игру)
+    if not dry:
+        try:
+            # S22: атомарно - игра-читатель не увидит пустой файл
+            kc_common.atomic_write_text(SPEED_FILE, str(speed))
+            log('скорость игры: %.1fx (записано в %s)' % (speed, SPEED_FILE))
+        except Exception as e:
+            log('не смог записать скорость: %r' % (e,))
     bot = Bot(dry=dry, inp=inp, log=log, own_focus=own_focus,
               skip_tutorial=skip_tutorial, generation=generation, speed=speed)
     bot._last_live_write = 0.0
@@ -2841,4 +2873,5 @@ def main() -> None:
 
 
 if __name__ == '__main__':
-    main()
+    # S19: exit-код main() не должен теряться
+    sys.exit(main())

@@ -58,9 +58,9 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 11 task=('tax', 12.5)
    state retreat_until=3.75 retreat_x=3.0 tax_until=0.00 drop_until=0.00 last_drop=0.00 check_time=0.00 check_p=0 last_recruit=None coin_black=[]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 12 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=3.75 retreat_x=3.0 tax_until=0.00 drop_until=0.00 last_drop=0.00 check_time=0.00 check_p=0 last_recruit=None coin_black=[]
 note task | RECRUIT retreat -> 3.0
@@ -87,14 +87,14 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 18 task=('recruit_drop', None)
    state retreat_until=5.50 retreat_x=3.0 tax_until=0.00 drop_until=0.00 last_drop=0.00 check_time=0.00 check_p=0 last_recruit=None coin_black=[]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 19 task=('crown', -3.0)
    state retreat_until=5.50 retreat_x=3.0 tax_until=0.00 drop_until=0.00 last_drop=0.00 check_time=0.00 check_p=0 last_recruit=None coin_black=[]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 20 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=5.50 retreat_x=3.0 tax_until=0.00 drop_until=0.00 last_drop=0.00 check_time=0.00 check_p=0 last_recruit=None coin_black=[]
 note task | COIN @4.0
@@ -203,14 +203,14 @@ walk_to x=3.000 sprint=False tol=1.00
 note task | RECRUIT drop coin @-32.0
 -- frame 42 task=('recruit_drop', None)
    state retreat_until=11.95 retreat_x=-28.0 tax_until=0.00 drop_until=12.75 last_drop=10.75 check_time=15.75 check_p=0 last_recruit=10.75 coin_black=[(-32.0, 14.75)]
-note task | RECRUIT retreat -> -28.0
+note task | CROWN @-3.0
 release_s
-walk_to x=-28.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 43 task=('crown', -3.0)
    state retreat_until=11.95 retreat_x=-28.0 tax_until=0.00 drop_until=12.75 last_drop=10.75 check_time=15.75 check_p=0 last_recruit=10.75 coin_black=[(-32.0, 14.75)]
-note task | RECRUIT retreat -> -28.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=-28.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 44 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=11.95 retreat_x=-28.0 tax_until=0.00 drop_until=12.75 last_drop=10.75 check_time=15.75 check_p=0 last_recruit=10.75 coin_black=[(-32.0, 14.75)]
 note task | RECRUIT retreat -> 3.0
@@ -238,14 +238,14 @@ walk_to x=3.000 sprint=False tol=1.00
 note task | RECRUIT drop coin @-32.0
 -- frame 50 task=('recruit_drop', None)
    state retreat_until=13.95 retreat_x=-28.0 tax_until=0.00 drop_until=14.75 last_drop=12.75 check_time=17.75 check_p=0 last_recruit=12.75 coin_black=[(-32.0, 16.75)]
-note task | RECRUIT retreat -> -28.0
+note task | CROWN @-3.0
 release_s
-walk_to x=-28.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 51 task=('crown', -3.0)
    state retreat_until=13.95 retreat_x=-28.0 tax_until=0.00 drop_until=14.75 last_drop=12.75 check_time=17.75 check_p=0 last_recruit=12.75 coin_black=[(-32.0, 16.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 52 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=14.25 retreat_x=3.0 tax_until=0.00 drop_until=14.75 last_drop=12.75 check_time=17.75 check_p=0 last_recruit=12.75 coin_black=[(-32.0, 16.75)]
 note task | RECRUIT retreat -> 3.0
@@ -276,9 +276,9 @@ walk_to x=7.500 sprint=False tol=1.00
 note task | RECRUIT drop coin @-32.0
 -- frame 58 task=('recruit_drop', None)
    state retreat_until=15.95 retreat_x=-28.0 tax_until=0.00 drop_until=16.75 last_drop=14.75 check_time=19.75 check_p=0 last_recruit=14.75 coin_black=[(-32.0, 18.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 59 task=('crown', -3.0)
    state retreat_until=16.00 retreat_x=3.0 tax_until=0.00 drop_until=16.75 last_drop=14.75 check_time=19.75 check_p=0 last_recruit=14.75 coin_black=[(-32.0, 18.75)]
 note task | RECRUIT retreat -> 3.0
@@ -313,14 +313,14 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 66 task=('recruit_drop', None)
    state retreat_until=17.75 retreat_x=3.0 tax_until=0.00 drop_until=16.75 last_drop=14.75 check_time=19.75 check_p=0 last_recruit=14.75 coin_black=[(-32.0, 18.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 67 task=('crown', -3.0)
    state retreat_until=17.75 retreat_x=3.0 tax_until=0.00 drop_until=16.75 last_drop=14.75 check_time=19.75 check_p=0 last_recruit=14.75 coin_black=[(-32.0, 18.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 68 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=17.75 retreat_x=3.0 tax_until=0.00 drop_until=16.75 last_drop=14.75 check_time=19.75 check_p=0 last_recruit=14.75 coin_black=[(-32.0, 18.75)]
 note task | RECRUIT retreat -> 3.0
@@ -350,14 +350,14 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 74 task=('recruit_drop', None)
    state retreat_until=19.50 retreat_x=3.0 tax_until=0.00 drop_until=16.75 last_drop=14.75 check_time=19.75 check_p=0 last_recruit=14.75 coin_black=[(-32.0, 18.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 75 task=('crown', -3.0)
    state retreat_until=19.50 retreat_x=3.0 tax_until=0.00 drop_until=16.75 last_drop=14.75 check_time=19.75 check_p=0 last_recruit=14.75 coin_black=[(-32.0, 18.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 76 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=19.50 retreat_x=3.0 tax_until=0.00 drop_until=16.75 last_drop=14.75 check_time=19.75 check_p=0 last_recruit=14.75 coin_black=[(-32.0, 18.75)]
 note task | COIN @4.0
@@ -388,9 +388,9 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 82 task=('bogus', None)
    state retreat_until=21.25 retreat_x=3.0 tax_until=0.00 drop_until=16.75 last_drop=14.75 check_time=19.75 check_p=0 last_recruit=14.75 coin_black=[(-32.0, 18.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 83 task=('crown', -3.0)
    state retreat_until=21.25 retreat_x=3.0 tax_until=0.00 drop_until=16.75 last_drop=14.75 check_time=19.75 check_p=0 last_recruit=14.75 coin_black=[(-32.0, 18.75)]
 note task | FLEE Goblin@20.0 d=15
@@ -463,14 +463,14 @@ walk_to x=3.000 sprint=False tol=1.00
 note task | RECRUIT drop coin @-32.0
 -- frame 98 task=('recruit_drop', None)
    state retreat_until=25.95 retreat_x=-28.0 tax_until=0.00 drop_until=26.75 last_drop=24.75 check_time=29.75 check_p=0 last_recruit=24.75 coin_black=[(-32.0, 28.75)]
-note task | RECRUIT retreat -> -28.0
+note task | CROWN @-3.0
 release_s
-walk_to x=-28.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 99 task=('crown', -3.0)
    state retreat_until=25.95 retreat_x=-28.0 tax_until=0.00 drop_until=26.75 last_drop=24.75 check_time=29.75 check_p=0 last_recruit=24.75 coin_black=[(-32.0, 28.75)]
-note task | RECRUIT retreat -> -28.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=-28.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 100 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=25.95 retreat_x=-28.0 tax_until=0.00 drop_until=26.75 last_drop=24.75 check_time=29.75 check_p=0 last_recruit=24.75 coin_black=[(-32.0, 28.75)]
 note task | RECRUIT retreat -> 3.0
@@ -501,14 +501,14 @@ walk_to x=7.500 sprint=False tol=1.00
 note task | RECRUIT drop coin @-32.0
 -- frame 106 task=('recruit_drop', None)
    state retreat_until=27.95 retreat_x=-28.0 tax_until=0.00 drop_until=28.75 last_drop=26.75 check_time=31.75 check_p=0 last_recruit=26.75 coin_black=[(-32.0, 30.75)]
-note task | RECRUIT retreat -> -28.0
+note task | CROWN @-3.0
 release_s
-walk_to x=-28.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 107 task=('crown', -3.0)
    state retreat_until=27.95 retreat_x=-28.0 tax_until=0.00 drop_until=28.75 last_drop=26.75 check_time=31.75 check_p=0 last_recruit=26.75 coin_black=[(-32.0, 30.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 108 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=28.25 retreat_x=3.0 tax_until=0.00 drop_until=28.75 last_drop=26.75 check_time=31.75 check_p=0 last_recruit=26.75 coin_black=[(-32.0, 30.75)]
 note task | RECRUIT retreat -> 3.0
@@ -544,9 +544,9 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 115 task=('bogus', None)
    state retreat_until=30.00 retreat_x=3.0 tax_until=0.00 drop_until=30.75 last_drop=28.75 check_time=33.75 check_p=0 last_recruit=28.75 coin_black=[(-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 116 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=30.00 retreat_x=3.0 tax_until=0.00 drop_until=30.75 last_drop=28.75 check_time=33.75 check_p=0 last_recruit=28.75 coin_black=[(-32.0, 32.75)]
 note task | RECRUIT retreat -> 3.0
@@ -577,14 +577,14 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 122 task=('recruit_drop', None)
    state retreat_until=31.75 retreat_x=3.0 tax_until=0.00 drop_until=30.75 last_drop=28.75 check_time=33.75 check_p=0 last_recruit=28.75 coin_black=[(-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 123 task=('crown', -3.0)
    state retreat_until=31.75 retreat_x=3.0 tax_until=0.00 drop_until=30.75 last_drop=28.75 check_time=33.75 check_p=0 last_recruit=28.75 coin_black=[(-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 124 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=31.75 retreat_x=3.0 tax_until=0.00 drop_until=30.75 last_drop=28.75 check_time=33.75 check_p=0 last_recruit=28.75 coin_black=[(-32.0, 32.75)]
 note task | RECRUIT retreat -> 3.0
@@ -612,14 +612,14 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 130 task=('recruit_drop', None)
    state retreat_until=33.50 retreat_x=3.0 tax_until=0.00 drop_until=30.75 last_drop=28.75 check_time=33.75 check_p=0 last_recruit=28.75 coin_black=[(-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 131 task=('crown', -3.0)
    state retreat_until=33.50 retreat_x=3.0 tax_until=0.00 drop_until=30.75 last_drop=28.75 check_time=33.75 check_p=0 last_recruit=28.75 coin_black=[(-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-96.000 sprint=True tol=2.00
 -- frame 132 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=33.50 retreat_x=3.0 tax_until=0.00 drop_until=30.75 last_drop=28.75 check_time=33.75 check_p=0 last_recruit=28.75 coin_black=[(-32.0, 32.75)]
 note task | COIN @4.0
@@ -649,9 +649,9 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 138 task=('recruit_drop', None)
    state retreat_until=35.25 retreat_x=3.0 tax_until=0.00 drop_until=30.75 last_drop=28.75 check_time=33.75 check_p=0 last_recruit=28.75 coin_black=[(-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 139 task=('crown', -3.0)
    state retreat_until=35.25 retreat_x=3.0 tax_until=0.00 drop_until=30.75 last_drop=28.75 check_time=33.75 check_p=0 last_recruit=28.75 coin_black=[(-32.0, 32.75)]
 note task | FLEE Goblin@20.0 d=15
@@ -724,14 +724,14 @@ walk_to x=3.000 sprint=False tol=1.00
 note task | RECRUIT drop coin @-68.0
 -- frame 154 task=('recruit_drop', None)
    state retreat_until=39.95 retreat_x=-64.0 tax_until=0.00 drop_until=40.75 last_drop=38.75 check_time=43.75 check_p=0 last_recruit=38.75 coin_black=[(-68.0, 42.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> -64.0
+note task | CROWN @-3.0
 release_s
-walk_to x=-64.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 155 task=('crown', -3.0)
    state retreat_until=39.95 retreat_x=-64.0 tax_until=0.00 drop_until=40.75 last_drop=38.75 check_time=43.75 check_p=0 last_recruit=38.75 coin_black=[(-68.0, 42.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> -64.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=-64.000 sprint=False tol=1.00
+walk_to x=-96.000 sprint=True tol=2.00
 -- frame 156 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=39.95 retreat_x=-64.0 tax_until=0.00 drop_until=40.75 last_drop=38.75 check_time=43.75 check_p=0 last_recruit=38.75 coin_black=[(-68.0, 42.75), (-32.0, 32.75)]
 note task | RECRUIT retreat -> 3.0
@@ -762,14 +762,14 @@ walk_to x=7.500 sprint=False tol=1.00
 note task | RECRUIT drop coin @-68.0
 -- frame 162 task=('recruit_drop', None)
    state retreat_until=41.95 retreat_x=-64.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> -64.0
+note task | CROWN @-3.0
 release_s
-walk_to x=-64.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 163 task=('crown', -3.0)
    state retreat_until=41.95 retreat_x=-64.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-96.000 sprint=True tol=2.00
 -- frame 164 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=42.25 retreat_x=3.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
 note task | RECRUIT retreat -> 3.0
@@ -799,14 +799,14 @@ walk_to x=7.500 sprint=False tol=1.00
    state retreat_until=42.25 retreat_x=3.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
 -- frame 170 task=('bogus', None)
    state retreat_until=42.25 retreat_x=3.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 171 task=('crown', -3.0)
    state retreat_until=44.00 retreat_x=3.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-96.000 sprint=True tol=2.00
 -- frame 172 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=44.00 retreat_x=3.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
 note task | RECRUIT retreat -> 3.0
@@ -837,14 +837,14 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 178 task=('recruit_drop', None)
    state retreat_until=45.75 retreat_x=3.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 179 task=('crown', -3.0)
    state retreat_until=45.75 retreat_x=3.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-96.000 sprint=True tol=2.00
 -- frame 180 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=45.75 retreat_x=3.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
 note task | RECRUIT retreat -> 3.0
@@ -874,14 +874,14 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 186 task=('recruit_drop', None)
    state retreat_until=47.50 retreat_x=3.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 187 task=('crown', -3.0)
    state retreat_until=47.50 retreat_x=3.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-96.000 sprint=True tol=2.00
 -- frame 188 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=47.50 retreat_x=3.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
 note task | COIN @4.0
@@ -912,9 +912,9 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 194 task=('recruit_drop', None)
    state retreat_until=49.25 retreat_x=3.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 195 task=('crown', -3.0)
    state retreat_until=49.25 retreat_x=3.0 tax_until=0.00 drop_until=42.75 last_drop=40.75 check_time=45.75 check_p=0 last_recruit=40.75 coin_black=[(-68.0, 44.75), (-32.0, 32.75)]
 note task | FLEE Goblin@20.0 d=15
@@ -987,14 +987,14 @@ walk_to x=3.000 sprint=False tol=1.00
 note task | RECRUIT drop coin @-68.0
 -- frame 210 task=('recruit_drop', None)
    state retreat_until=53.95 retreat_x=-64.0 tax_until=0.00 drop_until=54.75 last_drop=52.75 check_time=57.75 check_p=0 last_recruit=52.75 coin_black=[(-68.0, 56.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> -64.0
+note task | CROWN @-3.0
 release_s
-walk_to x=-64.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 211 task=('crown', -3.0)
    state retreat_until=53.95 retreat_x=-64.0 tax_until=0.00 drop_until=54.75 last_drop=52.75 check_time=57.75 check_p=0 last_recruit=52.75 coin_black=[(-68.0, 56.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> -64.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=-64.000 sprint=False tol=1.00
+walk_to x=-96.000 sprint=True tol=2.00
 -- frame 212 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=53.95 retreat_x=-64.0 tax_until=0.00 drop_until=54.75 last_drop=52.75 check_time=57.75 check_p=0 last_recruit=52.75 coin_black=[(-68.0, 56.75), (-32.0, 32.75)]
 note task | RECRUIT retreat -> 3.0
@@ -1025,14 +1025,14 @@ walk_to x=7.500 sprint=False tol=1.00
 note task | RECRUIT drop coin @-68.0
 -- frame 218 task=('recruit_drop', None)
    state retreat_until=55.95 retreat_x=-64.0 tax_until=0.00 drop_until=56.75 last_drop=54.75 check_time=59.75 check_p=0 last_recruit=54.75 coin_black=[(-68.0, 58.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> -64.0
+note task | CROWN @-3.0
 release_s
-walk_to x=-64.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 219 task=('crown', -3.0)
    state retreat_until=55.95 retreat_x=-64.0 tax_until=0.00 drop_until=56.75 last_drop=54.75 check_time=59.75 check_p=0 last_recruit=54.75 coin_black=[(-68.0, 58.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-96.000 sprint=True tol=2.00
 -- frame 220 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=56.25 retreat_x=3.0 tax_until=0.00 drop_until=56.75 last_drop=54.75 check_time=59.75 check_p=0 last_recruit=54.75 coin_black=[(-68.0, 58.75), (-32.0, 32.75)]
 note task | RECRUIT retreat -> 3.0
@@ -1060,14 +1060,14 @@ walk_to x=0.000 sprint=False tol=3.00
 note task | RECRUIT drop coin @-68.0
 -- frame 226 task=('recruit_drop', None)
    state retreat_until=57.95 retreat_x=-64.0 tax_until=0.00 drop_until=58.75 last_drop=56.75 check_time=61.75 check_p=0 last_recruit=56.75 coin_black=[(-68.0, 60.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 227 task=('crown', -3.0)
    state retreat_until=58.00 retreat_x=3.0 tax_until=0.00 drop_until=58.75 last_drop=56.75 check_time=61.75 check_p=0 last_recruit=56.75 coin_black=[(-68.0, 60.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-96.000 sprint=True tol=2.00
 -- frame 228 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=58.00 retreat_x=3.0 tax_until=0.00 drop_until=58.75 last_drop=56.75 check_time=61.75 check_p=0 last_recruit=56.75 coin_black=[(-68.0, 60.75), (-32.0, 32.75)]
 note task | RECRUIT retreat -> 3.0
@@ -1097,9 +1097,9 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 234 task=('recruit_drop', None)
    state retreat_until=59.75 retreat_x=3.0 tax_until=0.00 drop_until=58.75 last_drop=56.75 check_time=61.75 check_p=0 last_recruit=56.75 coin_black=[(-68.0, 60.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 235 task=('crown', -3.0)
    state retreat_until=59.75 retreat_x=3.0 tax_until=0.00 drop_until=58.75 last_drop=56.75 check_time=61.75 check_p=0 last_recruit=56.75 coin_black=[(-68.0, 60.75), (-32.0, 32.75)]
 note task | RECRUIT retreat -> 3.0
@@ -1135,14 +1135,14 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 242 task=('recruit_drop', None)
    state retreat_until=61.50 retreat_x=3.0 tax_until=0.00 drop_until=58.75 last_drop=56.75 check_time=61.75 check_p=0 last_recruit=56.75 coin_black=[(-68.0, 60.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 243 task=('crown', -3.0)
    state retreat_until=61.50 retreat_x=3.0 tax_until=0.00 drop_until=58.75 last_drop=56.75 check_time=61.75 check_p=0 last_recruit=56.75 coin_black=[(-68.0, 60.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 244 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=61.50 retreat_x=3.0 tax_until=0.00 drop_until=58.75 last_drop=56.75 check_time=61.75 check_p=0 last_recruit=56.75 coin_black=[(-68.0, 60.75), (-32.0, 32.75)]
 note task | COIN @4.0
@@ -1172,9 +1172,9 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 250 task=('recruit_drop', None)
    state retreat_until=63.25 retreat_x=3.0 tax_until=0.00 drop_until=58.75 last_drop=56.75 check_time=61.75 check_p=0 last_recruit=56.75 coin_black=[(-68.0, 60.75), (-32.0, 32.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 251 task=('crown', -3.0)
    state retreat_until=63.25 retreat_x=3.0 tax_until=0.00 drop_until=58.75 last_drop=56.75 check_time=61.75 check_p=0 last_recruit=56.75 coin_black=[(-68.0, 60.75), (-32.0, 32.75)]
 note task | FLEE Goblin@20.0 d=15
@@ -1250,14 +1250,14 @@ walk_to x=3.000 sprint=False tol=1.00
 note task | RECRUIT drop coin @-32.0
 -- frame 266 task=('recruit_drop', None)
    state retreat_until=67.95 retreat_x=-28.0 tax_until=0.00 drop_until=68.75 last_drop=66.75 check_time=71.75 check_p=0 last_recruit=66.75 coin_black=[(-68.0, 60.75), (-32.0, 70.75)]
-note task | RECRUIT retreat -> -28.0
+note task | CROWN @-3.0
 release_s
-walk_to x=-28.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 267 task=('crown', -3.0)
    state retreat_until=67.95 retreat_x=-28.0 tax_until=0.00 drop_until=68.75 last_drop=66.75 check_time=71.75 check_p=0 last_recruit=66.75 coin_black=[(-68.0, 60.75), (-32.0, 70.75)]
-note task | RECRUIT retreat -> -28.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=-28.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 268 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=67.95 retreat_x=-28.0 tax_until=0.00 drop_until=68.75 last_drop=66.75 check_time=71.75 check_p=0 last_recruit=66.75 coin_black=[(-68.0, 60.75), (-32.0, 70.75)]
 note task | RECRUIT retreat -> 3.0
@@ -1288,14 +1288,14 @@ walk_to x=7.500 sprint=False tol=1.00
 note task | RECRUIT drop coin @-32.0
 -- frame 274 task=('recruit_drop', None)
    state retreat_until=69.95 retreat_x=-28.0 tax_until=0.00 drop_until=70.75 last_drop=68.75 check_time=73.75 check_p=0 last_recruit=68.75 coin_black=[(-68.0, 60.75), (-32.0, 72.75)]
-note task | RECRUIT retreat -> -28.0
+note task | CROWN @-3.0
 release_s
-walk_to x=-28.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 275 task=('crown', -3.0)
    state retreat_until=69.95 retreat_x=-28.0 tax_until=0.00 drop_until=70.75 last_drop=68.75 check_time=73.75 check_p=0 last_recruit=68.75 coin_black=[(-68.0, 60.75), (-32.0, 72.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 276 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=70.25 retreat_x=3.0 tax_until=0.00 drop_until=70.75 last_drop=68.75 check_time=73.75 check_p=0 last_recruit=68.75 coin_black=[(-68.0, 60.75), (-32.0, 72.75)]
 note task | RECRUIT retreat -> 3.0
@@ -1323,14 +1323,14 @@ walk_to x=7.500 sprint=False tol=1.00
 note task | RECRUIT drop coin @-32.0
 -- frame 282 task=('recruit_drop', None)
    state retreat_until=71.95 retreat_x=-28.0 tax_until=0.00 drop_until=72.75 last_drop=70.75 check_time=75.75 check_p=0 last_recruit=70.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 283 task=('crown', -3.0)
    state retreat_until=72.00 retreat_x=3.0 tax_until=0.00 drop_until=72.75 last_drop=70.75 check_time=75.75 check_p=0 last_recruit=70.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 284 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=72.00 retreat_x=3.0 tax_until=0.00 drop_until=72.75 last_drop=70.75 check_time=75.75 check_p=0 last_recruit=70.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75)]
 note task | RECRUIT retreat -> 3.0
@@ -1366,9 +1366,9 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 291 task=('bogus', None)
    state retreat_until=73.75 retreat_x=3.0 tax_until=0.00 drop_until=72.75 last_drop=70.75 check_time=75.75 check_p=0 last_recruit=70.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 292 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=73.75 retreat_x=3.0 tax_until=0.00 drop_until=72.75 last_drop=70.75 check_time=75.75 check_p=0 last_recruit=70.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75)]
 note task | RECRUIT retreat -> 3.0
@@ -1399,14 +1399,14 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 298 task=('recruit_drop', None)
    state retreat_until=75.50 retreat_x=3.0 tax_until=0.00 drop_until=72.75 last_drop=70.75 check_time=75.75 check_p=0 last_recruit=70.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 299 task=('crown', -3.0)
    state retreat_until=75.50 retreat_x=3.0 tax_until=0.00 drop_until=72.75 last_drop=70.75 check_time=75.75 check_p=0 last_recruit=70.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-60.000 sprint=True tol=2.00
 -- frame 300 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=75.50 retreat_x=3.0 tax_until=0.00 drop_until=72.75 last_drop=70.75 check_time=75.75 check_p=0 last_recruit=70.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75)]
 note task | COIN @4.0
@@ -1433,9 +1433,9 @@ release_s
 walk_to x=3.000 sprint=False tol=1.00
 -- frame 306 task=('recruit_drop', None)
    state retreat_until=77.25 retreat_x=3.0 tax_until=0.00 drop_until=72.75 last_drop=70.75 check_time=75.75 check_p=0 last_recruit=70.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75)]
-note task | RECRUIT retreat -> 3.0
+note task | CROWN @-3.0
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 307 task=('crown', -3.0)
    state retreat_until=77.25 retreat_x=3.0 tax_until=0.00 drop_until=72.75 last_drop=70.75 check_time=75.75 check_p=0 last_recruit=70.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75)]
 note task | FLEE Goblin@20.0 d=15
@@ -1511,9 +1511,9 @@ walk_to x=3.000 sprint=False tol=1.00
 note task | RECRUIT drop coin @10.0
 -- frame 322 task=('recruit_drop', None)
    state retreat_until=81.95 retreat_x=14.0 tax_until=0.00 drop_until=82.75 last_drop=80.75 check_time=85.75 check_p=0 last_recruit=80.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75), (10.0, 84.75)]
-note task | RECRUIT retreat -> 14.0
+note task | CROWN @-3.0
 release_s
-walk_to x=14.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=False tol=1.00
 -- frame 323 task=('crown', -3.0)
    state retreat_until=81.95 retreat_x=14.0 tax_until=0.00 drop_until=82.75 last_drop=80.75 check_time=85.75 check_p=0 last_recruit=80.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75), (10.0, 84.75)]
 note task | RECRUIT retreat -> 14.0
@@ -1549,14 +1549,14 @@ walk_to x=7.500 sprint=False tol=1.00
 note task | RECRUIT drop coin @18.0
 -- frame 330 task=('recruit_drop', None)
    state retreat_until=83.95 retreat_x=22.0 tax_until=0.00 drop_until=84.75 last_drop=82.75 check_time=87.75 check_p=0 last_recruit=82.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75), (10.0, 84.75), (18.0, 86.75)]
-note task | RECRUIT retreat -> 22.0
+note task | CROWN @-3.0
 release_s
-walk_to x=22.000 sprint=False tol=1.00
+walk_to x=-3.000 sprint=True tol=1.00
 -- frame 331 task=('crown', -3.0)
    state retreat_until=83.95 retreat_x=22.0 tax_until=0.00 drop_until=84.75 last_drop=82.75 check_time=87.75 check_p=0 last_recruit=82.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75), (10.0, 84.75), (18.0, 86.75)]
-note task | RECRUIT retreat -> 3.0
+note task | FLEE Goblin@20.0 d=15
 release_s
-walk_to x=3.000 sprint=False tol=1.00
+walk_to x=48.000 sprint=True tol=2.00
 -- frame 332 task=('flee', ('Goblin', 20.0, True, 15.0))
    state retreat_until=84.25 retreat_x=3.0 tax_until=0.00 drop_until=84.75 last_drop=82.75 check_time=87.75 check_p=0 last_recruit=82.75 coin_black=[(-68.0, 60.75), (-32.0, 74.75), (10.0, 84.75), (18.0, 86.75)]
 note task | RECRUIT retreat -> 3.0

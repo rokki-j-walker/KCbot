@@ -83,6 +83,32 @@ def atomic_json_dump(path, obj, indent=2):
         raise
 
 
+def atomic_write_text(path, text, encoding='utf-8'):
+    """S22: атомарная запись короткого текста (speed.txt).
+
+    Патчер/evo/human_trainer/bot3 пишут speed.txt разными инструментами:
+    обычный open(w) даёт читателю (игре) окно, в котором файл пустой или
+    обрезанный. Temp + os.replace: видно либо старое, либо новое значение.
+    """
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix='.tmp_', suffix='.part',
+                               dir=directory or None)
+    try:
+        with os.fdopen(fd, 'w', encoding=encoding) as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
 def complete_lines(data):
     """Строки из data с отбрасыванием недописанного хвоста (P4).
 
