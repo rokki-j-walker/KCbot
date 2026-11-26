@@ -677,11 +677,24 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
 
     # --- запись (сначала во временный файл, проверяем, потом подменяем) ---
     # D17: фиксированное имя давало гонку параллельных запусков -
-    # mkstemp даёт уникальное (паттерн .kcbtmp* в .gitignore)
-    fd, tmp = tempfile.mkstemp(prefix='.kcbtmp', dir=os.path.dirname(dst) or '.')
-    os.close(fd)
-    with open(tmp, 'wb') as f:
-        f.write(pe.data)
+    # mkstemp даёт уникальное (паттерн .kcbtmp* в .gitignore).
+    # L7: mkstemp/запись/replace - любая OSError даёт чистое сообщение,
+    # а не трейсбек из середины патча (нет прав/диск переполнен)
+    tmp = None
+    try:
+        fd, tmp = tempfile.mkstemp(prefix='.kcbtmp',
+                                   dir=os.path.dirname(dst) or '.')
+        os.close(fd)
+        with open(tmp, 'wb') as f:
+            f.write(pe.data)
+    except OSError as e:
+        log('!! не удалось записать временный файл: %s' % e)
+        if tmp:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+        return False
     if not _verify(tmp, log):
         try:
             os.remove(tmp)
@@ -689,7 +702,15 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
             pass
         log('!! файл НЕ подменён: проверка не пройдена')
         return False
-    os.replace(tmp, dst)
+    try:
+        os.replace(tmp, dst)
+    except OSError as e:
+        log('!! не удалось подменить файл: %s' % e)
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        return False
     log('записано: %s (%d байт)' % (dst, len(pe.data)))
     return True
 
@@ -846,17 +867,21 @@ def unpatch(game_dir=None, log=print):
         log('!! бэкап повреждён или не читается: %s' % bak)
         return False
     directory = os.path.dirname(src) or '.'
-    fd, tmp = tempfile.mkstemp(prefix='.kcbtmp', suffix='.dll', dir=directory)
-    os.close(fd)
+    tmp = None
     try:
+        # L7: mkstemp в try - OSError (нет прав/диск) -> чистое сообщение
+        fd, tmp = tempfile.mkstemp(prefix='.kcbtmp', suffix='.dll',
+                                   dir=directory)
+        os.close(fd)
         shutil.copyfile(bak, tmp)
         os.replace(tmp, src)                # атомарная подмена
     except OSError as e:
         log('!! не удалось восстановить: %s' % e)
-        try:
-            os.remove(tmp)
-        except OSError:
-            pass
+        if tmp:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
         return False
     # проверка результата: восстановленный файл обязан быть НЕ пропатчен
     if is_patched(src) is not False:

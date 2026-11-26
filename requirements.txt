@@ -14,4 +14,6 @@ customtkinter>=5.2
 # pytest отменён (D33): тесты самописные (scantest/difftest/tracktest/
 # exectest/paytest) + pyflakes; pytest в кодовой базе не используется.
 pyinstaller>=6.0        # сборка exe (KCbot.spec)
-pyflakes>=3.0           # линт всего кода (п.13: py -m pyflakes *.py)
+# L8: команда из п.13 - PowerShell НЕ раскрывает *.py для native-команд,
+# поэтому через Get-ChildItem (форма из README/«10 Сборка»)
+pyflakes>=3.0           # линт: py -m pyflakes (Get-ChildItem -Filter *.py).FullName

@@ -100,8 +100,8 @@ def test_locales():
     # P1: +4 ключа patch_state_nodll/nokclog, patch_kclog_ok/fail -> 120;
     # M6: +3 ключа update_no_digest/bad_digest/hash_mismatch -> 123;
     # Q17-Q22: +4 patch_running/update_bad_asset/update_too_big/
-    # start_failed -> 127.
-    check('количество ключей = 127 (спека 4.1, D5..Q22)', len(ru) == 127,
+    # start_failed -> 127; L12: +1 game_dir_save_fail -> 128.
+    check('количество ключей = 128 (спека 4.1, D5..L12)', len(ru) == 128,
           'сейчас %d' % len(ru))
 
 

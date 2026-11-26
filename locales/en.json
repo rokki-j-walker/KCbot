@@ -56,6 +56,7 @@
   "game_dir_browse": "Browse...",
   "game_dir_autodetect": "Find",
   "game_dir_missing": "Game folder is missing or has no Kingdom.exe",
+  "game_dir_save_fail": "Could not save the game folder to settings (details in the console)",
   "game_dir_not_found": "Game not found automatically - pick the folder manually",
   "patch_title": "Game patch",
   "patch_needed": "The game is not patched.\n\nWithout the patch KCLog5 does not write kcdbg.txt, so the bot cannot read the game state.\n\nPatch it now?",

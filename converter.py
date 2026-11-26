@@ -165,8 +165,9 @@ def main():
             out = sys.argv[i + 1]
 
     if not inp:
+        # L2: usage - это ошибка (exit 1), а не «нормальный» выход
         print('Использование: py converter.py --input recording.json --output genome.json')
-        return
+        return 1
 
     try:
         with open(inp, 'r', encoding='utf-8') as f:
@@ -181,8 +182,19 @@ def main():
             '(получено: %s, кадров: %d) - файл не похож на запись recorder'
             % (type(recording).__name__,
                len(recording) if isinstance(recording, list) else -1))
-    if not isinstance(recording[0], dict) or 't' not in recording[0]:
-        raise SystemExit('!! первый кадр без поля "t" - это не запись recorder')
+    # L1: раньше проверялся ТОЛЬКО recording[0] - битый средний/последний
+    # кадр ронял analyze() KeyError/TypeError трейсбеком посреди работы.
+    # Нужные поля - те, что читает analyze() (см. выше по файлу).
+    _need = ('t', 'purse', 'sel', 'arc', 'wrk', 'frm', 'knt',
+             'action', 'px', 'enemies', 'day')
+    for _i, _e in enumerate(recording):
+        if not isinstance(_e, dict):
+            raise SystemExit('!! кадр %d не объект (%s) - запись повреждена'
+                             % (_i, type(_e).__name__))
+        _missing = [k for k in _need if k not in _e]
+        if _missing:
+            raise SystemExit('!! кадр %d без полей: %s - запись повреждена'
+                             % (_i, ', '.join(_missing)))
 
     print('Анализ записи: %d кадров, %.1f сек' % (len(recording), recording[-1]['t'] - recording[0]['t']))
     analysis = analyze(recording)
@@ -203,4 +215,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    # L2: exit-код main() не должен теряться
+    sys.exit(main())

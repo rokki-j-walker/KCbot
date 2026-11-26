@@ -813,6 +813,10 @@ def aggregate_evals(genome, evals):
     out['incomplete'] = 1 if incomplete else 0
     # C4: штрафной эпизод (-1e9) - НЕ выживание: иначе пупавший бот
     # попадал в группу выживших выше честно погибших (deaths=0 в штрафе).
+    # L19: ЛЮБОЙ штрафной/неполный повтор из N обнуляет survival целиком -
+    # это осознанная консервативная семантика: геном с хотя бы одним
+    # проваленным эпизодом не считается «выжившим» (иначе средний score
+    # маскировал бы нестабильность), менять только вместе со спекой.
     if incomplete or out['deaths'] or out['crown_lost'] or min(scores) <= -1e8:
         out['survival'] = 0
     else:
@@ -844,6 +848,23 @@ def _pid_alive(pid):
         return False
 
 
+def _lock_holder_alive(pid):
+    """L6: жив ли держатель lock.
+
+    PID переиспользуется ОС: чужой НЕpython-процесс, унаследовавший номер
+    мёртвого evo, давал ложный отказ («evo уже запущен»). Сверяем и имя
+    образа (python у CLI-прогона, KCbot у frozen); не смогли проверить -
+    доверяем PID.
+    """
+    if not _pid_alive(pid):
+        return False
+    try:
+        return (kc_common._process_is(pid, 'python')
+                or kc_common._process_is(pid, 'KCbot'))
+    except Exception:
+        return True
+
+
 def _acquire_lock():
     """C6: один прогон evo на машину. Вернуть путь к lock или None.
 
@@ -851,24 +872,43 @@ def _acquire_lock():
     прогона - параллельный второй evo (консоль, CLI) перетирал бы
     результаты первого. В lock - PID: мёртвый PID (краш без чистки)
     не мешает новому старту, живой - даёт отказ с понятным текстом.
+    L6: создание атомарно (O_EXCL), подмена мёртвого lock - temp+replace
+    с проверкой «записался именно я» - гонка двух стартов не даёт двух
+    прогонов (проигравший уступает).
     """
     path = os.path.join(DATA, 'data', 'evo.lock')
+    me = str(os.getpid())
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        if os.path.exists(path):
-            try:
-                with open(path, 'r', encoding='utf-8') as f:
-                    pid = int((f.read() or '0').strip() or 0)
-            except (OSError, ValueError):
-                pid = 0
-            if pid and pid != os.getpid() and _pid_alive(pid):
-                raise SystemExit(
-                    '!! evo уже запущен (pid %d): второй параллельный прогон '
-                    'перетёр бы общие _tmp_* файлы. Дождитесь первого или '
-                    'остановите его.' % pid)
-        with open(path, 'w', encoding='utf-8') as f:
-            f.write(str(os.getpid()))
-        return path
+        # атомарное создание: два параллельных старта не могут оба записать
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            with os.fdopen(fd, 'w') as f:
+                f.write(me)
+            return path
+        except FileExistsError:
+            pass
+        # файл уже есть - читаем держателя
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                pid = int((f.read() or '0').strip() or 0)
+        except (OSError, ValueError):
+            pid = 0
+        if pid and pid != os.getpid() and _lock_holder_alive(pid):
+            raise SystemExit(
+                '!! evo уже запущен (pid %d): второй параллельный прогон '
+                'перетёр бы общие _tmp_* файлы. Дождитесь первого или '
+                'остановите его.' % pid)
+        # мёртвый/битый/наш - подменяем атомарно и проверяем, что
+        # записался ИМЕННО мы: проигравший гонку уступает (L6)
+        tmp = '%s.new.%d' % (path, os.getpid())
+        with open(tmp, 'w', encoding='utf-8') as f:
+            f.write(me)
+        os.replace(tmp, path)
+        with open(path, 'r', encoding='utf-8') as f:
+            if (f.read() or '').strip() == me:
+                return path
+        raise SystemExit('!! lock перехвачен другим прогоном - уступаю')
     except SystemExit:
         raise
     except OSError:
@@ -989,9 +1029,11 @@ def main():
     if not (0.0 < args.top_percent <= 1.0):
         raise SystemExit('!! --top-percent должен быть в (0, 1], получено: %s'
                          % args.top_percent)
-    if args.eval_repeats < 1:
-        args.eval_repeats = 1
-    args.eval_repeats = min(5, args.eval_repeats)
+    # L5: <1 уже отсекает D1-валидация выше (ветка мёртвая - удалена);
+    # потолок 5 был молчаливым clamp - теперь с предупреждением
+    if args.eval_repeats > 5:
+        print('!! --eval-repeats ограничен 5 (было %g)' % args.eval_repeats)
+        args.eval_repeats = 5
     if not (0.0 < args.elite_frac <= 1.0):
         args.elite_frac = 0.5
 

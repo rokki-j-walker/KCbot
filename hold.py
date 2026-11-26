@@ -89,15 +89,22 @@ def release_bot_keys(keys=BOT_KEYS):
 def main():
     kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
     args = sys.argv[1:]
-    if not args:
+    if not args or args[0] in ('--help', '-h'):
         print('usage: hold.py <key> [seconds]')
-        return
+        print('ключи: %s' % ', '.join(sorted(SC)))
+        return 0 if args else 1
     key = args[0].lower()
-    sec = float(args[1]) if len(args) > 1 else 1.0
+    # L3: 's abc' падал ValueError-трейсбеком - теперь внятное сообщение
+    try:
+        sec = float(args[1]) if len(args) > 1 else 1.0
+    except ValueError:
+        print('!! секунды должны быть числом, получено: %r' % args[1])
+        return 1
     sc = SC.get(key)
     if sc is None:
-        print('неизвестная клавиша', key)
-        return
+        print('неизвестная клавиша %s (доступны: %s)'
+              % (key, ', '.join(sorted(SC))))
+        return 1
     if not focus_game():
         return 1
     send(sc, False)

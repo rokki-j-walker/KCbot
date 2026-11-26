@@ -1579,6 +1579,35 @@ def create_themed_toplevel(parent, title, colors, width=800, height=600,
     return win, content
 
 
+def _scroll_to_line(text, top_line):
+    """Точная прокрутка Text к строке top_line (L14/Q19).
+
+    Tk не даёт прямого «поставь строку наверх»: yview_scroll в 'units'
+    для Text считает ПИКСЕЛИ (проверено: 90 units ~= 10 строк), а дробный
+    yview_moveto после пересборки дрейфует. Идём итеративно: двигаем
+    долю и сверяем фактическую верхнюю строку (обычно 2-3 шага).
+    """
+    try:
+        total = int(text.index('end-1c').split('.')[0])
+        for _ in range(8):
+            cur = int(text.index('@0,0').split('.')[0])
+            if cur == top_line:
+                return
+            frac = (top_line - 1) / max(1, total - 1)
+            text.yview_moveto(min(1.0, max(0.0, frac)))
+        text.see('%d.0' % top_line)     # запасной вариант (строка видна)
+    except (tk.TclError, ValueError, ZeroDivisionError):
+        pass
+
+
+def _scroll_to_end(text):
+    """Поставить вид на конец (см. _scroll_to_line)."""
+    try:
+        text.see(tk.END)
+    except tk.TclError:
+        pass
+
+
 class ConsoleWindow:
     """Консоль вывода: кольцевой буфер, батчинг, фильтры, поиск, экспорт.
 
@@ -1874,13 +1903,23 @@ class ConsoleWindow:
         """Перестроить виджет после смены фильтра (буфер не трогаем)."""
         if self.console_text is None:
             return
+        # L14: запоминаем, где юзер смотрит, ДО пересборки: безусловный
+        # see(END) рвал вид к концу даже если читали середину (клавиатурная
+        # прокрутка не синхронизирует _follow)
+        try:
+            at_end = self.console_text.yview()[1] >= 0.999
+            top = int(self.console_text.index('@0,0').split('.')[0])
+        except (tk.TclError, ValueError):
+            at_end, top = True, None
         self.console_text.delete('1.0', tk.END)
         visible = [txt for lvl, txt in self._buffer if self._passes(lvl)]
         if visible:
             self.console_text.insert(tk.END, ''.join(visible))
         self._update_status()
-        if self._follow:
-            self.console_text.see(tk.END)
+        if at_end:
+            _scroll_to_end(self.console_text)
+        elif top is not None:
+            _scroll_to_line(self.console_text, top)
         if getattr(self, 'search_bar', None) is not None:
             self.search_bar.reset_matches()
 
@@ -2179,11 +2218,14 @@ class App:
     def _build_title_bar(self):
         """Шапка окна (Fluent header).
 
-        Порядок справа налево: Язык, Тема, Справка | ─ □ ✕ - служебные
-        кнопки СЛЕВА от управления окном (требование пользователя),
-        крестик крайний справа. Кнопки пакуются напрямую в шапку:
-        вложенный CTk-фрейм не авто-размерился (propagate у CTk не
-        работает) и содержимое уезжало за край окна.
+        Порядок слева направо (спека п.1.5): Масштаб, Язык, Тема,
+        Обновить, Справка | ─ ✕ - служебные кнопки СЛЕВА от управления
+        окном (требование пользователя), крестик крайний справа.
+        L18: кнопки «□» НЕТ - главное окно фиксированного размера
+        (ресайз только у консоли; максимизация - у toplevel-окон).
+        Кнопки пакуются напрямую в шапку: вложенный CTk-фрейм не
+        авто-размерился (propagate у CTk не работает) и содержимое
+        уезжало за край окна.
         """
         c = self.colors
         # Обработка закрытия окна (убить обучение и игру)
@@ -2365,8 +2407,14 @@ class App:
         # раньше обновление шло только при «Обзоре»/«Автопоиске»/«Старт».
         # Debounce 400 мс: не читаем DLL на каждой букве.
         ent.bind('<KeyRelease>', self._schedule_dir_status_refresh, add='+')
-        ent.bind('<FocusOut>',
-                 lambda _e: self._refresh_dir_status_now(), add='+')
+
+        def _on_dir_focus_out(_event=None):
+            # L13 (A8-остаток): введённый вручную путь сохраняется при
+            # уходе фокуса - иначе терялся при смене темы/языка ( rebuild
+            # полей ) и при закрытии без «Старт»
+            self._save_game_dir()
+            self._refresh_dir_status_now()
+        ent.bind('<FocusOut>', _on_dir_focus_out, add='+')
 
         # Кнопки-значки в одной строке с путём: папка, автопоиск и
         # патч/откат (одна кнопка, значок зависит от состояния патча).
@@ -2541,11 +2589,12 @@ class App:
             gamepath.set_game_dir(path)
         except OSError as e:
             # D6: сырой текст исключения в UI не показываем - деталь в
-            # stderr, в статус - локализованное сообщение
+            # stderr; L12: статус должен говорить о СОХРАНЕНИИ, а не
+            # «папка не указана» (это другая ошибка)
             print('!! не удалось сохранить папку игры: %r' % (e,),
                   file=sys.stderr)
             self.game_dir_status.configure(
-                text=t('game_dir_missing'),
+                text=t('game_dir_save_fail'),
                 text_color=self.colors.get('error', '#ff5555'))
             return
         self._refresh_game_dir_status()
@@ -3095,19 +3144,40 @@ class App:
             except Exception:
                 exists = False
             if exists:
+                # L11: до уничтожения сбрасываем очередь в буфер (_pending
+                # иначе терялся) и запоминаем фильтр - пересоздание не
+                # должно сбрасывать ни накопленный вывод, ни выбранный уровень
+                try:
+                    cw._drain()
+                except Exception as e:
+                    print('!! консоль: не удалось сбросить очередь: %r'
+                          % (e,), file=sys.stderr)
                 buf = list(cw._buffer)
                 follow = cw._follow
                 try:
-                    cw.destroy()               # гасит и _tick (after)
+                    filt = cw.filter_var.get()
                 except Exception:
-                    pass
+                    filt = None
+                try:
+                    cw.destroy()               # гасит и _tick (after)
+                except Exception as e:
+                    # L11: молчаливый except терял причину сбоя
+                    print('!! консоль: не уничтожена: %r' % (e,),
+                          file=sys.stderr)
                 try:
                     self.console_window = ConsoleWindow(
                         self.root, self.colors, detached=True)
                     self.console_window._buffer.extend(buf)
                     self.console_window._follow = follow
+                    if filt is not None:
+                        try:
+                            self.console_window.filter_var.set(filt)
+                        except Exception:
+                            pass
                     self.console_window._rebuild()
-                except Exception:
+                except Exception as e:
+                    print('!! консоль: не пересоздана: %r' % (e,),
+                          file=sys.stderr)
                     self.console_window = None
         hw = getattr(self, 'help_window', None)
         if hw is not None:
@@ -3166,7 +3236,10 @@ class App:
         try:
             self.root.after(0, fn)
         except (RuntimeError, tk.TclError):
+            # L15: сбросить нужно и кнопку/текст - иначе она навсегда
+            # оставалась DISABLED с надписью «Проверка...»
             self._update_busy = False
+            self._set_update_button()
 
     def _fetch_update(self):
         try:
@@ -3577,12 +3650,7 @@ class App:
             for part in parts[6:]:
                 dt.insert(tk.END, part)
             if top_line is not None:
-                try:
-                    cur = int(dt.index('@0,0').split('.')[0])
-                    if cur != top_line:
-                        dt.yview_scroll(top_line - cur, 'units')
-                except (tk.TclError, ValueError):
-                    pass
+                _scroll_to_line(dt, top_line)
 
     def start_training(self):
         # A4/B4: повторный «Старт» невозможен. Без guard смена темы/языка
@@ -3771,20 +3839,32 @@ class App:
                 self.process.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 self.process.kill()
+        # L17: обнуляем ссылку - reader в finally увидит «нас вытеснили»
+        # и НЕ добавит второе «Завершено»/повторный close_game после
+        # «Остановлено» (п.11.3)
+        self.process = None
         try:
             import hold
             hold.release_bot_keys()
         except Exception:
             pass
-        # Закрыть игру (мягко, WM_CLOSE -> taskkill); только свою - см. B2
+        # Закрыть игру (мягко, WM_CLOSE -> taskkill); только свою - см. B2.
+        # L16: в ФОНОМ потоке - close_game ждёт до ~5 с, в главном окно
+        # «замерзало» на всё время ожидания
         if was_running:
-            try:
-                close_game()
-            except Exception:
-                pass
+            self._close_thread = threading.Thread(
+                target=self._close_game_safe, daemon=True)
+            self._close_thread.start()
         if self.console_window is not None:
             self.console_window.append('\n' + t('msg_stopped') + '\n')
         self._set_running_ui(False)
+
+    def _close_game_safe(self):
+        """L16: закрытие игры из фонового потока (см. stop_training)."""
+        try:
+            close_game()
+        except Exception as e:
+            print('!! закрытие игры: %r' % (e,), file=sys.stderr)
 
     def _on_close(self):
         # Q18: правки параметров (сохранялись только при «Старт») - в config
@@ -3809,6 +3889,11 @@ class App:
             self.stop_training()
         except Exception:
             pass
+        # L16: дождаться фонового закрытия игры (до 6 с) - иначе daemon-
+        # поток умрёт вместе с процессом и игра останется висеть (B2)
+        th = getattr(self, '_close_thread', None)
+        if th is not None and th.is_alive():
+            th.join(timeout=6.0)
         try:
             self.root.destroy()
         except Exception:
