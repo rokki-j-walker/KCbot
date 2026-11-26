@@ -24,6 +24,7 @@ import ctypes.wintypes as wt
 import gamepath
 import json
 import kc_common
+import math
 import os
 import random
 import re
@@ -1048,6 +1049,7 @@ class Bot(object):
         self.pay_since = 0.0          # когда начали искать точку оплаты
         self._pay_last_px = None      # для проверки реальной остановки
         self._pay_still_since = 0.0
+        self._pay_stuck_since = None  # Q26: таймаут «выбран, но не платит»
         self._recruit_check_time = 0.0
         self._recruit_check_p_count = 0
         # E5: атрибут создаётся при первом дропе - держим дефолт в
@@ -1450,6 +1452,10 @@ class Bot(object):
                  failed_tree=f.failed_tree,
                  unpicked_coins=f.unpicked_coins,
                  coins_lost=f.coins_lost,
+                 # Q3: суммарная пауза (F8 + фокус) по счётчику бота - evo
+                 # считает ручную паузу по ней, а не по своему pause_time
+                 # (в тот входил устаревший paused=True из live-файла)
+                 paused_total=f.paused_total,
                  focus_pause_time=f.focus_pause_total,
                  generation=self.generation,
                  seconds=self.game_seconds())
@@ -2188,11 +2194,27 @@ class Bot(object):
     def _pay_select(self, st: State, p: Payable, now: float) -> bool:
         """Объект выбран - держим S. True - кадр завершён."""
         if st.sel is None or not self.same_payable(st.sel, p):
+            # цель потеряна - уходим в скан (там giveup по pay_since)
             return False
-        if st.purse <= 0:
+        # Q26: «выбран, но не платит» - потеря монет (purse<=0) или
+        # застрявший pay_state раньше возвращали True КАЖДЫЙ кадр: скан с
+        # giveup не запускался и цель висела весь эпизод. Даём grace
+        # pay_giveup, затем finish_pay/сброс.
+        stuck = st.purse <= 0 or st.pay_state != 'None'
+        if stuck:
+            if not getattr(self, '_pay_stuck_since', None):
+                self._pay_stuck_since = now
+            if now - self._pay_stuck_since > self.pay_giveup:
+                self.note('pay_stuck', '%s sel=%s purse=%s ps=%s' %
+                          (p.base, st.sel, st.purse, st.pay_state))
+                if hasattr(self, 'fit'):
+                    if 'Tree' in p.base:
+                        self.fit.failed_tree = self.fit.failed_tree + 1
+                    else:
+                        self.fit.failed_buy = self.fit.failed_buy + 1
+                self.finish_pay(st, p)
             return True
-        if st.pay_state != 'None':
-            return True
+        self._pay_stuck_since = None
         self.pay_phase = 'hold'
         self.pay_started = now
         self.pay_purse0 = st.purse
@@ -2295,6 +2317,7 @@ class Bot(object):
         self.pay_purse0 = 0
         self.pay_purse_min = None
         self.pay_saw_completed = False
+        self._pay_stuck_since = None      # Q26: таймаут «выбран, но не платит»
         self.scan_x = None
         self.scan_i = 0
         self.scan_t = 0.0
@@ -2470,6 +2493,11 @@ def main() -> None:
                 speed = float(sys.argv[i + 1])
             except ValueError:
                 speed = 1.0
+    # Q27: nan/inf проходили оба сравнения (< и >) и писались в speed.txt
+    # (таймеры x nan -> эпизод не кончается); 0/negative -> ломают шаги
+    if not math.isfinite(speed) or speed <= 0:
+        print('!! --speed: некорректное значение %r - беру 1.0' % (speed,))
+        speed = 1.0
     # D7: потолок 3x. Раньше значение писалось в speed.txt как есть -
     # можно было сломать игру таймингами.
     if speed > 3.0:
@@ -2483,6 +2511,10 @@ def main() -> None:
                 generation = int(sys.argv[i + 1])
             except ValueError:
                 generation = 1
+    # Q27: generation=0 давал ZeroDivisionError в fitness
+    if generation < 1:
+        print('!! --generation >= 1, взято 1 (было %s)' % generation)
+        generation = 1
     genome = None
     for i, a in enumerate(sys.argv):
         if a == '--genome' and i + 1 < len(sys.argv):
@@ -2506,6 +2538,13 @@ def main() -> None:
     for i, a in enumerate(sys.argv):
         if a == '--live-result' and i + 1 < len(sys.argv):
             live_result_path = sys.argv[i + 1]
+    # Q27: episode 0/nan (оба сравнения False -> t_end никогда не
+    # наступает) и отрицательные значения -> чистый отказ вместо вечного
+    # эпизода; result_path уже известен - пишем error-результат (B5)
+    if episode is not None and (not math.isfinite(episode) or episode <= 0):
+        _write_error_result(result_path, 'bad_episode')
+        raise SystemExit('!! --episode должен быть > 0 (игровых секунд), '
+                         'получено: %r' % episode)
     if not GAME_DIR and not dry:
         print('!! папка игры не задана (--game-dir), запустите через лаунчер KC Bot')
         _write_error_result(result_path, 'no_game_dir')
@@ -2622,7 +2661,15 @@ def main() -> None:
                             else:
                                 log('ПРОДОЛЖАЮ (игра не в меню — ESC не нужен)')
                         else:
-                            log('ПРОДОЛЖАЮ без ESC: фокус не вернулся')
+                            # Q4: без фокуса ESC не ушёл - игра осталась на
+                            # ESC-паузе. НЕ сбрасываем paused/game_paused_by_us:
+                            # остаёмся в цикле паузы и повторяем попытку
+                            # (раньше флаги сбрасывались и бот начинал играть
+                            # на замороженной игре, а пауза висела навсегда)
+                            log('ПРОДОЛЖАЮ: фокус не вернулся - повторю '
+                                '(игра может остаться на паузе)')
+                            time.sleep(0.2 / speed)
+                            continue
                         game_paused_by_us = False
                         extra = 0.0
                         if pause_started is not None:
@@ -2633,6 +2680,13 @@ def main() -> None:
                             bot.fit.paused_total += extra
                         bot.pause_started = None
                         paused = False
+                        # Q3: сбрасываем throttle live - иначе evo до 5 с
+                        # читает устаревший paused=True и завышает pause_time
+                        # (пауза 3 с превращалась в manual~6 -> ложный
+                        # ретрай D40). Q16: last_track_time - иначе в dt
+                        # отдыха лошади попадает вся пауза (+360 очков).
+                        bot._last_live_write = 0.0
+                        bot.fit.last_track_time = time.time()
                         # пауза не должна превращаться в «бездействие»
                         try:
                             bot.fit.last_move_time = time.time()
@@ -2694,6 +2748,9 @@ def main() -> None:
                     bot.pause_started = None
                     bot.fit.last_move_time = time.time()
                     bot.fit.last_interaction = time.time()
+                    # Q3/Q16: свежий live-флаг и dt отдыха без паузы
+                    bot._last_live_write = 0.0
+                    bot.fit.last_track_time = time.time()
                     log('ФОКУС ВОЗВРАЩЁН (+%.1f с к эпизоду)' % lost)
                 st = read_state()
                 # P7: логгер молчит - тикаем таймер и через NO_DATA_LIMIT

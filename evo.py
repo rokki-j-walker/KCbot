@@ -1255,8 +1255,15 @@ def main():
                         break
                     # Пауза F8 делает эпизод несравнимым; пауза из-за потери
                     # фокуса — легитимна (метрики стоят, таймер продлён).
+                    # Q3: ручная пауза - по СЧЁТЧИКУ бота (paused_total),
+                    # а не по локальному pause_time evo: тот включал
+                    # устаревший paused=True из live-файла (запись после
+                    # resume шла до 5 с) - пауза 3 с давала manual~6 и
+                    # ложный ретрай D40. Fallback на старую формулу, если
+                    # paused_total в результате нет (старый бот).
                     manual_pause = max(
-                        0.0, m.get('pause_time', 0) - m.get('focus_pause_time', 0))
+                        0.0, m.get('paused_total', m.get('pause_time', 0))
+                        - m.get('focus_pause_time', 0))
                     if manual_pause > 2.0:
                         retries += 1
                         print('    !! эпизод с паузой %.0f с - не засчитываем'
