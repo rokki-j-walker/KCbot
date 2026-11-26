@@ -44,9 +44,12 @@ def main():
     args = parse_args()
     duration = args.duration
     output = args.output
-    # M2: duration <= 0 (и nan) писал пустой [] с exit 0
-    if not duration > 0:
-        raise SystemExit('!! --duration должен быть > 0, получено: %s'
+    # M2: duration <= 0 (и nan) писал пустой [] с exit 0.
+    # T25: inf тоже (inf > 0 == True - раньше проходил и вёл к
+    # бесконечной записи); отказ - до действий с игрой
+    import math
+    if not math.isfinite(duration) or duration <= 0:
+        raise SystemExit('!! --duration должен быть конечным > 0, получено: %s'
                          % duration)
 
     if not gamepath.game_dir():

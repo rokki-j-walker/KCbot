@@ -1,13 +1,22 @@
-# Зафиксированные версии для воспроизводимой сборки KCbot (S21).
+# Зафиксированные версии для воспроизводимой сборки KCbot (S21, T31).
 #
 # requirements.txt держит только нижние границы (>=), этот файл - точные
 # версии, на которых собиралась/проверялась текущая сборка.
 # Обновление: py -m pip install -r requirements.txt
 #             py -m pip freeze | ... (сверить и обновить этот файл)
-sv-ttk==2.6.1
+#
+# T31: помимо прямых зависимостей зафиксированы и транзитивные
+# (darkdetect - customtkinter; pyinstaller-hooks-contrib - pyinstaller),
+# иначе чистая сборка могла получить другие версии. Имена - как в
+# `pip freeze`. Для воспроизводимой сборки из lock:
+#   py -m pip install -r requirements.lock
+sv_ttk==2.6.1
 Pillow==13.0.0
 customtkinter==6.0.0
+darkdetect==0.8.0
+packaging==26.3
 
 # --- Разработка ---
 pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.9
 pyflakes==4.0.3

@@ -72,7 +72,7 @@ if getattr(sys, 'frozen', False):
 else:
     HERE = os.path.dirname(os.path.abspath(__file__))
 
-APP_VERSION = '0.1b'
+APP_VERSION = '0.1c'
 GITHUB_REPO = 'rokki-j-walker/KCbot'
 UPDATE_API = 'https://api.github.com/repos/%s/releases/latest' % GITHUB_REPO
 UPDATE_PAGE = 'https://github.com/%s/releases/latest' % GITHUB_REPO
@@ -81,7 +81,7 @@ UPDATE_PAGE = 'https://github.com/%s/releases/latest' % GITHUB_REPO
 def parse_version(text):
     """'v1.2.3' -> (1, 2, 3); '0.1a' -> (0, 1, 1); устойчиво к мусору.
 
-    Буквенный суффикс = патч той же цифры: 0.1 < 0.1a < 0.1b < 0.2.
+    Буквенный суффикс = патч той же цифры: 0.1 < 0.1a < 0.1b < 0.1c < 0.2.
     Буква идёт отдельным компонентом ('a'=1, 'b'=2, ...), иначе
     parse_version('0.1a') == parse_version('0.1') и апдейтер не
     предложил бы патч 0.1a владельцам 0.1.
@@ -892,12 +892,18 @@ def geometry_rect(geo):
     if not m or not p:
         return None
     try:
+        x, y = _geo_coord(p.group(1)), _geo_coord(p.group(2))
+    except (ValueError, TypeError):
+        # T2: неканоничный знак ('++100' из чужого/рукописного конфига)
+        # не должен ронять старт - не разобрали = не мешаем (как None)
+        return None
+    try:
         sc = win_ui_scale()
     except Exception:
         sc = 1.0
     w = max(1, int(round(int(m.group(1)) * sc)))
     h = max(1, int(round(int(m.group(2)) * sc)))
-    return _geo_coord(p.group(1)), _geo_coord(p.group(2)), w, h
+    return x, y, w, h
 
 
 def geometry_visible(geo, min_px=100):
@@ -1034,7 +1040,13 @@ class _OptionField(object):
 
 # P3 (п.10.5): валидная геометрия Tk. Допускаем и формат '+-1450'
 # (Tk так пишет отрицательную координату - его разбирают ниже по коду).
-_GEOM_RE = re.compile(r'^\d{1,5}x\d{1,5}([+-]{1,2}\d{1,6}){0,2}$')
+# T2: координата geometry в КАНОНИЧЕСКИХ формах Tk: '+100'/'-100'
+# (одиночный знак), '+-1450'/'--60' (Tk пишет отрицательную пару так).
+# '++100'/'-+100' Tk не понимает - такие строки раньше проходили в
+# geometry_rect и роняли старт (ValueError в _geo_coord).
+_GEOM_COORD = r'(?:[+-]|\+-|--)\d{1,6}'
+_GEOM_RE = re.compile(r'^\d{1,5}x\d{1,5}(?:%s%s)?$'
+                      % (_GEOM_COORD, _GEOM_COORD))
 UI_SCALE_CODES = ('auto', '1.0', '1.1', '1.25')
 LANG_CODES = ('ru', 'en')
 
@@ -1042,6 +1054,12 @@ LANG_CODES = ('ru', 'en')
 # был битый/заблокирован) - save_config в этом случае НЕ затирает файл
 # дефолтами, а читает его заново и мержит (см. save_config).
 _CONFIG_READ_OK = True
+# T3: результат ПЕРВОГО чтения в сессии (старт приложения). Привязан к
+# сессии, а не к последнему вызову: _on_close перечитывает файл (чтобы
+# взять свежие window_geometries от _save_geo) и сбрасывал _CONFIG_READ_OK
+# в True - после неудачного старта это позволяло дефолтам сессии затереть
+# реальный файл при закрытии (проверено пробой: pop=99 -> 50).
+_SESSION_READ_OK = None
 
 
 def _sanitize_config(data):
@@ -1066,24 +1084,41 @@ def _sanitize_config(data):
     # str(): 1.0 (число) допустим как '1.0'; 0/1.5/мусор -> дефолт
     if str(data.get('ui_scale')) not in UI_SCALE_CODES:
         data['ui_scale'] = DEFAULTS['ui_scale']
+    # T2: restart/launch_after обязаны быть bool: {"restart": {}} ->
+    # TypeError getboolean() ещё ДО построения UI (BooleanVar)
+    for key in ('restart', 'launch_after'):
+        if not isinstance(data.get(key), bool):
+            data[key] = DEFAULTS[key]
+    # T2: eval_repeats - конечное целое 1..3: 1e400 -> OverflowError в
+    # int() при старте, 0/4 - вне набора UI (1/2/3)
+    er = data.get('eval_repeats')
+    try:
+        er_ok = (not isinstance(er, bool) and isinstance(er, (int, float))
+                 and math.isfinite(er) and int(er) == er and 1 <= int(er) <= 3)
+    except (TypeError, ValueError, OverflowError):
+        er_ok = False
+    data['eval_repeats'] = int(er) if er_ok else DEFAULTS['eval_repeats']
     geo = data.get('window_geometry')
     if geo is not None and (not isinstance(geo, str)
                             or not _GEOM_RE.match(geo)):
         data.pop('window_geometry', None)
+    # T2: null/список/строка вместо объекта - ключ удаляем целиком:
+    # .get('window_geometries', {}) вернул бы None (ключ ЕСТЬ) и
+    # открытие консоли упало бы на None.get()
+    if 'window_geometries' in data and not isinstance(
+            data.get('window_geometries'), dict):
+        data.pop('window_geometries', None)
     wgs = data.get('window_geometries')
-    if wgs is not None:
-        if not isinstance(wgs, dict):
-            data.pop('window_geometries', None)
-        else:
-            data['window_geometries'] = {
-                k: v for k, v in wgs.items()
-                if isinstance(k, str) and isinstance(v, str)
-                and _GEOM_RE.match(v)}
+    if isinstance(wgs, dict):
+        data['window_geometries'] = {
+            k: v for k, v in wgs.items()
+            if isinstance(k, str) and isinstance(v, str)
+            and _GEOM_RE.match(v)}
     return data
 
 
 def load_config():
-    global _CONFIG_READ_OK
+    global _CONFIG_READ_OK, _SESSION_READ_OK
     old_config = os.path.join(kc_common.data_dir(), 'data', '.launcher_config.json')
     if not os.path.exists(CONFIG_FILE) and os.path.exists(old_config):
         try:
@@ -1130,6 +1165,8 @@ def load_config():
         for k, v in DEFAULTS.items():
             data.setdefault(k, v)
         _CONFIG_READ_OK = True
+        if _SESSION_READ_OK is None:
+            _SESSION_READ_OK = True
         return data
     except Exception as e:
         # B1: файл НЕ трогаем. Раньше при любой ошибке чтения (битый JSON,
@@ -1139,6 +1176,8 @@ def load_config():
         # M5: флаг - save_config при следующем сохранении прочитает файл
         # заново и смержит пользовательские значения, а не затрёт дефолтами.
         _CONFIG_READ_OK = False
+        if _SESSION_READ_OK is None:
+            _SESSION_READ_OK = False
         print('!! конфиг не прочитан (%r) - используются значения '
               'по умолчанию, файл не изменён' % (e,), file=sys.stderr)
         return dict(DEFAULTS)
@@ -1151,6 +1190,8 @@ def save_config(cfg):
     # временно недоступны из-за блокировки). Пробуем прочитать файл
     # заново: из файла берём значения, равные дефолту НЕ менявшиеся в
     # этой сессии; изменённые в сессии (не равные дефолту) - берём из cfg.
+    # (T3 - фикс в _on_close: там дефолты сессии при неудачном стартовом
+    # чтении отфильтровываются ДО вызова save_config.)
     if not _CONFIG_READ_OK:
         try:
             with open(CONFIG_FILE, 'r', encoding='utf-8') as f:
@@ -1502,7 +1543,20 @@ def create_themed_toplevel(parent, title, colors, width=800, height=600,
             except Exception:
                 win.geometry('%dx%d' % (sw, sh))
         elif sz:
-            win.geometry(_saved)
+            try:
+                win.geometry(_saved)
+            except tk.TclError:
+                # T2: битая сохранённая геометрия (чужой рукописный
+                # конфиг) не должна ронять открытие окна - центр у родителя
+                try:
+                    px = parent.winfo_x(); py = parent.winfo_y()
+                    pw = parent.winfo_width(); ph = parent.winfo_height()
+                    win.geometry('%dx%d+%d+%d'
+                                 % (width, height,
+                                    px + (pw - width) // 2,
+                                    py + (ph - height) // 2))
+                except Exception:
+                    win.geometry('%dx%d' % (width, height))
         else:
             # не разобрали сохранённую геометрию - просто по размеру
             win.geometry('%dx%d' % (width, height))
@@ -1759,9 +1813,14 @@ class ConsoleWindow:
         scroll.bind('<ButtonRelease-1>', self._on_user_scroll, add='+')
         scroll.bind('<B1-Motion>', self._on_user_scroll, add='+')
         # S10: лог не редактируется с клавиатуры (ввод/BackSpace меняли
-        # текст, копирование брало изменённое); вставка - отдельно
+        # текст, копирование брало изменённое); вставка - отдельно.
+        # T27: <<Cut>> (Ctrl+X/Shift+Delete) и <<Clear>> (Ctrl+L) - тоже
+        # отдельными биндингами: <Key>-обработчик их не гарантированно
+        # ловит (виртуальные события класса Text порождаются после).
         self.console_text.bind('<Key>', self._no_console_edit, add='+')
         self.console_text.bind('<<Paste>>', lambda e: 'break', add='+')
+        self.console_text.bind('<<Cut>>', lambda e: 'break', add='+')
+        self.console_text.bind('<<Clear>>', lambda e: 'break', add='+')
 
         # поиск ПЕРЕД телом: pack(side=BOTTOM) резервирует нижнюю полосу
         self.search_bar = SearchBar(self._content, c, self.console_text,
@@ -1966,6 +2025,12 @@ class ConsoleWindow:
         if at_end:
             _scroll_to_end(self.console_text)
         elif top is not None:
+            # T30: Tk ещё не пересчитал wrap нового текста - restore
+            # по устаревшей геометрии дрейфовал на ~2 строки
+            try:
+                self.console_text.update_idletasks()
+            except (tk.TclError, RuntimeError):
+                pass
             _scroll_to_line(self.console_text, top)
         if getattr(self, 'search_bar', None) is not None:
             self.search_bar.reset_matches()
@@ -1976,9 +2041,22 @@ class ConsoleWindow:
         Ввод/BackSpace/Enter меняли текст (копирование брало изменённое);
         выделение мышью и Ctrl+C/A (без Control-вставки) работают,
         вставка перехватывается отдельным биндингом <<Paste>>.
+
+        T27: раньше ЛЮБОЙ Control-код проходил мимо («это копирование»):
+        Ctrl+X/Ctrl+H/Ctrl+D/Ctrl+K меняли текст, а AltGr-символы
+        (Control+Alt) уходили как «копирование». Разрешаем только
+        явно безопасные комбинации.
         """
-        if event.state & 0x4:               # Control - копирование/выделение
-            return None
+        if event.state & 0x4:               # Control / AltGr
+            # копирование и выделение; навигация без правки текста
+            if event.keysym.lower() in ('c', 'a', 'insert'):
+                return None
+            if event.keysym in ('Left', 'Right', 'Up', 'Down', 'Home',
+                                'End', 'Prior', 'Next', 'Page_Up',
+                                'Page_Down'):
+                return None
+            # T27: Cut/Clear/H/D/K и прочие Control-правки - запрещены
+            return 'break'
         if event.keysym in ('BackSpace', 'Delete', 'Return', 'KP_Enter',
                             'Tab'):
             return 'break'
@@ -2066,6 +2144,12 @@ class App:
             pass
         self.console_window = None
         self.process_running = False
+        # T6: гонка «Стоп -> Старт»: фоновый _close_game_safe живёт до ~25 с
+        # (PowerShell-опрос 20 с) и его close_game закрыл бы игру НОВОГО
+        # прогона. Генерация растёт при каждом старте; поток остановки
+        # сверяет свою генерацию с текущей ПЕРЕД close_game.
+        self._run_generation = 0
+        self._close_thread = None
         self._maximized = False
         self._scale_ready = False
         self._update_busy = False
@@ -2149,18 +2233,30 @@ class App:
             return False                # уже спрашивали и получили отказ
 
         from tkinter import messagebox
-        # Q17: применение/откат DLL во время обучения ломает следующий
-        # рестарт эпизода (нет kcdbg) - блокируем как масштаб/обновление
-        # (п.7.3): остановите обучение и повторите
-        if self.process_running:
-            messagebox.showwarning(t('patch_title'), t('patch_running'))
-            return False
         game_dir = _cur_dir
         try:
             code, msg = patcher.status(game_dir or None)
         except Exception as e:
             messagebox.showwarning(t('patch_title'),
                                    t('patch_check_fail', err=e))
+            return False
+
+        # T7: сначала статус - если игра УЖЕ пропатчена, патч не нужен и
+        # предупреждение «остановите обучение» ложно (появлялось при смене
+        # скорости во время прогона, Q17). status() - только чтение DLL,
+        # во время обучения безопасно.
+        if code == 'ok':
+            return True
+        if code in ('no_dir', 'missing'):
+            # причина видна в статус-строке патча (п.5.2) - без диалога
+            return False
+
+        # Q17: применение/откат DLL во время обучения ломает следующий
+        # рестарт эпизода (нет kcdbg) - блокируем как масштаб/обновление
+        # (п.7.3). T7: только если патч/установка логгера РЕАЛЬНО нужны
+        # (no_kclog/not_patched), а не при 'ok'/'unknown'.
+        if code in ('no_kclog', 'not_patched') and self.process_running:
+            messagebox.showwarning(t('patch_title'), t('patch_running'))
             return False
 
         if code == 'no_kclog':
@@ -2172,10 +2268,7 @@ class App:
                 self._mark_patch_prompted()
                 return False
 
-        if code == 'ok':
-            return True
         if code in ('no_dir', 'missing'):
-            # причина видна в статус-строке патча (п.5.2) - без диалога
             return False
         if code != 'not_patched':
             return False                # unknown и прочее - не спорим
@@ -3176,6 +3269,10 @@ class App:
             if cur in codes:
                 self._ui_scale_var.set(labels[codes.index(cur)])
             return
+        # T8: правки параметров в config ДО сохранения/перезапуска (как в
+        # _rebuild_ui/_on_close): иначе масштаб сохранялся, а несохранённые
+        # pop/rounds/... уходили в файл со старыми значениями
+        self._snapshot_params()
         self.config['ui_scale'] = code
         try:
             self.config['window_geometry'] = self.root.geometry()
@@ -3267,6 +3364,14 @@ class App:
                         self.root, self.colors, detached=True)
                     self.console_window._buffer.extend(buf)
                     self.console_window._follow = follow
+                    # T28: переключатель автоскролла должен врать ровно
+                    # столько же, сколько _follow: иначе после пересоздания
+                    # (смена темы/языка) тумблер показывал «включено»,
+                    # а автоскролла не было (или наоборот)
+                    try:
+                        self.console_window.follow_var.set(bool(follow))
+                    except Exception:
+                        pass
                     if filt is not None:
                         try:
                             self.console_window.filter_var.set(filt)
@@ -3321,7 +3426,13 @@ class App:
             return
         self._update_busy = True
         self._set_update_button(t('update_checking'), tk.DISABLED)
-        threading.Thread(target=self._fetch_update, daemon=True).start()
+        # T29: Thread.start() вне try оставлял _update_busy=True навсегда
+        # при сбое (ResourceWarning/исчерпание памяти) - кнопка мертва
+        try:
+            threading.Thread(target=self._fetch_update, daemon=True).start()
+        except Exception as e:
+            self._update_busy = False
+            self._update_error(e)
 
     def _after_main(self, fn):
         """D11: запланировать fn в главном потоке из ФОНОВОГО потока.
@@ -3400,8 +3511,13 @@ class App:
             # сбой подготовки не должен навсегда оставить кнопку занятой
             self._update_error(e)
             return
-        threading.Thread(target=self._download_update_worker,
-                         args=(asset, tag, path), daemon=True).start()
+        # T29: как в _check_updates - сбой Thread.start() не должен
+        # оставить _update_busy=True навсегда
+        try:
+            threading.Thread(target=self._download_update_worker,
+                             args=(asset, tag, path), daemon=True).start()
+        except Exception as e:
+            self._update_error(e)
 
     def _download_update_worker(self, asset, tag, path):
         try:
@@ -3763,6 +3879,13 @@ class App:
             for part in parts[6:]:
                 dt.insert(tk.END, part)
             if top_line is not None:
+                # T30: дать Tk пересчитать wrap ДО restore - иначе
+                # верхняя строка дрейфует на ~2 строки при изменении
+                # содержимого (счётчики раундов меняют длину строк)
+                try:
+                    dt.update_idletasks()
+                except (tk.TclError, RuntimeError):
+                    pass
                 _scroll_to_line(dt, top_line)
 
     def start_training(self):
@@ -3772,6 +3895,16 @@ class App:
         # reader в finally сбрасывал состояние и убивал игру нового запуска.
         if self.process_running:
             return
+        # T6: пока идёт фоновое закрытие прошлого прогона (PowerShell-опрос
+        # до 20 с + close_game), «Старт» блокируется: новый прогон успел бы
+        # запустить игру, а старый поток закрыл бы её своим close_game.
+        th = getattr(self, '_close_thread', None)
+        if th is not None and th.is_alive():
+            self._set_result(t('stop_closing'))
+            return
+        # T6: новая генерация - поток остановки прошлого прогона увидит
+        # несовпадение и НЕ закроет игру нового (см. _close_game_safe)
+        self._run_generation += 1
         cfg = self.get_params()
         if cfg is None:
             self._set_result(t('err_params'))
@@ -3837,8 +3970,19 @@ class App:
                                                   args=(self.process,), daemon=True)
             self.reader_thread.start()
         except Exception as e:
+            # T29: сбой Thread.start() ПОСЛЕ успешного Popen оставлял бы
+            # evo сиротой (kill-ветки не было - process уже None/не тот)
+            proc = getattr(self, 'process', None)
             self.process_running = False
             self.process = None
+            if proc is not None and proc.poll() is None:
+                try:
+                    subprocess.run(['taskkill', '/F', '/T', '/PID',
+                                    str(proc.pid)],
+                                   stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL)
+                except Exception:
+                    pass
             self._set_running_ui(False)
             print('!! запуск evo: %r' % (e,), file=sys.stderr)
             self._set_result(t('start_failed', err=str(e)[:200]))
@@ -3932,6 +4076,9 @@ class App:
         if (not was_running and getattr(self, 'process', None) is not None
                 and self.process.poll() is None):
             was_running = True
+        # T6: PID запоминаем ДО любого обнуления - он нужен для добивания
+        # потомков (S23) в фоновом потоке
+        own_pid = self.process.pid if getattr(self, 'process', None) else None
         self.process_running = False
         # Убить процесс обучения (evo.py) и все дочерние (боты) по PID.
         # P5: клавиши бота отпускаем ДО и ПОСЛЕ kill - taskkill /F не даёт
@@ -3943,20 +4090,23 @@ class App:
         except Exception:
             pass
         if hasattr(self, 'process') and self.process and self.process.poll() is None:
+            # T6: ссылку обнуляем ДО wait (не после): reader в finally
+            # увидит «нас вытеснили» сразу, а не после 5 с ожидания -
+            # иначе он мог успеть сделать своё close_game нового прогона
+            proc = self.process
+            self.process = None
             try:
-                subprocess.run(['taskkill', '/F', '/T', '/PID', str(self.process.pid)],
+                subprocess.run(['taskkill', '/F', '/T', '/PID', str(proc.pid)],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             except Exception:
                 pass
             try:
-                self.process.wait(timeout=5)
+                proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
-                self.process.kill()
-        # L17: обнуляем ссылку - reader в finally увидит «нас вытеснили»
-        # и НЕ добавит второе «Завершено»/повторный close_game после
-        # «Остановлено» (п.11.3). PID запоминаем ДО обнуления - он нужен
-        # для добивания потомков (S23)
-        own_pid = self.process.pid if getattr(self, 'process', None) else None
+                proc.kill()
+        # L17: ссылка обнулена выше (T6: ДО wait) - reader в finally
+        # увидит «нас вытеснили» и НЕ добавит второе «Завершено»/
+        # повторный close_game после «Остановлено» (п.11.3)
         self.process = None
         try:
             import hold
@@ -3969,19 +4119,25 @@ class App:
         # осиротевших потомков evo (см. _close_game_safe).
         if was_running:
             self._close_thread = threading.Thread(
-                target=self._close_game_safe, args=(own_pid,), daemon=True)
+                target=self._close_game_safe, args=(own_pid,),
+                kwargs={'generation': self._run_generation}, daemon=True)
             self._close_thread.start()
         if self.console_window is not None:
             self.console_window.append('\n' + t('msg_stopped') + '\n')
         self._set_running_ui(False)
 
-    def _close_game_safe(self, parent_pid=None):
+    def _close_game_safe(self, parent_pid=None, generation=None):
         """L16/S23: фоновое закрытие игры + добивание осиротевших ботов.
 
         S23: если evo уже завершился, но оставил потомков (taskkill /T
         по мёртвому PID их не находит) - Windows помнит ParentProcessId
         у сирот: опрашиваем W32_Process и убиваем ТОЛЬКО потомков с
         именем python/KCbot (защита от переиспользования PID).
+
+        T6: PowerShell-опрос живёт до 20 с - за это время пользователь
+        может нажать «Старт». Тогда генерация уже другая и close_game()
+        НЕ вызывается (иначе закрыл бы игру нового прогона). Сироты
+        прошлого PID добиваются в любом случае - они не трогают новую игру.
         """
         if parent_pid:
             try:
@@ -4010,6 +4166,10 @@ class App:
                                        stderr=subprocess.DEVNULL)
             except Exception as e:
                 print('!! добивание потомков evo: %r' % (e,), file=sys.stderr)
+        # T6: сверка генерации ПЕРЕД закрытием игры - если уже стартовал
+        # новый прогон, его игру трогать нельзя
+        if generation is not None and generation != self._run_generation:
+            return
         try:
             close_game()
         except Exception as e:
@@ -4025,8 +4185,16 @@ class App:
             # Q18: и параметры этой сессии (только ключи DEFAULTS:
             # window_geometries в cfg свежие - их пишет _save_geo, их же
             # перетирала бы устаревшая копия из self.config)
-            cfg.update({k: v for k, v in self.config.items()
-                        if k in DEFAULTS})
+            if _SESSION_READ_OK:
+                cfg.update({k: v for k, v in self.config.items()
+                            if k in DEFAULTS})
+            else:
+                # T3: файл при старте не прочитался - в self.config
+                # дефолты СЕССИИ, затирать ими реальный файл нельзя
+                # (проверено: pop=99 -> 50). Пишем только реально
+                # изменённые в сессии ключи (отличие от дефолта).
+                cfg.update({k: v for k, v in self.config.items()
+                            if k in DEFAULTS and v != DEFAULTS.get(k)})
             save_config(cfg)
         except Exception:
             pass
@@ -4039,10 +4207,18 @@ class App:
         except Exception:
             pass
         # L16: дождаться фонового закрытия игры (до 6 с) - иначе daemon-
-        # поток умрёт вместе с процессом и игра останется висеть (B2)
+        # поток умрёт вместе с процессом и игра останется висеть (B2).
+        # T6: PowerShell-опрос живёт до 20 с > 6 - если поток не успел,
+        # закрываем игру сами здесь (идемпотентно: если поток успеет
+        # первым - его close_game станет no-op), затем не ждём.
         th = getattr(self, '_close_thread', None)
         if th is not None and th.is_alive():
             th.join(timeout=6.0)
+        if th is not None and th.is_alive():
+            try:
+                close_game()
+            except Exception:
+                pass
         try:
             self.root.destroy()
         except Exception:

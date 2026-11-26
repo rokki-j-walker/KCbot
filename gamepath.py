@@ -43,27 +43,54 @@ def save_file():
 
     def _ver(p):
         # D12: ЧИСЛОВОЙ индекс версии - лексикографическая сортировка
-        # путала порядок (storage_v100 шло раньше storage_v26)
-        parts = os.path.basename(p).split('_')
+        # путала порядок (storage_v100 шло раньше storage_v26).
+        # T19: имя читается ДО расширения: int('100.dat') падал ->
+        # -1 и storage_v100 проигрывал storage_v99.
+        name = os.path.basename(p)
+        stem = name.rsplit('.', 1)[0] if '.' in name else name
+        parts = stem.split('_')
         try:
             return int(parts[1].lstrip('v'))
         except (IndexError, ValueError):
             return -1
 
-    found = _glob.glob(os.path.join(base, 'storage_*_AUTO.dat'))
+    def _real(name):
+        # T1/T19: настоящий сейв, а не бэкап/временный файл. Раньше
+        # fallback storage_* возвращал ...AUTO.dat.kcbold (сейв,
+        # отложенный ensure(force)) - и копия baseline затирала
+        # единственную копию сейва пользователя.
+        low = name.lower()
+        return not any(s in low for s in ('.kcbold', '.bak', '.tmp'))
+
+    # AUTO-сейв (шаблон не захватывает .kcbold/.bak/.tmp - они не
+    # кончаются на _AUTO.dat)
+    found = [p for p in _glob.glob(os.path.join(base, 'storage_*_AUTO.dat'))
+             if _real(os.path.basename(p))]
     if found:
         found.sort(key=_ver)
         return found[-1]
     # S16: AUTO-файла нет, но сейвы другой версии есть - берём их, а не
     # жёсткий storage_v26: копия baseline в файл чужой версии игнорируется
-    # игрой (путь, который она реально читает, - другой)
-    any_save = _glob.glob(os.path.join(base, 'storage_*'))
+    # игрой (путь, который она реально читает, - другой). T19: шаблон
+    # storage_v*.dat + исключение бэкапов; не-AUTO берутся только когда
+    # AUTO вообще нет (предпочтение - выше).
+    any_save = [p for p in _glob.glob(os.path.join(base, 'storage_v*.dat'))
+                if _real(os.path.basename(p))]
     if any_save:
         any_save.sort(key=_ver)
         return any_save[-1]
     # игры ещё ни разу не сохраняла - ожидаемый путь по умолчанию
     # (S16: единственное место жёсткого v26; предупреждает вызывающий)
     return os.path.join(base, 'storage_v26_AUTO.dat')
+
+
+def is_auto_save(path):
+    """T1: True - путь является настоящим AUTO-сейвом (не бэкап и не
+    не-AUTO файл). Копировать baseline в не-AUTO путь нельзя: игра его
+    не читает как автосейв, а файл пользователя уничтожается.
+    Бэкапы (...dat.kcbold/.bak/.tmp) на '_auto.dat' не заканчиваются."""
+    name = os.path.basename(path or '')
+    return name.lower().endswith('_auto.dat')
 
 
 def settings_path():

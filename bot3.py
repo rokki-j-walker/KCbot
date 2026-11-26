@@ -792,7 +792,13 @@ def save_genome(path: str, g: dict) -> None:
 
 
 def load_genome(path: str | None = None) -> dict:
-    """Читает геном (JSON) и вливает его в настройки бота."""
+    """Читает геном (JSON) и вливает его в настройки бота.
+
+    T10: конверсии значений защищены - JSON штатно парсит NaN/Infinity
+    (не в кавычках), строка/мусор в CSV дают ValueError; раньше прямой
+    `py bot3.py --genome bad.json` падал трейсбеком ДО лога/result.
+    Невалидное значение не берётся (остаётся дефолт/прежнее в CFG).
+    """
     g = dict(DEFAULT_GENOME)
     path = path or os.path.join(DATA, 'genome.json')
     try:
@@ -805,12 +811,19 @@ def load_genome(path: str | None = None) -> dict:
     except Exception:
         pass
     for k, v in g.items():
-        if k.startswith('w_'):
-            CFG[k] = float(v)
-        elif k in INT_GENOME:
-            CFG[k] = int(float(v))
-        elif k in CFG:
-            CFG[k] = float(v)
+        try:
+            if k.startswith('w_'):
+                fv = float(v)
+                if math.isfinite(fv):
+                    CFG[k] = fv
+            elif k in INT_GENOME:
+                CFG[k] = int(float(v))   # inf/nan -> исключение -> дефолт
+            elif k in CFG:
+                fv = float(v)
+                if math.isfinite(fv):
+                    CFG[k] = fv
+        except (TypeError, ValueError, OverflowError):
+            continue                    # T10: невалидное значение -> дефолт
     return g
 
 
@@ -2823,6 +2836,12 @@ def main() -> None:
                 elif no_data_since is not None:
                     no_data_total += time.time() - no_data_since
                     no_data_since = None
+                    # T24: провал данных (ESC-пауза при timeScale=0, короткий
+                    # сбой логгера до NO_DATA_LIMIT) - первый кадр после
+                    # возобновления НЕ должен уходить в «отдых лошади»:
+                    # dt = вся пауза (30 с пропуска = +36 очков). Как на
+                    # resume фокуса (Q16): перебазируем счётчик.
+                    bot.fit.last_track_time = time.time()
                 if st is not None:
                     if bot.track(st):
                         # Экран проигрыша: track() уже зафиксировал смерть.

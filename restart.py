@@ -115,10 +115,15 @@ def main():
     print('сохранение после выхода: %s' % save_info())
     # Q13: старый процесс жив (не закрылся за 30 с, --kill не задан или
     # не помог) - НЕ запускаем второй Kingdom.exe: две игры на одном
-    # сейве затирают друг друга
-    if find_window() is not None:
-        print('!! игра всё ещё запущена - новый экземпляр НЕ запускаю '
-              '(для зависшего процесса: restart.py --kill)')
+    # сейве затирают друг друга.
+    # T22: одного окна мало - безголовая сирота (краш окна) не видна
+    # find_window: сверяем и список процессов по имени.
+    alive_pids = kc_common.process_pids('Kingdom')
+    if find_window() is not None or alive_pids:
+        print('!! игра всё ещё запущена%s - новый экземпляр НЕ запускаю '
+              '(для зависшего процесса: restart.py --kill)'
+              % ((' (процессы: %s)' % ', '.join(str(p) for p in alive_pids))
+                 if find_window() is None else ''))
         return 1
     if args.close:
         return 0

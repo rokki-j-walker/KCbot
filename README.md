@@ -64,8 +64,8 @@ https://github.com/rokki-j-walker/KCbot/releases/tag/v0.1
 и запустить. Установка в пользовательский каталог, Python не нужен.
 
 > Примечание: патчи помечаются **буквой в конце** (`0.1` → `0.1a` →
-> `0.1b` → `0.2`), цифра меняется только для крупных версий. В разработке
-> уже **0.1b** — ассеты `KCbot-0.1b.*` появятся в релизе по команде
+> `0.1b` → `0.1c` → `0.2`), цифра меняется только для крупных версий. В разработке
+> уже **0.1c** — ассеты `KCbot-0.1c.*` появятся в релизе по команде
 > (D50); ссылки выше указывают на фактические ассеты `KCbot-0.1.*`.
 
 ### Портативная версия
@@ -125,19 +125,23 @@ https://github.com/rokki-j-walker/KCbot/releases/tag/v0.1
 ## Сборка из исходников
 
 ```powershell
-py -m pip install -r requirements.txt
+py -m pip install -r requirements.txt   # нижние границы (>=)
 py -m PyInstaller KCbot.spec --noconfirm --clean
 & "C:\Program Files\utils\Inno Setup 7\ISCC.exe" KCbot.iss
-Compress-Archive -Path 'dist\KCbot\*' -DestinationPath 'dist\KCbot-0.1b-portable.zip' -CompressionLevel Optimal
+Compress-Archive -Path 'dist\KCbot\*' -DestinationPath 'dist\KCbot-0.1c-portable.zip' -CompressionLevel Optimal
 ```
+
+> T31: для **воспроизводимой** сборки (точные версии, включая транзитивные
+> `darkdetect`/`packaging`/`pyinstaller-hooks-contrib`) используйте
+> `py -m pip install -r requirements.lock` вместо `requirements.txt`.
 
 Результаты:
 - `dist/KCbot/KCbot.exe` — onedir-сборка (Windows x64);
-- `Setup/KCbot-0.1b.exe` — инсталлер Inno Setup 7;
-- `dist/KCbot-0.1b-portable.zip` — портативная версия.
+- `Setup/KCbot-0.1c.exe` — инсталлер Inno Setup 7;
+- `dist/KCbot-0.1c-portable.zip` — портативная версия.
 
 Версия exe задаётся `KCbot_version.txt` (строки FileVersion/ProductVersion
-= `0.1b`; числовые `filevers` остаются `(0,1,0,0)` — букву Windows-ресурс
+= `0.1c`; числовые `filevers` остаются `(0,1,0,0)` — букву Windows-ресурс
 не умеет).
 
 ### Проверка

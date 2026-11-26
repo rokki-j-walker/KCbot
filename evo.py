@@ -193,9 +193,13 @@ def restart_game():
     time.sleep(2)
     # Q14: свежий путь сейва (версия игры могла смениться с момента импорта)
     save = gamepath.save_file()
-    # Q6: копируем только валидный baseline (усечённый портил бы сейв)
-    if baseline.exists():
-        shutil.copyfile(BASELINE, save)
+    # Q6: копируем только валидный baseline (усечённый портил бы сейв).
+    # T1: только в настоящий AUTO-путь - в не-AUTO/бэкап (save_file так
+    # больше не возвращает, но и на этом кончаем) копия уничтожила бы
+    # файл, который игра не читает как автосейв. T20: атомарно + сверка
+    # размера - обрыв не оставляет усечённый AUTO.
+    if baseline.exists() and gamepath.is_auto_save(save):
+        kc_common.atomic_copyfile(BASELINE, save)
     subprocess.Popen([os.path.join(GAME_DIR, 'Kingdom.exe')],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     hwnd = wait_window(90)
@@ -824,8 +828,15 @@ def aggregate_evals(genome, evals):
     # обратно. prev_hc стартует с 1, поэтому crown_picked считает именно
     # ВОССТАНОВЛЕНИЯ (0->1), а не первый подбор: подняли всё, что потеряли
     # (picked >= lost) -> эпизод не провальный по короне.
+    # T5: в out crown_picked - СРЕДНЕЕ (общий цикл), а crown_lost - СУММА:
+    # при eval_repeats>=2 сравнение среднего с суммой ломало recovery
+    # (2 эпизода: lost=1/picked=1 + без потерь -> 0.5 >= 1 ложно).
+    # Сравниваем СУММЫ по эпизодам; отсутствие ключа (legacy-результат)
+    # даёт 0, а не KeyError.
+    _picked_vals = [m.get('crown_picked') for m in evals]
+    sum_picked = sum(v for v in _picked_vals if _is_num(v))
     crown_recovered = (out['crown_lost'] <= 0
-                       or out['crown_picked'] >= out['crown_lost'])
+                       or sum_picked >= out['crown_lost'])
     if (incomplete or out['deaths']
             or (out['crown_lost'] and not crown_recovered)
             or min(scores) <= -1e8):
@@ -859,6 +870,11 @@ def _pid_alive(pid):
         return False
 
 
+# T21: handle lock-файла с OS-блокировкой (msvcrt) - живёт до
+# _release_lock/выхода процесса; None = блокировка не взята
+_lock_fh = None
+
+
 def _lock_holder_alive(pid):
     """L6: жив ли держатель lock.
 
@@ -881,45 +897,81 @@ def _acquire_lock():
 
     Общие файлы обмена _tmp_genome/_tmp_live/_tmp_result пишут оба
     прогона - параллельный второй evo (консоль, CLI) перетирал бы
-    результаты первого. В lock - PID: мёртвый PID (краш без чистки)
-    не мешает новому старту, живой - даёт отказ с понятным текстом.
-    L6: создание атомарно (O_EXCL), подмена мёртвого lock - temp+replace
-    с проверкой «записался именно я» - гонка двух стартов не даёт двух
-    прогонов (проигравший уступает).
+    результаты первого.
+
+    T21: атомарность даёт OS-блокировка (msvcrt.locking, LK_NBLCK) на
+    самом lock-файле, а не гонка «прочитал PID -> подменил -> проверил»:
+    раньше два процесса могли оба выполнить os.replace и оба стартовать,
+    а повторно использованный PID чужого python давал ложный отказ.
+    Блокировка снимается ОС при смерти процесса - краш без чистки не
+    оставляет «вечный» lock. PID в файле - только для понятного текста
+    отказа. msvcrt недоступен -> None (lock-страховка, не условие).
     """
+    global _lock_fh
     path = os.path.join(DATA, 'data', 'evo.lock')
     me = str(os.getpid())
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        # атомарное создание: два параллельных старта не могут оба записать
+        if _lock_fh is not None:
+            return path              # уже держим блокировку (повторный вызов)
+        import msvcrt
+        fh = open(path, 'a+')
         try:
-            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            with os.fdopen(fd, 'w') as f:
-                f.write(me)
-            return path
-        except FileExistsError:
-            pass
-        # файл уже есть - читаем держателя
+            # T21: лочим байт в ПОЗИЦИИ 64 (вне зоны PID ~10 байт):
+            # эксклюзивная блокировка запрещает чтение залоченного
+            # диапазона ДРУГОМУ процессу - PID в позиции 0 должен
+            # оставаться читаемым для диагностики/сообщений/тестов.
+            # Позиция за EOF файла (0 байт) блокируется разрешённо.
+            fh.seek(64)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            # занят ЖИВЫМ процессом (блокировку держит он - мёртвый не
+            # держит: ОС снимает при выходе). PID - для сообщения.
+            try:
+                fh.seek(0)
+                holder = int((fh.read() or '0').strip() or 0)
+            except (OSError, ValueError):
+                holder = 0
+            try:
+                fh.close()
+            except OSError:
+                pass
+            if holder and holder != os.getpid() and _lock_holder_alive(holder):
+                raise SystemExit(
+                    '!! evo уже запущен (pid %d): второй параллельный прогон '
+                    'перетёр бы общие _tmp_* файлы. Дождитесь первого или '
+                    'остановите его.' % holder)
+            raise SystemExit(
+                '!! evo.lock занят другим процессом - второй параллельный '
+                'прогон перетёр бы общие _tmp_* файлы. Дождитесь первого '
+                'или остановите его.')
+        # Блокировка наша. Дополнительная PID-проверка старого держателя:
+        # файл мог остаться от живого процесса, НЕ держащего блокировку
+        # (старая версия evo/чужой инструмент) - консервативный отказ.
         try:
-            with open(path, 'r', encoding='utf-8') as f:
-                pid = int((f.read() or '0').strip() or 0)
+            fh.seek(0)
+            holder = int((fh.read() or '0').strip() or 0)
         except (OSError, ValueError):
-            pid = 0
-        if pid and pid != os.getpid() and _lock_holder_alive(pid):
+            holder = 0
+        if holder and holder != os.getpid() and _lock_holder_alive(holder):
+            try:
+                fh.close()          # блокировку отпускаем - уступаем
+            except OSError:
+                pass
             raise SystemExit(
                 '!! evo уже запущен (pid %d): второй параллельный прогон '
                 'перетёр бы общие _tmp_* файлы. Дождитесь первого или '
-                'остановите его.' % pid)
-        # мёртвый/битый/наш - подменяем атомарно и проверяем, что
-        # записался ИМЕННО мы: проигравший гонку уступает (L6)
-        tmp = '%s.new.%d' % (path, os.getpid())
-        with open(tmp, 'w', encoding='utf-8') as f:
-            f.write(me)
-        os.replace(tmp, path)
-        with open(path, 'r', encoding='utf-8') as f:
-            if (f.read() or '').strip() == me:
-                return path
-        raise SystemExit('!! lock перехвачен другим прогоном - уступаю')
+                'остановите его.' % holder)
+        # блокировка наша - PID в файл для диагностики/сообщений
+        try:
+            fh.seek(0)
+            fh.truncate()
+            fh.write(me)
+            fh.flush()
+        except OSError:
+            pass
+        _lock_fh = fh
+        return path
     except SystemExit:
         raise
     except OSError:
@@ -927,7 +979,17 @@ def _acquire_lock():
 
 
 def _release_lock(path):
-    """Снять lock, если в нём наш PID (чужой не трогаем)."""
+    """Снять lock: закрыть свой fd (снимает msvcrt-блокировку) и удалить
+    файл, если в нём наш PID (чужой не трогаем)."""
+    global _lock_fh
+    # T21: сначала закрываем fd - залоченный файл на Windows не удалить
+    # (PermissionError), а блокировка живёт ровно до закрытия handle
+    fh, _lock_fh = _lock_fh, None
+    if fh is not None:
+        try:
+            fh.close()
+        except OSError:
+            pass
     try:
         with open(path, 'r', encoding='utf-8') as f:
             holder = (f.read() or '').strip()
@@ -937,6 +999,58 @@ def _release_lock(path):
             os.remove(path)
     except OSError:
         pass
+
+
+def load_starting_best():
+    """Загрузить/починить best_genome для старта прогона (P6/Q15/T16).
+
+    Пустой/NaN/неполный геном приводится к валидному (sanitize_genome);
+    в этом случае сайдкар рекорда сбрасывается (T16) - иначе рекорд,
+    записанный для ДРУГОГО генома, никогда не перебивается. Битый JSON -
+    дефолт + запись (сайдкар сбрасывается и там).
+    """
+    best = None
+    if os.path.exists(BEST_GENOME):
+        try:
+            best = load_genome(BEST_GENOME)
+            # C17: тип JSON обязан совпадать с контрактом - строка вместо
+            # dict ломала бы раунд уже после _TRAINING=True
+            if not isinstance(best, dict):
+                raise ValueError('ожидался объект, получен %s'
+                                 % type(best).__name__)
+            # Q15: NaN/Inf/пустой/неполный геном -> валидный (мерж с
+            # дефолтом + clamp); иначе CEM не мутирует ничего, а бот
+            # падал int(float()) трейсбеком до записи лога
+            clean = sanitize_genome(best)
+            if clean != best:
+                print('!! best_genome приведён к валидному виду '
+                      '(пусто/NaN/неполный)')
+                # T16: геном уже НЕ тот, что записывал рекорд (пусто/NaN/
+                # неполный) - сайдкар с его высоким score сбрасываем,
+                # иначе новый (починенный) геном никогда не перебьёт
+                # чужой рекорд и лучший геном не обновится
+                try:
+                    os.remove(BEST_SCORE)
+                    print('  сброшен сайдкар рекорда:', BEST_SCORE)
+                except OSError:
+                    pass
+            best = clean
+        except Exception as e:
+            # битый JSON не должен убивать всю сессию - откатываемся к дефолту
+            print('!! %s не читается (%r) - использую геном по умолчанию'
+                  % (os.path.basename(BEST_GENOME), e))
+            best = None
+    if best is None:
+        best = default_genome()
+        save_genome(BEST_GENOME, best)
+        print('стартовый геном:', BEST_GENOME)
+        # P6: сайдкар score относится к удалённому/битому геному -
+        # иначе дефолт никогда не перебьёт чужой рекорд
+        try:
+            os.remove(BEST_SCORE)
+        except OSError:
+            pass
+    return best
 
 
 def main():
@@ -1090,7 +1204,7 @@ def main():
             print('!! baseline не пересоздан - сброс ОТМЕНЁН '
                   '(история, геномы и логи НЕ тронуты)')
             print('=== сброс отменён ===')
-            return
+            return 1            # T18: неудача -> exit 1, а не 0
         print('  baseline пересоздан')
         # P6: сайдкар score удаляется вместе с геномом
         for f in [BEST_GENOME, BEST_SCORE, HISTORY]:
@@ -1099,6 +1213,10 @@ def main():
                 print('  удалён:', f)
             except FileNotFoundError:
                 print('  не найден:', f)
+            except OSError as e:
+                # T26: PermissionError и пр. не должны обрывать сброс
+                # на середине - сообщаем и продолжаем чистку
+                print('  !! не удалён %s: %s' % (f, e))
         # записи и геномы ручного обучения
         import glob as _glob
         for f in sorted(_glob.glob(os.path.join(DATA, 'data', 'human_*.json'))):
@@ -1138,11 +1256,11 @@ def main():
     # уже после установки флага обучения
     if not GAME_DIR:
         print('!! папка игры не указана - обучение не начинаю')
-        return
+        return 1                # T18: ошибка аргументов -> exit 1
     exe = os.path.join(GAME_DIR, 'Kingdom.exe')
     if not os.path.isfile(exe):
         print('!! не найден файл игры: %s - обучение не начинаю' % exe)
-        return
+        return 1                # T18
 
     # С этого момента мы обязаны закрыть игру даже при исключении/Ctrl+C.
     # Раньше main() не был обёрнут в try/finally: RuntimeError или сбой Popen
@@ -1150,38 +1268,7 @@ def main():
     global _TRAINING
     _TRAINING = True
 
-    best = None
-    if os.path.exists(BEST_GENOME):
-        try:
-            best = load_genome(BEST_GENOME)
-            # C17: тип JSON обязан совпадать с контрактом - строка вместо
-            # dict ломала бы раунд уже после _TRAINING=True
-            if not isinstance(best, dict):
-                raise ValueError('ожидался объект, получен %s'
-                                 % type(best).__name__)
-            # Q15: NaN/Inf/пустой/неполный геном -> валидный (мерж с
-            # дефолтом + clamp); иначе CEM не мутирует ничего, а бот
-            # падал int(float()) трейсбеком до записи лога
-            clean = sanitize_genome(best)
-            if clean != best:
-                print('!! best_genome приведён к валидному виду '
-                      '(пусто/NaN/неполный)')
-            best = clean
-        except Exception as e:
-            # битый JSON не должен убивать всю сессию - откатываемся к дефолту
-            print('!! %s не читается (%r) - использую геном по умолчанию'
-                  % (os.path.basename(BEST_GENOME), e))
-            best = None
-    if best is None:
-        best = default_genome()
-        save_genome(BEST_GENOME, best)
-        print('стартовый геном:', BEST_GENOME)
-        # P6: сайдкар score относится к удалённому/битому геному -
-        # иначе дефолт никогда не перебьёт чужой рекорд
-        try:
-            os.remove(BEST_SCORE)
-        except OSError:
-            pass
+    best = load_starting_best()
 
     history = []
     if os.path.exists(HISTORY):
@@ -1281,6 +1368,15 @@ def main():
                     m = run_episode(g, episode_len, args.restart,
                                     generation=rnd, speed=args.speed,
                                     log_file=log_path)
+                    # T17: bot3 пишет no_data_seconds, но evo его не
+                    # потреблял: эпизод с длинным молчанием логгера
+                    # (мёртвый KCLog5 / ESC-пауза при timeScale=0)
+                    # считался обычным и шёл в отбор. Порог 10 с - ниже
+                    # NO_DATA_LIMIT=45: короткий эпизод (~20 реальных с
+                    # при 3x) физически не успевает набрать 45.
+                    if (m is not None and not m.get('error')
+                            and m.get('no_data_seconds', 0) >= 10):
+                        m['incomplete'] = True
                     # B5: None (нет файла результата/битый JSON), заглушка
                     # раннего выхода бота и НЕПОЛНЫЙ эпизод (P7: kill по
                     # таймауту/budget) ретраятся как и остальные сбои.

@@ -43,6 +43,10 @@ BASELINE = os.path.join(DATA, 'saves', 'baseline.dat')
 _speed_file = None
 _old_speed = None
 _speed_written = False
+# T11: тренировка реально началась? main() в finally закрывал игру
+# БЕЗУСЛОВНО - --help/--bogus (возврат/исключение ДО первого
+# restart_game) закрывали уже запущенную пользователю игру
+_training_started = False
 
 
 def find_window(title='Kingdom'):
@@ -77,14 +81,17 @@ def restart_game():
     состояния - осознанно: сейв пользователя затирается baseline-копией,
     D14: это поведение задокументировано, а не молчаливое).
     """
+    global _training_started
+    _training_started = True    # T11: игру взяли под контроль - закроем в finally
     subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(2)
-    # Q6: копируем только ВАЛИДНЫЙ baseline (усечённый портил бы сейв)
-    if baseline.exists():
-        import shutil
-        # Q14: свежий путь сейва (без кэша на импорте)
-        shutil.copyfile(BASELINE, gamepath.save_file())
+    # Q6: копируем только ВАЛИДНЫЙ baseline (усечённый портил бы сейв).
+    # T1: только в настоящий AUTO-путь; T20: атомарно + сверка размера.
+    save = gamepath.save_file()
+    if baseline.exists() and gamepath.is_auto_save(save):
+        import kc_common
+        kc_common.atomic_copyfile(BASELINE, save)
     subprocess.Popen([GAME_EXE], cwd=GAME_DIR,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     # ждём окно; если оно не появилось - прекращаем сессию, а не пишем пустоту
@@ -193,13 +200,18 @@ def main():
     не нужен. D14: скорость возвращается к исходной.
     """
     kc_common.ensure_utf8_stdout()   # C18: cp1251-консоль не ломает кириллицу
+    global _training_started
+    _training_started = False        # T11: флаг действует в пределах запуска
     try:
         _main()
     finally:
-        try:
-            kc_common.close_game()
-        except Exception:
-            pass
+        # T11: закрываем игру ТОЛЬКО если тренировка реально началась -
+        # --help/--bogus не должны трогать уже запущенную пользователю игру
+        if _training_started:
+            try:
+                kc_common.close_game()
+            except Exception:
+                pass
         _restore_speed()
 
 
@@ -246,8 +258,12 @@ def _main():
     # существующие human-геномы прошлых запусков.
     if sessions < 1:
         raise SystemExit('!! --sessions должен быть >= 1, получено: %s' % sessions)
-    if duration <= 0:
-        raise SystemExit('!! --duration должен быть > 0, получено: %s' % duration)
+    # T25: nan/inf до действий с игрой: 'nan <= 0' == False - раньше
+    # --duration nan проходил и падал уже после restart_game/speed.txt
+    import math
+    if not math.isfinite(duration) or duration <= 0:
+        raise SystemExit('!! --duration должен быть конечным > 0, получено: %s'
+                         % duration)
 
     # Q7: без baseline каждая сессия стартует с предыдущего сейва - геномы
     # несравнимы (разные стартовые состояния). Как в evo: ensure() сам

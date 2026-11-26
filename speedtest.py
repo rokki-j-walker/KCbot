@@ -88,9 +88,12 @@ def main():
     ap.add_argument('--seconds', type=float, default=6.0,
                     help='длительность одного замера, сек (по умолчанию 6)')
     args = ap.parse_args()
-    # Q11: некорректный --seconds (0/nan) - отказ до записи speed.txt
-    if not (args.seconds > 0):
-        print('!! --seconds должен быть > 0, получено: %r' % args.seconds)
+    # Q11: некорректный --seconds (0/nan) - отказ до записи speed.txt.
+    # T25: inf тоже сюда (inf > 0 == True, time.sleep(inf) - OverflowError)
+    import math
+    if not math.isfinite(args.seconds) or args.seconds <= 0:
+        print('!! --seconds должен быть конечным > 0, получено: %r'
+              % args.seconds)
         return 1
     # D21: путь к speed.txt - из gamepath, а не хардкод Steam-каталога
     gd = gamepath.game_dir()

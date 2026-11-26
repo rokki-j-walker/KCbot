@@ -183,13 +183,19 @@ def ensure_kclog(game_dir=None, log=print):
         try:
             _n, _v, sig = _parse_kclog(dst)
             _b, _bv, bsig = _parse_kclog(src)
-            sig_ok = (sig == bsig == b'\x00\x00\x01')
+            # T12: сверяем не только сигнатуру Tick, но и ВЕРСИЮ сборки:
+            # переименованный KCLog4 с тем же void() считался бы
+            # совместимым и оставался бы в игре (патч писал бы AssemblyRef
+            # на чужую сборку). Версия поставочного - эталон.
+            sig_ok = (sig == bsig == b'\x00\x00\x01' and _v == _bv)
         except Exception as e:
             log('!! существующий логгер не читается: %r' % (e,))
         if sig_ok:
-            log('KCLog5.dll уже установлен (другая сборка, '
-                'сигнатура KCDbg.Tick совпадает)')
+            log('KCLog5.dll уже установлен (версия и сигнатура '
+                'KCDbg.Tick совпадают с поставкой)')
             return True
+        log('логгер несовместим с поставкой (сигнатура/версия) - '
+            'заменяю поставочным')
         try:
             _atomic_copy(dst, dst + '.bak')
             log('существующий логгер сохранён: %s' % (dst + '.bak'))
@@ -214,6 +220,12 @@ def is_patched(path=None):
     остался маркер, раньше считался «пропатчен» (status -> ok), хотя
     патч/игра на нём не работают. Усечённый/нечитаемый -> None
     (статус unknown, а не ok).
+    T4: файл, усечённый В ПРЕДЕЛАХ выравнивания последней секции
+    (<= 0x200, например 1 253 930 против ожидаемых 1 254 400 - так
+    писал старый патчер, игра работает), с МАРКЕРОМ считается
+    пропатченным: иначе текущая установка давала unknown и кнопка
+    «Патч»/откат не работали. Без маркера допуска НЕТ - к усечённому
+    файлу патч применять нельзя (S17).
     """
     path = path or target_dll(gamepath.game_dir())
     try:
@@ -221,15 +233,18 @@ def is_patched(path=None):
             data = f.read()
     except OSError:
         return None            # файла нет / не читается - неизвестно
-    if MARKER not in data:
-        return False
     try:
         pe = dotnet.PE(bytearray(data))
         end = max((s.pr + s.rs for s in pe.sections), default=0)
-        if end > len(data):
-            return None        # S17: секции не влезают в файл - усечён
     except Exception:
         return None
+    if MARKER not in data:
+        if end > len(data):
+            return None        # S17: усечён и не пропатчен - не трогаем
+        return False
+    # T4: маркер есть - допуск выравнивания последней секции (0x200)
+    if end > len(data) + 0x200:
+        return None            # S17: усечён глубже выравнивания - unknown
     return True
 
 
@@ -247,8 +262,16 @@ def status(game_dir=None):
     dll = target_dll(game_dir)
     if not os.path.isfile(dll):
         return 'missing', 'нет файла %s' % dll
-    if not os.path.isfile(kclog_dll(game_dir)):
-        return 'no_kclog', 'нет %s (нужен для патча)' % kclog_dll(game_dir)
+    kc = kclog_dll(game_dir)
+    # T12: недостаточно isfile - БИТЫЙ/чужой логгер (нет KCDbg.Tick)
+    # давал status=ok, лаунчер запускал обучение, а kcdbg.txt не появлялся
+    # (патч молча отдавал «логгер не читается»). Невалиден -> no_kclog,
+    # лаунчер доустановит поставочный через ensure_kclog.
+    if not os.path.isfile(kc):
+        return 'no_kclog', 'нет %s (нужен для патча)' % kc
+    if not _is_valid_kclog(kc):
+        return 'no_kclog', ('логгер повреждён/чужой: %s '
+                            '(нет KCDbg.Tick) - нужна замена' % kc)
     patched = is_patched(dll)
     # D17: нечитаемый файл раньше трактовался как «НЕ пропатчена» -
     # это отдельное состояние unknown (is_patched вернул None)
@@ -444,11 +467,17 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
     if not os.path.isfile(src):
         log('!! нет файла %s' % src)
         return False
-    if not os.path.isfile(kclog) and kclog == kclog_dll(game_dir):
-        # P1: на чистой установке логгера нет - пробуем поставить из поставки
-        ensure_kclog(game_dir, log=log)
+    if kclog == kclog_dll(game_dir):
+        # P1: на чистой установке логгера нет - пробуем поставить из
+        # поставки. T12: то же для БИТОГО/чужого логгера (только isfile
+        # раньше пропускал его, и patch падал на «логгер не читается»).
+        if not os.path.isfile(kclog) or not _is_valid_kclog(kclog):
+            ensure_kclog(game_dir, log=log)
     if not os.path.isfile(kclog):
         log('!! нет логгера %s' % kclog)
+        return False
+    if not _is_valid_kclog(kclog):
+        log('!! логгер нечитаем/несовместим (нет KCDbg.Tick): %s' % kclog)
         return False
 
     c = None
@@ -468,15 +497,23 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
         return True
 
     # --- цель ---
-    td = t.find_typedef('Director')
-    if td is None:
-        log('!! не найден тип Director')
+    # T14: усечённый/битый PE проходит _Ctx (заголовки читаются), но
+    # поиск таблиц метаданных бросает PEParseError - раньше это был
+    # трейсбек вместо чистого отказа. Оборачиваем ВСЕ чтения строк.
+    try:
+        td = t.find_typedef('Director')
+        if td is None:
+            log('!! не найден тип Director')
+            return False
+        mid = t.find_method(td, 'Update')
+        if mid is None:
+            log('!! не найден метод Director.Update')
+            return False
+        mrow = t.read_fields(6, mid)
+    except (dotnet.PEParseError, ValueError, struct.error,
+            IndexError, TypeError) as e:
+        log('!! метаданные не читаются (файл повреждён/усечён): %s' % e)
         return False
-    mid = t.find_method(td, 'Update')
-    if mid is None:
-        log('!! не найден метод Director.Update')
-        return False
-    mrow = t.read_fields(6, mid)
     old_rva = mrow['RVA']
     if not old_rva:
         log('!! у Director.Update нет тела')

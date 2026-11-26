@@ -100,6 +100,13 @@ def main():
     except ValueError:
         print('!! секунды должны быть числом, получено: %r' % args[1])
         return 1
+    # T25: nan/отрицательные/inf до действий с игрой: time.sleep(-1) и
+    # sleep(nan) - ValueError-трейсбек уже ПОСЛЕ взятия фокуса
+    import math
+    if not math.isfinite(sec) or sec < 0:
+        print('!! секунды должны быть конечным числом >= 0, получено: %r'
+              % args[1])
+        return 1
     sc = SC.get(key)
     if sc is None:
         print('неизвестная клавиша %s (доступны: %s)'

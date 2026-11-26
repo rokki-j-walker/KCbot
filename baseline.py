@@ -257,6 +257,9 @@ def _install_baseline(src, log=_default_log):
     """P8: атомарная копия сейва в baseline с проверкой размера.
 
     Оборванная/нулевая копия не подменяет baseline (temp + os.replace).
+    T9: temp валидируется (_baseline_valid) ДО os.replace - источник в
+    1 Б / мусор не становится «рабочим» baseline (ensure() раньше
+    мог вернуть True, а exists() - False).
     """
     try:
         os.makedirs(SAVES_DIR, exist_ok=True)
@@ -268,6 +271,11 @@ def _install_baseline(src, log=_default_log):
         if sz == 0 or sz != os.path.getsize(src):
             raise OSError('скопированная копия не совпала по размеру (%d)'
                           % sz)
+        # T9: содержимое копии - валидный сейв, а не «Storage+нули»
+        # или усечённый файл источника
+        if not _baseline_valid(tmp):
+            raise OSError('скопированная копия не прошла валидацию сейва '
+                          '(%d Б)' % sz)
         # Q6: битый/усечённый старый baseline - в карантин (не теряем и
         # не оставляем вместо нормального файла); выполняется только после
         # успешной валидации КОПИИ
@@ -333,6 +341,15 @@ def ensure(game_dir=None, log=_default_log, force=False):
     snap = autosave_snapshot()          # None: файла уже нет
 
     def _restore_old():
+        # T1: при сбое/исключении в create_new_game_save на месте мог
+        # остаться ЧАСТИЧНЫЙ новый AUTO - откладываем его в .bad (он битый,
+        # игра стартовала бы с него), затем возвращаем старый сейв.
+        if os.path.isfile(src):
+            try:
+                os.replace(src, src + '.bad')
+                log('неполный новый автосейв отложен: %s.bad' % src)
+            except OSError as e:
+                log('!! не удалось отложить неполный автосейв: %s' % e)
         if old_bak and not os.path.isfile(src):
             try:
                 os.replace(old_bak, src)
@@ -342,7 +359,16 @@ def ensure(game_dir=None, log=_default_log, force=False):
                     % (old_bak, e))
 
     log('сейв не найден - запускаю новую игру для создания сохранения')
-    if not create_new_game_save(game_dir, log):
+    try:
+        created = create_new_game_save(game_dir, log)
+    except BaseException:
+        # T1: Popen/OSError/Ctrl+C/SystemExit - старый сейв обязан
+        # вернуться, иначе save_file() отдаёт ...AUTO.dat.kcbold и
+        # следующая копия baseline затирает ЕДИНСТВЕННУЮ копию сейва
+        # пользователя; исключение летит наверх (возврата нет)
+        _restore_old()
+        raise
+    if not created:
         _restore_old()
         return False
 

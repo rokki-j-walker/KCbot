@@ -100,8 +100,9 @@ def test_locales():
     # P1: +4 ключа patch_state_nodll/nokclog, patch_kclog_ok/fail -> 120;
     # M6: +3 ключа update_no_digest/bad_digest/hash_mismatch -> 123;
     # Q17-Q22: +4 patch_running/update_bad_asset/update_too_big/
-    # start_failed -> 127; L12: +1 game_dir_save_fail -> 128.
-    check('количество ключей = 128 (спека 4.1, D5..L12)', len(ru) == 128,
+    # start_failed -> 127; L12: +1 game_dir_save_fail -> 128;
+    # T6: +1 stop_closing (гонка «Стоп -> Старт») -> 129.
+    check('количество ключей = 129 (спека 4.1, D5..T6)', len(ru) == 129,
           'сейчас %d' % len(ru))
 
 
@@ -147,8 +148,10 @@ def test_structure():
           not bad_calls, '; '.join(bad_calls))
 
     # M-группа: живые валидации и try/finally вокруг зажатия S
+    # T25: условие ужесточено (isfinite - nan/inf тоже отклоняются)
     check('M2: recorder отклоняет --duration <= 0',
-          'if not duration > 0' in read('recorder.py'))
+          'not math.isfinite(duration) or duration <= 0'
+          in read('recorder.py'))
     check('M3: evo требует --pop >= 2',
           "'--pop >= 2" in read('evo.py'))
     check('M9: зажатие S под finally в human_trainer/speedtest',

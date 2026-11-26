@@ -9,6 +9,7 @@
 """
 import json
 import os
+import shutil
 import sys
 import tempfile
 
@@ -101,6 +102,34 @@ def atomic_write_text(path, text, encoding='utf-8'):
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def atomic_copyfile(src, dst):
+    """T20: атомарная копия файла (temp рядом с целью + os.replace).
+
+    Обычный shutil.copyfile в целевой путь: обрыв/исключение оставляет
+    УСЕЧЁННЫЙ файл - для сейва игры это битый AUTO, который следующий
+    рестарт примет за рабочий. Копия сверяется по размеру с источником
+    до подмены; неудача не трогает цель.
+    """
+    directory = os.path.dirname(dst)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix='.tmp_', suffix='.part',
+                               dir=directory or None)
+    os.close(fd)
+    try:
+        shutil.copyfile(src, tmp)
+        if os.path.getsize(tmp) != os.path.getsize(src):
+            raise OSError('скопированная копия не совпала по размеру с %s'
+                          % src)
+        os.replace(tmp, dst)
     except BaseException:
         try:
             os.unlink(tmp)
@@ -229,6 +258,9 @@ def close_game(timeout=2.0):
     Единая реализация (паттерн find_window): WM_CLOSE даёт игре сохранить
     партию (приём restart.py), taskkill /F - только запасной вариант.
     Если игра не запущена - мгновенный возврат; вызов идемпотентен.
+    T23: окно могло исчезнуть, а процесс остаться (безголовая сирота
+    после краша окна) - раньше здесь был мгновенный True и процесс
+    висел вечно. Проверяем процесс по имени и добиваем.
     """
     import ctypes
     import subprocess
@@ -236,7 +268,27 @@ def close_game(timeout=2.0):
 
     hwnd = find_window()
     if hwnd is None:
-        return True
+        pids = process_pids('Kingdom')
+        if not pids:
+            return True            # игры действительно нет - быстро
+        # окно могло просто не появиться (фаза загрузки) - короткая фору
+        t_end = time.time() + 2.0
+        while time.time() < t_end:
+            time.sleep(0.3)
+            hwnd = find_window()
+            if hwnd:
+                break
+        if hwnd is None:
+            try:
+                subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
+                               stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL)
+            except OSError:
+                pass
+            t_end = time.time() + 3.0
+            while time.time() < t_end and process_pids('Kingdom'):
+                time.sleep(0.3)
+            return not process_pids('Kingdom')
     try:
         ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)   # WM_CLOSE
     except Exception:
@@ -257,3 +309,32 @@ def close_game(timeout=2.0):
             return True
         time.sleep(0.3)
     return find_window() is None
+
+
+def process_pids(name):
+    """PID всех процессов с именем образа `name` (без .exe). T22/T23.
+
+    find_window видит только оконные процессы: безголовая сирота
+    Kingdom.exe (краш окна/фаза загрузки) оставалась незамеченной.
+    tasklist с фильтром по имени; недоступен/ошибка -> [] (прежнее
+    поведение - только окна).
+    """
+    import subprocess
+    exe = '%s.exe' % name
+    try:
+        out = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq %s' % exe,
+                              '/NH'], capture_output=True, timeout=10,
+                             text=True)
+    except Exception:
+        return []
+    pids = []
+    for line in (out.stdout or '').splitlines():
+        parts = line.split()
+        # формат: 'Kingdom.exe  1234  Console  1  ...' (локаль не важна:
+        # сверяем только имя первого поля)
+        if parts and parts[0].lower() == exe.lower():
+            for tok in parts[1:]:
+                if tok.isdigit():
+                    pids.append(int(tok))
+                    break
+    return pids

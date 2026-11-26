@@ -70,8 +70,12 @@ SYNTHETIC = [
 ]
 
 
-def collect_samples():
-    """Реальные KC| из kcdbg.txt + синтетика на недостающие ветки."""
+def collect_samples(write=True):
+    """Реальные KC| из kcdbg.txt + синтетика на недостающие ветки.
+
+    T15: при нуле реальных строк файл НЕ пишется (иначе refresh
+    затирал kc_samples.txt одним мусором до проверки в main).
+    """
     import gamepath
     kcdbg = os.path.join(gamepath.game_dir(), 'Kingdom_Data', 'kcdbg.txt')
     real = []
@@ -93,9 +97,10 @@ def collect_samples():
         pass
     seen = set(real)
     extra = [l for l in SYNTHETIC if l not in seen]
-    os.makedirs(os.path.dirname(SAMPLES), exist_ok=True)
-    with io.open(SAMPLES, 'w', encoding='utf-8') as f:
-        f.write('\n'.join(real + extra) + '\n')
+    if real and write:
+        os.makedirs(os.path.dirname(SAMPLES), exist_ok=True)
+        with io.open(SAMPLES, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(real + extra) + '\n')
     return real, extra
 
 
@@ -119,7 +124,7 @@ def load_samples():
 
 def dump_states():
     import bot3
-    out, bad = [], 0
+    out, bad, none = [], 0, 0
     for i, line in enumerate(load_samples()):
         try:
             st = bot3.parse_line(line)
@@ -128,11 +133,12 @@ def dump_states():
             out.append('%04d EXC %r' % (i, e))
             continue
         if st is None:
+            none += 1
             out.append('%04d None' % i)
             continue
         fields = ['%s=%r' % (k, v) for k, v in sorted(vars(st).items())]
         out.append('%04d %s' % (i, ' '.join(fields)))
-    return out, bad
+    return out, bad, none
 
 
 def coverage():
@@ -198,7 +204,7 @@ def main():
               'Образцы: %s' % SAMPLES)
         return 1
 
-    states, bad = dump_states()
+    states, bad, none = dump_states()
 
     # Q10: битые строки не легализуются НИ В ref, НИ В check: раньше
     # EXC-строки писались в золото, а check при bad=336/diffs=0 был
@@ -210,6 +216,17 @@ def main():
     if not states:
         print('КРАСНЫЙ ПРОГОН: 0 состояний')
         return 1
+    # T15: parse_line -> None для ВСЕХ строк (например, сломан фильтр
+    # Director) легализовался как золото «0000 None...» с exit 0.
+    # Доля распознанных должна быть ненулевой - иначе красный.
+    ok_states = len(states) - none
+    if ok_states <= 0:
+        print('КРАСНЫЙ ПРОГОН: распознано 0 строк из %d (все None) - '
+              'эталон/сравнение не выполняются' % len(states))
+        return 1
+    if none:
+        print('распознано %d из %d (None: %d)'
+              % (ok_states, len(states), none))
 
     if mode == 'ref':
         with io.open(REF, 'w', encoding='utf-8') as f:
