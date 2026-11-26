@@ -13,7 +13,7 @@
 ; =============================================================================
 
 #define MyAppName "KCbot"
-#define MyAppVersion "0.1a"
+#define MyAppVersion "0.1b"
 #define MyAppPublisher "rokki-j-walker"
 #define MyAppURL "https://github.com/rokki-j-walker/KCbot"
 #define MyAppExeName "KCbot.exe"
@@ -27,7 +27,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 ; E3: VersionInfoVersion обязан быть ЧИСЛОВЫМ (форма x.x.x.x) - из
-; "0.1a" Inno собрал бы 0.0.0.0. Буквенная версия живёт в
+; "0.1b" Inno собрал бы 0.0.0.0. Буквенная версия живёт в
 ; VersionInfoTextVersion (строка) и в AppVersion (диалог установки).
 VersionInfoVersion=0.1.0.0
 VersionInfoTextVersion={#MyAppVersion}

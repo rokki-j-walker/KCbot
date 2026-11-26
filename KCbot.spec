@@ -73,7 +73,7 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon=['assets/kc_bot.ico'],
-    # ресурс версии: Свойства файла -> Версии = 0.1a (текущая версия;
+    # ресурс версии: Свойства файла -> Версии = 0.1b (текущая версия;
     # числовые filevers/prodvers остаются (0,1,0,0) - Windows-ресурс
     # буквенную версию не умеет, см. KCbot_version.txt)
     version='KCbot_version.txt',
