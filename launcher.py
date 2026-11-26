@@ -1014,6 +1014,11 @@ _GEOM_RE = re.compile(r'^\d{1,5}x\d{1,5}([+-]{1,2}\d{1,6}){0,2}$')
 UI_SCALE_CODES = ('auto', '1.0', '1.1', '1.25')
 LANG_CODES = ('ru', 'en')
 
+# M5: последнее чтение конфига успешно? False = в памяти дефолты (файл
+# был битый/заблокирован) - save_config в этом случае НЕ затирает файл
+# дефолтами, а читает его заново и мержит (см. save_config).
+_CONFIG_READ_OK = True
+
 
 def _sanitize_config(data):
     """P3 (п.10.5): привести прочитанный конфиг к допустимой схеме.
@@ -1054,6 +1059,7 @@ def _sanitize_config(data):
 
 
 def load_config():
+    global _CONFIG_READ_OK
     old_config = os.path.join(kc_common.data_dir(), 'data', '.launcher_config.json')
     if not os.path.exists(CONFIG_FILE) and os.path.exists(old_config):
         try:
@@ -1091,18 +1097,41 @@ def load_config():
             data['time_semantics'] = 'game_v1'
         for k, v in DEFAULTS.items():
             data.setdefault(k, v)
+        _CONFIG_READ_OK = True
         return data
     except Exception as e:
         # B1: файл НЕ трогаем. Раньше при любой ошибке чтения (битый JSON,
         # файл занят при перезапуске масштаба) сюда перезаписывались DEFAULTS
         # и пользователь терял все настройки безвозвратно. Дефолты живут
         # только в памяти до штатного save_config.
+        # M5: флаг - save_config при следующем сохранении прочитает файл
+        # заново и смержит пользовательские значения, а не затрёт дефолтами.
+        _CONFIG_READ_OK = False
         print('!! конфиг не прочитан (%r) - используются значения '
               'по умолчанию, файл не изменён' % (e,), file=sys.stderr)
         return dict(DEFAULTS)
 
 
 def save_config(cfg):
+    global _CONFIG_READ_OK
+    # M5: последнее чтение упало -> в cfg могут лежать дефолты: затирать
+    # ими файл нельзя (пользовательские настройки были, например, только
+    # временно недоступны из-за блокировки). Пробуем прочитать файл
+    # заново: из файла берём значения, равные дефолту НЕ менявшиеся в
+    # этой сессии; изменённые в сессии (не равные дефолту) - берём из cfg.
+    if not _CONFIG_READ_OK:
+        try:
+            with open(CONFIG_FILE, 'r', encoding='utf-8') as f:
+                on_disk = json.load(f)
+            if isinstance(on_disk, dict):
+                merged = dict(on_disk)
+                for k, v in cfg.items():
+                    if k not in on_disk or v != DEFAULTS.get(k, object()):
+                        merged[k] = v
+                cfg = merged
+                _CONFIG_READ_OK = True
+        except Exception:
+            pass        # файл всё ещё не читается - пишем cfg как есть (B1)
     # B1: атомарная запись (kc_common): обрыв не оставляет битый JSON,
     # который потом читается как «нет конфига».
     try:
@@ -3163,17 +3192,21 @@ class App:
             # A6 (п.9.3/9.4): без поддерживаемого sha256-digest проверка
             # НЕ пропускается молча - считаем неудачей и не запускаем
             # установщик (как при несовпадении хеша).
+            # M6 (D6/п.4.1): текст для пользователя - через t(); детали
+            # (полный digest, ожидание/факт) - в stderr, не в UI.
             if not digest.startswith('sha256:'):
+                print('!! digest ассета: %r' % digest, file=sys.stderr)
                 raise ValueError(
-                    'у ассета нет digest sha256 - проверка невозможна'
-                    if not digest else
-                    'неподдерживаемый digest: %s' % digest[:40])
+                    t('update_no_digest') if not digest else
+                    t('update_bad_digest', digest=digest[:40]))
             h = hashlib.sha256()
             with open(path, 'rb') as f:
                 for chunk in iter(lambda: f.read(1024 * 1024), b''):
                     h.update(chunk)
             if h.hexdigest() != digest.split(':', 1)[1]:
-                raise ValueError('SHA256 mismatch')
+                print('!! SHA256: ожидалось %s, получено %s'
+                      % (digest, h.hexdigest()), file=sys.stderr)
+                raise ValueError(t('update_hash_mismatch'))
         except Exception as e:
             try:
                 if os.path.exists(path):
@@ -3559,6 +3592,12 @@ class App:
                     close_game()
                 except Exception:
                     pass
+                # M4: close_game занимает до ~5 с - за это время мог
+                # стартовать НОВЫЙ прогон (Стоп -> Старт). Повторная
+                # проверка: своему завершённому процессу нельзя приписать
+                # «Завершено» и погасить кнопки нового обучения.
+                if self.process is not proc:
+                    return
                 console = self.console_window
                 if console is not None:
                     console.append('\n' + t('msg_done') + '\n')

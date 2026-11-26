@@ -106,8 +106,11 @@ def restart_game():
     import bot3
     for _attempt in range(3):
         _send(0x1F, False)
-        time.sleep(3.0)
-        _send(0x1F, True)
+        try:
+            time.sleep(3.0)
+        finally:
+            # M9 (B8): Ctrl+C/исключение не оставляет S зажатой
+            _send(0x1F, True)
         time.sleep(1.5)
         st = bot3.read_state()
         if st is not None and st.playing:
@@ -207,12 +210,18 @@ def _main():
     duration = 120.0
     speed = 1.0
     for i, a in enumerate(sys.argv):
-        if a == '--sessions' and i + 1 < len(sys.argv):
-            sessions = int(sys.argv[i + 1])
-        if a == '--duration' and i + 1 < len(sys.argv):
-            duration = float(sys.argv[i + 1])
-        if a == '--speed' and i + 1 < len(sys.argv):
-            speed = float(sys.argv[i + 1])
+        # M10: опечатка в значении ('--sessions abc') раньше падала
+        # ValueError-трейсбеком уже ПОСЛЕ require_game_dir
+        try:
+            if a == '--sessions' and i + 1 < len(sys.argv):
+                sessions = int(sys.argv[i + 1])
+            if a == '--duration' and i + 1 < len(sys.argv):
+                duration = float(sys.argv[i + 1])
+            if a == '--speed' and i + 1 < len(sys.argv):
+                speed = float(sys.argv[i + 1])
+        except ValueError:
+            raise SystemExit('!! неверное значение для %s: %r (ожидается число)'
+                             % (a, sys.argv[i + 1])) from None
     # D7: потолок 3x - на 4x и выше тайминги игры ломаются
     if not (1.0 <= speed <= 3.0):
         raise SystemExit('!! --speed должен быть от 1 до 3, получено: %s' % speed)

@@ -45,6 +45,10 @@ def main():
     args = parse_args()
     duration = args.duration
     output = args.output
+    # M2: duration <= 0 (и nan) писал пустой [] с exit 0
+    if not duration > 0:
+        raise SystemExit('!! --duration должен быть > 0, получено: %s'
+                         % duration)
 
     if not gamepath.game_dir():
         raise SystemExit(

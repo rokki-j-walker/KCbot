@@ -35,8 +35,11 @@ def wait_playing(timeout=75.0):
         elif now - not_playing_since > 8 and now - last_hold > 6:
             if hold.focus_game():
                 hold.send(0x1F, False)
-                time.sleep(3.0)
-                hold.send(0x1F, True)
+                try:
+                    time.sleep(3.0)
+                finally:
+                    # M9 (B8): Ctrl+C не оставляет S зажатой
+                    hold.send(0x1F, True)
                 last_hold = now
             not_playing_since = now
     return False

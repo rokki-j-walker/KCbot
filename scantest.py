@@ -97,8 +97,9 @@ def test_locales():
     # до 57 ключей); добавление ключей = синхронная правка спеки 4.1.
     # D5 (25.11): из 138 удалены 24 неиспользуемых -> 114;
     # D6: +2 ключа file_text/file_all -> 116;
-    # P1: +4 ключа patch_state_nodll/nokclog, patch_kclog_ok/fail -> 120.
-    check('количество ключей = 120 (спека 4.1, D5/D6/P1)', len(ru) == 120,
+    # P1: +4 ключа patch_state_nodll/nokclog, patch_kclog_ok/fail -> 120;
+    # M6: +3 ключа update_no_digest/bad_digest/hash_mismatch -> 123.
+    check('количество ключей = 123 (спека 4.1, D5/D6/P1/M6)', len(ru) == 123,
           'сейчас %d' % len(ru))
 
 
@@ -142,6 +143,29 @@ def test_structure():
                 bad_calls.append('%s: %s' % (f, m.group(0)[:60]))
     check('R2: call-site ConsoleWindow без content/on_finish',
           not bad_calls, '; '.join(bad_calls))
+
+    # M-группа: живые валидации и try/finally вокруг зажатия S
+    check('M2: recorder отклоняет --duration <= 0',
+          'if not duration > 0' in read('recorder.py'))
+    check('M3: evo требует --pop >= 2',
+          "'--pop >= 2" in read('evo.py'))
+    check('M9: зажатие S под finally в human_trainer/speedtest',
+          re.search(r'_send\(0x1F, False\)\s*\n\s*try:',
+                    read('human_trainer.py')) is not None and
+          re.search(r'hold\.send\(0x1F, False\)\s*\n\s*try:',
+                    read('speedtest.py')) is not None)
+    check('M10: human_trainer ловит нечисловые аргументы',
+          'raise SystemExit(\'!! неверное значение для %s' in
+          read('human_trainer.py'))
+    check('M8: difftest.check не пишет образцы (load_samples без collect)',
+          re.search(r'^\s+collect_samples\(\)',
+                    read('difftest.py').split('def load_samples():')[1]
+                    .split('def dump_states():')[0], re.M) is None and
+          'sys.exit(2)' in read('difftest.py').split(
+              'def load_samples():')[1].split('def dump_states():')[0])
+    check('M5: save_config мержит при непрочитанном конфиге',
+          '_CONFIG_READ_OK' in read('launcher.py') and
+          'if not _CONFIG_READ_OK:' in read('launcher.py'))
 
     check('нет shell=True в launcher.py',
           'shell=True' not in read('launcher.py'))

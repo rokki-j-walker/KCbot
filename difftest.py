@@ -96,8 +96,19 @@ def collect_samples():
 
 
 def load_samples():
+    """Прочитать образцы. НЕ создаёт и НЕ перезаписывает файл (M8).
+
+    Раньше при отсутствии SAMPLES здесь же вызвался collect_samples(),
+    который пишет образцы из ТЕКУЩЕГО kcdbg - в check-режиме это
+    негласная перезапись золотого файла под актуальное состояние лога.
+    Пишет только режим refresh; отсутствие образцов - явная ошибка с
+    подсказкой (образцы лежат в репозитории: tests/ref/, C19).
+    """
     if not os.path.isfile(SAMPLES):
-        collect_samples()
+        print('нет образцов: %s' % SAMPLES)
+        print('обновите из свежего kcdbg: py difftest.py refresh '
+              '(затем py difftest.py ref на чистом дереве)')
+        sys.exit(2)
     with io.open(SAMPLES, encoding='utf-8') as f:
         return [l for l in f.read().split('\n') if l]
 

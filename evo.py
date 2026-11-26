@@ -880,8 +880,10 @@ def main():
     # --elite-frac молча клампился. Теперь - SystemExit с перечнем;
     # диапазоны episode/increment продублированы из UI (VALIDATION_RULES).
     errs = []
-    if args.pop < 1:
-        errs.append('--pop >= 1 (получено %g)' % args.pop)
+    # M3: с pop=1 отбор дегенерирует (элита = весь отбор, CEM/GA без
+    # выборки) - проверено живым прогоном, который пришлось останавливать
+    if args.pop < 2:
+        errs.append('--pop >= 2 (получено %g)' % args.pop)
     if args.rounds < 1:
         errs.append('--rounds >= 1 (получено %g)' % args.rounds)
     if not (10 <= args.episode <= 300):
