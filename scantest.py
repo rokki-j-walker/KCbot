@@ -98,8 +98,10 @@ def test_locales():
     # D5 (25.11): из 138 удалены 24 неиспользуемых -> 114;
     # D6: +2 ключа file_text/file_all -> 116;
     # P1: +4 ключа patch_state_nodll/nokclog, patch_kclog_ok/fail -> 120;
-    # M6: +3 ключа update_no_digest/bad_digest/hash_mismatch -> 123.
-    check('количество ключей = 123 (спека 4.1, D5/D6/P1/M6)', len(ru) == 123,
+    # M6: +3 ключа update_no_digest/bad_digest/hash_mismatch -> 123;
+    # Q17-Q22: +4 patch_running/update_bad_asset/update_too_big/
+    # start_failed -> 127.
+    check('количество ключей = 127 (спека 4.1, D5..Q22)', len(ru) == 127,
           'сейчас %d' % len(ru))
 
 

@@ -1072,8 +1072,7 @@ def load_config():
         # P3: схему чиним СРАЗУ после чтения - дальше (миграция D52,
         # setdefault, resolve_theme, geometry) работают с валидными
         # типами/значениями
-        data = _sanitize_config(data)
-        # D52: миграция семантики episode (реальные -> игровые секунды).
+        data = _sanitize_config(data)        # D52: миграция семантики episode (реальные -> игровые секунды).
         # Старый конфиг не содержит time_semantics, значит episode/increment
         # записаны в РЕАЛЬНЫХ секундах. На 3x старые 20 реальных = 60 игровых,
         # поэтому переводим умножением на скорость - обучение не меняется.
@@ -1095,6 +1094,15 @@ def load_config():
                     except (TypeError, ValueError):
                         pass
             data['time_semantics'] = 'game_v1'
+        # Q24: speed - только набор UI (1x/2x/3x) и нормальный тип;
+        # 2.5/строка-мусор/0 -> дефолт. Именно ПОСЛЕ миграции D52: она
+        # умножает episode на исходный speed, нормализация раньше
+        # исказила бы перевод (2.5 -> 3.0).
+        try:
+            _sp = float(data.get('speed'))
+        except (TypeError, ValueError):
+            _sp = None
+        data['speed'] = _sp if _sp in (1.0, 2.0, 3.0) else DEFAULTS['speed']
         for k, v in DEFAULTS.items():
             data.setdefault(k, v)
         _CONFIG_READ_OK = True
@@ -1822,7 +1830,14 @@ class ConsoleWindow:
         self._sync_follow()
 
     def _on_user_scroll(self, event=None):
-        self._sync_follow()
+        # Q20: <MouseWheel> приходит ДО прокрутки самим Text (порядок
+        # биндингов) - _sync_follow по нему считал устаревший yview и
+        # _follow отставал на событие (после R1 это снова ломало D10).
+        # Откладываем до idle: к этому моменту Text уже прокручен.
+        try:
+            self.console_text.after_idle(self._sync_follow)
+        except (tk.TclError, AttributeError):
+            pass
 
     def _sync_follow(self):
         try:
@@ -2027,6 +2042,12 @@ class App:
             return False                # уже спрашивали и получили отказ
 
         from tkinter import messagebox
+        # Q17: применение/откат DLL во время обучения ломает следующий
+        # рестарт эпизода (нет kcdbg) - блокируем как масштаб/обновление
+        # (п.7.3): остановите обучение и повторите
+        if self.process_running:
+            messagebox.showwarning(t('patch_title'), t('patch_running'))
+            return False
         game_dir = (self.game_dir_var.get() or '').strip()
         try:
             code, msg = patcher.status(game_dir or None)
@@ -2430,6 +2451,10 @@ class App:
     def _unpatch_game(self):
         """Откатить патч из бэкапа (с подтверждением)."""
         from tkinter import messagebox
+        # Q17: откат DLL во время обучения -> следующий рестарт без kcdbg
+        if self.process_running:
+            messagebox.showwarning(t('patch_title'), t('patch_running'))
+            return
         if not messagebox.askyesno(t('patch_title'), t('patch_unpatch_q')):
             return
         if self.console_window is None or not self.console_window.window.winfo_exists():
@@ -3026,6 +3051,10 @@ class App:
             os._exit(0)
 
     def _rebuild_ui(self):
+        # Q18: значения полей -> config ДО уничтожения виджетов: иначе
+        # несохранённые правки параметров терялись при смене темы/языка
+        # (перестройка читает config, а не поля)
+        self._snapshot_params()
         # Уничтожить старые фреймы
         for attr in ('title_bar', 'main_frame'):
             w = getattr(self, attr, None)
@@ -3043,6 +3072,12 @@ class App:
         # вернуть «Стоп», иначе клик запустил бы второй параллельный evo
         # (дух D49). Состояние читаем после перестройки: кнопки уже новые.
         self._set_running_ui(self.process_running)
+        # Q23: вернуть фазу кнопки «Обновить» (новая кнопка - NORMAL)
+        if getattr(self, '_update_btn_state', tk.NORMAL) != tk.NORMAL or \
+                getattr(self, '_update_btn_text', None) is not None:
+            self._set_update_button(getattr(self, '_update_btn_text', None),
+                                    getattr(self, '_update_btn_state',
+                                           tk.NORMAL))
 
     def _rebuild_aux_windows(self):
         """A9 (п.4.2/4.3): открытые консоль/справка при смене темы/языка.
@@ -3093,7 +3128,11 @@ class App:
 
         Значок постоянный, поэтому статус (Проверка.../Скачивание...) и
         результат уходят во всплывающую подсказку.
+        Q23: фаза запоминается - после _rebuild_ui (смена темы/языка)
+        кнопка создаётся заново NORMAL и должна вернуть своё состояние.
         """
+        self._update_btn_text = text
+        self._update_btn_state = state
         if not hasattr(self, 'update_btn'):
             return
         try:
@@ -3174,9 +3213,22 @@ class App:
     def _download_update(self, asset, tag):
         self._update_busy = True
         self._set_update_button(t('update_downloading'), tk.DISABLED)
-        folder = os.path.join(tempfile.gettempdir(), 'KCbot-update')
-        os.makedirs(folder, exist_ok=True)
-        path = os.path.join(folder, asset.get('name') or 'KCbot-update.exe')
+        try:
+            folder = os.path.join(tempfile.gettempdir(), 'KCbot-update')
+            os.makedirs(folder, exist_ok=True)
+            # Q22: имя ассета - только basename + allowlist: раньше
+            # asset['name'] подставлялся в путь как есть - «..\..\evil.exe»
+            # выводил запись/запуск/удаление за пределы %TEMP%\KCbot-update
+            name = os.path.basename(asset.get('name') or '')
+            low = name.lower()
+            if not (name and low.startswith('kcbot-') and low.endswith('.exe')):
+                raise ValueError(t('update_bad_asset',
+                                   name=(asset.get('name') or '')[:60]))
+            path = os.path.join(folder, name)
+        except Exception as e:
+            # сбой подготовки не должен навсегда оставить кнопку занятой
+            self._update_error(e)
+            return
         threading.Thread(target=self._download_update_worker,
                          args=(asset, tag, path), daemon=True).start()
 
@@ -3187,7 +3239,17 @@ class App:
                 headers={'User-Agent': 'KCbot-Updater'})
             with urllib.request.urlopen(req, timeout=90) as resp, \
                     open(path, 'wb') as f:
-                shutil.copyfileobj(resp, f, 1024 * 256)
+                # Q22: копия с потолком размера (реальный установщик ~15 МБ) -
+                # раньше copyfileobj тянул файл любой величины
+                total = 0
+                while True:
+                    chunk = resp.read(1024 * 256)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > 200 * 1024 * 1024:
+                        raise ValueError(t('update_too_big'))
+                    f.write(chunk)
             digest = (asset.get('digest') or '').lower()
             # A6 (п.9.3/9.4): без поддерживаемого sha256-digest проверка
             # НЕ пропускается молча - считаем неудачей и не запускаем
@@ -3343,6 +3405,21 @@ class App:
         # Пересчёт
         self.schedule_calculate()
 
+    def _snapshot_params(self):
+        """Q18: значения полей -> self.config (для перестройки/закрытия).
+
+        Раньше параметры сохранялись ТОЛЬКО при «Старт»: закрытие окна и
+        смена темы/языка (_rebuild_ui пересобирает поля из config)
+        теряли правки пользователя. Невалидное содержимое полей не
+        трогаем (cfg is None) - в config остаются прежние значения.
+        """
+        try:
+            cfg = self.get_params()
+        except Exception:
+            cfg = None
+        if cfg:
+            self.config.update(cfg)
+
     # Сообщения хранятся КЛЮЧАМИ локали, а не текстом: класс создаётся при
     # импорте, а язык может смениться позже - переводим в момент показа.
     VALIDATION_RULES = {
@@ -3450,7 +3527,6 @@ class App:
         for dt in [self.detail_text]:
             if dt is None:
                 continue
-            dt.delete('1.0', tk.END)
             # Параметры уже видны слева — здесь только итоговое время
             # крупно и расчёт по раундам.
             speed = min(3.0, max(1.0, float(cfg.get('speed', 1.0))))
@@ -3467,20 +3543,46 @@ class App:
                          m='%02d' % (game_min % 60))
             else:
                 game = t('detail_game_time_m', m='%d' % game_min)
-            dt.insert(tk.END, t('detail_total_label',
-                                speed='%g' % speed) + '\n', 'detail_label')
-            dt.insert(tk.END, big + '\n', 'detail_big')
-            dt.insert(tk.END, t('detail_rounds_bots',
-                                n=cfg['rounds'],
-                                bots=cfg['pop'] * cfg['rounds']) + '\n')
-            dt.insert(tk.END, game + '\n\n')
-            dt.insert(tk.END, t('detail_speed_note') + '\n\n',
-                      'detail_label')
-            dt.insert(tk.END, t('sec_rounds') + '\n')
+            # Q19: панель перерисовывается каждые 2 с - раньше delete+insert
+            # шёл ВСЕГДА и сбрасывал прокрутку (yview 0.5 -> 0.0) даже без
+            # изменений. Сначала сравниваем содержимое: при совпадении не
+            # трогаем виджет вовсе; при изменении - восстанавливаем верхнюю
+            # строку (дробный yview после пересборки дрейфует).
+            parts = [
+                t('detail_total_label', speed='%g' % speed) + '\n',
+                big + '\n',
+                t('detail_rounds_bots', n=cfg['rounds'],
+                  bots=cfg['pop'] * cfg['rounds']) + '\n',
+                game + '\n\n',
+                t('detail_speed_note') + '\n\n',
+                t('sec_rounds') + '\n',
+            ]
             for rnd, ep, rt, gr in details:
-                dt.insert(tk.END, t('round_line', n='%2d' % rnd, ep='%.0f' % ep,
-                                    rt='%.0f' % rt, min='%.1f' % (rt / 60.0),
-                                    gr='%.0f' % gr) + '\n')
+                parts.append(t('round_line', n='%2d' % rnd, ep='%.0f' % ep,
+                               rt='%.0f' % rt, min='%.1f' % (rt / 60.0),
+                               gr='%.0f' % gr) + '\n')
+            try:
+                if dt.get('1.0', 'end-1c') == ''.join(parts):
+                    continue            # содержимое прежнее - не перерисовываем
+                top_line = int(dt.index('@0,0').split('.')[0])
+            except (tk.TclError, AttributeError, ValueError):
+                top_line = None
+            dt.delete('1.0', tk.END)
+            dt.insert(tk.END, parts[0], 'detail_label')
+            dt.insert(tk.END, parts[1], 'detail_big')
+            dt.insert(tk.END, parts[2])
+            dt.insert(tk.END, parts[3])
+            dt.insert(tk.END, parts[4], 'detail_label')
+            dt.insert(tk.END, parts[5])
+            for part in parts[6:]:
+                dt.insert(tk.END, part)
+            if top_line is not None:
+                try:
+                    cur = int(dt.index('@0,0').split('.')[0])
+                    if cur != top_line:
+                        dt.yview_scroll(top_line - cur, 'units')
+                except (tk.TclError, ValueError):
+                    pass
 
     def start_training(self):
         # A4/B4: повторный «Старт» невозможен. Без guard смена темы/языка
@@ -3525,30 +3627,42 @@ class App:
         env['PYTHONUTF8'] = '1'
         # evo не должен открывать второй лаунчер: текущий уже открыт.
         env['KC_FROM_LAUNCHER'] = '1'
-        if getattr(sys, 'frozen', False):
-            # '<python> evo.py ...' -> '...' для KC_EVO_ARGS (его читает shlex)
-            if len(cmd) > 1 and cmd[1] == 'evo.py':
-                args_part = ' '.join(cmd[2:])
+        # Q21: любой сбой запуска (нет evo.py, файл занят, права) обязан
+        # откатить UI - раньше _set_running_ui(True) ставился ДО Popen и
+        # ошибка оставляла «обучение идёт» с кнопкой «Стоп» без процесса
+        try:
+            if getattr(sys, 'frozen', False):
+                # '<python> evo.py ...' -> '...' для KC_EVO_ARGS (его читает shlex)
+                if len(cmd) > 1 and cmd[1] == 'evo.py':
+                    args_part = ' '.join(cmd[2:])
+                else:
+                    args_part = ' '.join(cmd)
+                env['KC_EVO_ARGS'] = args_part
+                env['KC_RUN_MODULE'] = 'evo'
+                self.process = subprocess.Popen([sys.executable], shell=False, cwd=HERE,
+                                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                               text=True, bufsize=1, env=env,
+                                               encoding='utf-8', errors='replace')
             else:
-                args_part = ' '.join(cmd)
-            env['KC_EVO_ARGS'] = args_part
-            env['KC_RUN_MODULE'] = 'evo'
-            self.process = subprocess.Popen([sys.executable], shell=False, cwd=HERE,
-                                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                           text=True, bufsize=1, env=env,
-                                           encoding='utf-8', errors='replace')
-        else:
-            self.process = subprocess.Popen(cmd, shell=False, cwd=HERE,
-                                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                           text=True, bufsize=1, env=env,
-                                           encoding='utf-8', errors='replace')
-        self.process_running = True
-        # proc передаём потоку явно (B4): читатель работает с локальной
-        # копией процесса и в finally трогает состояние только если эта
-        # копия всё ещё текущий self.process.
-        self.reader_thread = threading.Thread(target=self._read_output,
-                                              args=(self.process,), daemon=True)
-        self.reader_thread.start()
+                self.process = subprocess.Popen(cmd, shell=False, cwd=HERE,
+                                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                               text=True, bufsize=1, env=env,
+                                               encoding='utf-8', errors='replace')
+            self.process_running = True
+            # proc передаём потоку явно (B4): читатель работает с локальной
+            # копией процесса и в finally трогает состояние только если эта
+            # копия всё ещё текущий self.process.
+            self.reader_thread = threading.Thread(target=self._read_output,
+                                                  args=(self.process,), daemon=True)
+            self.reader_thread.start()
+        except Exception as e:
+            self.process_running = False
+            self.process = None
+            self._set_running_ui(False)
+            print('!! запуск evo: %r' % (e,), file=sys.stderr)
+            self._set_result(t('start_failed', err=str(e)[:200]))
+            if self.console_window is not None:
+                self.console_window.append('!! %s\n' % str(e))
 
     def _read_output(self, proc):
         """Читает вывод процесса. Выполняется в ОТДЕЛЬНОМ потоке.
@@ -3673,10 +3787,17 @@ class App:
         self._set_running_ui(False)
 
     def _on_close(self):
+        # Q18: правки параметров (сохранялись только при «Старт») - в config
+        self._snapshot_params()
         # Сохранить размер/позицию окна
         try:
             cfg = load_config()
             cfg['window_geometry'] = self.root.geometry()
+            # Q18: и параметры этой сессии (только ключи DEFAULTS:
+            # window_geometries в cfg свежие - их пишет _save_geo, их же
+            # перетирала бы устаревшая копия из self.config)
+            cfg.update({k: v for k, v in self.config.items()
+                        if k in DEFAULTS})
             save_config(cfg)
         except Exception:
             pass
