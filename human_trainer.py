@@ -34,7 +34,8 @@ DATA = kc_common.data_dir()
 # и --help невозможен) - резолвится в main().
 GAME_DIR = ''
 GAME_EXE = ''
-SAVE = gamepath.save_file()
+# Q14: путь сейва НЕ кэшируем на импорте - gamepath.save_file() глобит
+# storage_*_AUTO.dat динамически (после смены версии игры путь другой)
 BASELINE = os.path.join(DATA, 'saves', 'baseline.dat')
 # состояние записи speed.txt (D14): main() запоминает исходную скорость,
 # wrapper main() в finally возвращает её
@@ -80,7 +81,8 @@ def restart_game():
     time.sleep(2)
     if os.path.exists(BASELINE):
         import shutil
-        shutil.copyfile(BASELINE, SAVE)
+        # Q14: свежий путь сейва (без кэша на импорте)
+        shutil.copyfile(BASELINE, gamepath.save_file())
     subprocess.Popen([GAME_EXE], cwd=GAME_DIR,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     # ждём окно; если оно не появилось - прекращаем сессию, а не пишем пустоту

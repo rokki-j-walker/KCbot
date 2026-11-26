@@ -24,6 +24,7 @@ import ctypes
 import gamepath
 import json
 import kc_common
+import math
 import os
 import random
 import shutil
@@ -39,9 +40,10 @@ else:
 GAME_DIR = ''
 # Идёт ли обучение: если да - игра обязана быть закрыта даже при исключении.
 _TRAINING = False
-# Единая точка правды — gamepath.save_file() (раньше путь был захардкожен здесь,
-# в restart.py и human_trainer.py с жёсткой версией storage_v26).
-SAVE = gamepath.save_file()
+# Q14: путь сейва НЕ кэшируется на импорте - gamepath.save_file() глобит
+# storage_*_AUTO.dat динамически (после смены версии игры v27 путь другой;
+# кэш на импорте копировал baseline в устаревший файл). Используем
+# gamepath.save_file() в месте каждого использования (см. restart_game).
 # Данные (геномы, история, baseline, логи) - в writable-каталог: в frozen-сборке
 # HERE = _MEIPASS, который стирается при пересборке и неписьменен в
 # Program Files (аудит S2). В разработке DATA == HERE, поведение прежнее.
@@ -70,24 +72,12 @@ def find_window(title='Kingdom'):
 def close_game(timeout=10.0):
     """Закрыть игру и УБЕДИТЬСЯ, что она закрылась. True - закрыта.
 
-    Аудит 2026-11-20: раньше здесь был безусловный taskkill и печать
-    «Игра закрыта.» БЕЗ проверки - если taskkill не срабатывал, игра
-    висела в фоне часами (факт: после обучения игра жила ~9 часов, пока
-    пользователь не закрыл лаунчер). Теперь: kill -> ждём исчезновения
-    окна -> при необходимости повтор -> честный результат.
+    Q25: финальное закрытие идёт через kc_common.close_game (WM_CLOSE ->
+    ожидание -> taskkill) - игра успевает сохранить партию («Что не
+    ломать» №8); безусловный taskkill остался только в restart_game
+    (осознанный быстрый рестарт, см. архитектуру).
     """
-    subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        if find_window() is None:
-            return True
-        time.sleep(0.5)
-    # последняя попытка и ещё одна проверка
-    subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    time.sleep(1.0)
-    return find_window() is None
+    return kc_common.close_game(timeout=timeout)
 
 
 def launcher_env():
@@ -167,6 +157,19 @@ def _kill_bot(proc):
         hold.release_bot_keys()
 
 
+def _focus_retry(hwnd, tries=3, delay=0.5):
+    """Q29: захват фокуса с повторами. False - фокус не взят.
+
+    Результат focus_window() на старте эпизода раньше игнорировался -
+    без фокуса бот ждал захвата до 300 с (bot3.ensure_focus).
+    """
+    for _ in range(tries):
+        if focus_window(hwnd):
+            return True
+        time.sleep(delay)
+    return False
+
+
 def restart_game():
     """Убить игру, восстановить baseline, запустить игру, дождаться playing=True.
 
@@ -174,6 +177,11 @@ def restart_game():
     иначе эпизод шёл бы на меню/интро, 3 ретрая x ~200 с и штраф. Теперь
     ретрай evo начинает с нового перезапуска.
     C15: F12 ловится во всех циклах ожидания (см. также wait_window).
+    Q2: лог после kill НЕ очищается - запоминаем смещение и ждём только
+    НОВУЮ полную строку: старая «playing=True» прошлого эпизода иначе
+    проходила проверку сразу, функция возвращалась, не убедившись в новом
+    процессе, и первые секунды загрузки уходили в game_seconds.
+    Q14: путь сейва резолвится здесь (gamepath.save_file(), без кэша).
     """
     if _f12_pressed():
         print('Остановка по F12', flush=True)
@@ -183,8 +191,10 @@ def restart_game():
     subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(2)
+    # Q14: свежий путь сейва (версия игры могла смениться с момента импорта)
+    save = gamepath.save_file()
     if os.path.exists(BASELINE):
-        shutil.copyfile(BASELINE, SAVE)
+        shutil.copyfile(BASELINE, save)
     subprocess.Popen([os.path.join(GAME_DIR, 'Kingdom.exe')],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     hwnd = wait_window(90)
@@ -199,6 +209,12 @@ def restart_game():
     # после 8 с непрерывного playing=False, чтобы не нажимать во время
     # обычной загрузки (там playing=False бывает пару секунд).
     kcdbg = os.path.join(GAME_DIR, 'Kingdom_Data', 'kcdbg.txt')
+    # Q2: граница новых данных - убийство уже прошло, всё новое СЛЕВА от
+    # смещения (старые строки с playing=True отбрасываем)
+    try:
+        log_offset = os.path.getsize(kcdbg)
+    except OSError:
+        log_offset = 0
     t0 = time.time()
     not_playing_since = None
     last_hold = 0.0
@@ -209,7 +225,9 @@ def restart_game():
         try:
             size = os.path.getsize(kcdbg)
             with open(kcdbg, 'rb') as f:
-                f.seek(max(0, size - 65536))
+                # Q2: лог очищен/пересоздан (cleanup, новая версия) ->
+                # читаем весь, иначе - только данные после kill
+                f.seek(log_offset if size >= log_offset else 0)
                 data = f.read().decode('utf-8', 'replace')
             last = None
             # P4: недописанный хвост не принимаем за playing=True
@@ -344,24 +362,56 @@ def clamp_genome(g):
 
     За границей диапазона значение заменяется на дефолт (а не отрезается
     краем): так бот получает осмысленный параметр вместо краевого значения.
+    Q15: NaN/Inf тоже считаются «плохими» - раньше оба сравнения давали
+    False и не-конечное значение проходило clamp как есть.
     """
     out = dict(g)
     defaults = None
-    for k, v in out.items():
+    # list(): неизвестный ключ с мусором удаляется из dict во время обхода
+    for k, v in list(out.items()):
         if isinstance(v, bool) or not isinstance(v, (int, float)):
             continue
+        lo = hi = None
         if k in GENOME_BOUNDS:
             lo, hi = GENOME_BOUNDS[k]
         elif k.startswith('w_'):
             lo, hi = 0, None          # веса покупок (меньше = важнее)
-        else:
-            continue
-        bad = (v < lo) or (hi is not None and v > hi)
+        bad = not math.isfinite(v)
+        if lo is not None:
+            bad = bad or (v < lo) or (hi is not None and v > hi)
+        elif not bad:
+            continue                  # неизвестный ключ с конечным числом
         if bad:
             if defaults is None:
                 defaults = default_genome()
-            out[k] = defaults.get(k, lo)
+            if k in defaults:
+                out[k] = defaults[k]
+            elif lo is not None:
+                out[k] = lo
+            else:
+                out.pop(k, None)      # неизвестный ключ с мусором - убираем
     return out
+
+
+def sanitize_genome(g):
+    """Q15: привести геном к валидному виду (загрузка best/human, сохранение).
+
+    - не-dict/пустой -> default_genome() (пустой best «валиден» и ломал
+      CEM: он не мутирует ничего);
+    - мерж с дефолтом: недостающие ключи получают осмысленные значения;
+    - NaN/Inf/строки/bool -> дефолт (см. clamp_genome);
+    - clamp диапазонов.
+    """
+    base = default_genome()
+    if not isinstance(g, dict):
+        return dict(base)
+    out = dict(base)
+    for k, v in g.items():
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            continue
+        if math.isfinite(v):
+            out[k] = v
+    return clamp_genome(out)
 
 
 def mutate(g, rate=0.15, strength=0.25):
@@ -447,7 +497,11 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
             return None
     hwnd = find_window()
     if hwnd:
-        focus_window(hwnd)
+        # Q29: повторяем захват сразу на старте эпизода; bot3 со своим
+        # --own-focus доберётся, если и здесь не вышло
+        if not _focus_retry(hwnd):
+            print('    !! фокус игры не взят на старте эпизода '
+                  '(bot3 повторит сам)', flush=True)
     time.sleep(2)
     lpath = os.path.join(DATA, '_tmp_live.json')
     try:
@@ -472,9 +526,22 @@ def run_episode(genome, episode, restart, generation=1, speed=3.0, log_file=None
         env['KC_RUN_MODULE'] = 'bot3'
         # drop the script path; pass args after exe
         child_cmd = [sys.executable] + cmd[1:]
-        proc = subprocess.Popen(child_cmd, cwd=HERE, env=env)
     else:
-        proc = subprocess.Popen(cmd, cwd=HERE, env=env)
+        child_cmd = cmd
+    # Q28: Popen с ретраем - единичный сбой (файл занят антивирусом,
+    # временная недоступность) не должен ронять весь прогон; после 3
+    # неудач - None, вызывающий делает штатный ретрай/штраф (B5)
+    proc = None
+    for attempt in range(3):
+        try:
+            proc = subprocess.Popen(child_cmd, cwd=HERE, env=env)
+            break
+        except OSError as e:
+            print('    !! запуск бота не удался (%r) - попытка %d/3'
+                  % (e, attempt + 1), flush=True)
+            time.sleep(2)
+    if proc is None:
+        return None
     t0 = time.time()
     pause_time = 0.0
     last_iter = time.time()
@@ -943,7 +1010,7 @@ def main():
                 path = os.path.join(DATA, path)
             if os.path.exists(path):
                 try:
-                    human_genomes.append(load_genome(path))
+                    human_genomes.append(sanitize_genome(load_genome(path)))
                     print("  загружен human геном:", path)
                 except Exception as e:
                     # один битый файл не должен ронять всё обучение
@@ -1010,6 +1077,18 @@ def main():
             print('!! не удалось создать baseline')
             return
 
+    # Q28: ранняя проверка папки/exe ДО _TRAINING: раньше неверный
+    # --game-dir давал pop*rounds*3 эпизодов со штрафами (каждый
+    # run_episode падал на Popen/restart), а сбой Popen обрывал прогон
+    # уже после установки флага обучения
+    if not GAME_DIR:
+        print('!! папка игры не указана - обучение не начинаю')
+        return
+    exe = os.path.join(GAME_DIR, 'Kingdom.exe')
+    if not os.path.isfile(exe):
+        print('!! не найден файл игры: %s - обучение не начинаю' % exe)
+        return
+
     # С этого момента мы обязаны закрыть игру даже при исключении/Ctrl+C.
     # Раньше main() не был обёрнут в try/finally: RuntimeError или сбой Popen
     # роняли обучение и оставляли Kingdom.exe висеть.
@@ -1025,6 +1104,14 @@ def main():
             if not isinstance(best, dict):
                 raise ValueError('ожидался объект, получен %s'
                                  % type(best).__name__)
+            # Q15: NaN/Inf/пустой/неполный геном -> валидный (мерж с
+            # дефолтом + clamp); иначе CEM не мутирует ничего, а бот
+            # падал int(float()) трейсбеком до записи лога
+            clean = sanitize_genome(best)
+            if clean != best:
+                print('!! best_genome приведён к валидному виду '
+                      '(пусто/NaN/неполный)')
+            best = clean
         except Exception as e:
             # битый JSON не должен убивать всю сессию - откатываемся к дефолту
             print('!! %s не читается (%r) - использую геном по умолчанию'
@@ -1233,11 +1320,12 @@ def main():
         if (round_best is not None
                 and round_best.get('score', -1e9) > overall_best_score):
             overall_best_score = round_best.get('score', -1e9)
-            overall_best = dict(round_best.get('genome', {}))
+            # Q15: сохраняем только валидный геном (мерж + clamp)
+            overall_best = sanitize_genome(round_best.get('genome'))
             # score пишем ВМЕСТЕ с геномом: следующий прогон начнёт
             # сравнение с рекордом, а не с -1e9 (P6)
             save_best_score(overall_best_score)
-        save_genome(BEST_GENOME, overall_best)
+        save_genome(BEST_GENOME, sanitize_genome(overall_best))
         if cem is not None:
             cem.update(ranked, args.elite_frac)
 

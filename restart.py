@@ -23,7 +23,7 @@ import kc_common
 # переиспользования find_window()/alive(), а --help работает без настроек.
 GAME_DIR = ''
 GAME_EXE = ''
-SAVE = gamepath.save_file()
+# Q14: путь сейва НЕ кэшируем на импорте - см. save_info()
 
 user32 = ctypes.windll.user32
 kernel32 = ctypes.windll.kernel32
@@ -55,7 +55,8 @@ def alive(pid):
 
 def save_info():
     try:
-        st = os.stat(SAVE)
+        # Q14: свежий путь сейва (глоб динамический, версия игры меняется)
+        st = os.stat(gamepath.save_file())
         return '%d bytes  %s' % (st.st_size, time.strftime('%H:%M:%S', time.localtime(st.st_mtime)))
     except OSError:
         return 'нет файла'
