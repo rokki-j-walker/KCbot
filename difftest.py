@@ -200,6 +200,17 @@ def main():
 
     states, bad = dump_states()
 
+    # Q10: битые строки не легализуются НИ В ref, НИ В check: раньше
+    # EXC-строки писались в золото, а check при bad=336/diffs=0 был
+    # «зелёным» (парсер сломан целиком - тест доволен)
+    if bad:
+        print('КРАСНЫЙ ПРОГОН: строк с ошибкой парсинга: %d из %d - '
+              'эталон/сравнение не выполняются' % (bad, len(samples)))
+        return 1
+    if not states:
+        print('КРАСНЫЙ ПРОГОН: 0 состояний')
+        return 1
+
     if mode == 'ref':
         with io.open(REF, 'w', encoding='utf-8') as f:
             f.write('\n'.join(states))

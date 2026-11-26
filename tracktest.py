@@ -86,6 +86,11 @@ def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else 'check'
     fit, n = run_track()
 
+    # Q10: 0 кадров - не «зелёный» (нет состояний/образцов)
+    if not n:
+        print('КРАСНЫЙ ПРОГОН: 0 кадров - состояния не загружены')
+        return 1
+
     if mode == 'ref':
         # C19: не снимаем эталон на грязном дереве (узаконил бы поломку)
         kc_common.require_clean_git(HERE, 'снятие эталона tracktest')

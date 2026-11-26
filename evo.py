@@ -193,7 +193,8 @@ def restart_game():
     time.sleep(2)
     # Q14: свежий путь сейва (версия игры могла смениться с момента импорта)
     save = gamepath.save_file()
-    if os.path.exists(BASELINE):
+    # Q6: копируем только валидный baseline (усечённый портил бы сейв)
+    if baseline.exists():
         shutil.copyfile(BASELINE, save)
     subprocess.Popen([os.path.join(GAME_DIR, 'Kingdom.exe')],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

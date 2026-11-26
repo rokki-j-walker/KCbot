@@ -472,6 +472,13 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
         return False
     log('логгер: %s v%d.%d.%d.%d, KCDbg.Tick сигнатура=%s'
         % ((asm_name,) + asm_ver + (tick_sig.hex(),)))
+    # Q5: сверка совместимости ДО патча. Патч вставляет call void(); если
+    # в этой сборке логгера KCDbg.Tick имеет другую сигнатуру, патч
+    # «успешен», а игра падает MissingMethodException при первом же кадре.
+    if tick_sig != b'\x00\x00\x01':
+        log('!! KCDbg.Tick: сигнатура %s, ожидается 000001 (void()) - '
+            'несовместимая сборка логгера, патч отменён' % tick_sig.hex())
+        return False
 
     # --- куча строк: 3 новых имени ---
     new_str, str_off = _build_strings(t, ['KCDbg', asm_name, 'Tick'])
@@ -500,7 +507,12 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
     # ВНИМАНИЕ: RID в кодированных индексах - 1-based! Новая строка TypeRef
     # лежит под 0-based индексом tr_i, значит её RID = tr_i + 1. Без +1
     # MemberRef.resolves в TypeRef#392 (IConvertible), а не в KCDbg.
-    row_ar = (_u(0, 2) * 4 + _u(0, 4) + _u(0, t.blob_idx) +
+    # Q5: версия AssemblyRef - из манифеста логгера (раньше здесь был
+    # wildcard 0.0.0.0: патч «успешен», а при другой сборке логгера
+    # рантайм мог не сопоставить ссылку).
+    _maj, _mnr, _bld, _rev = asm_ver
+    row_ar = (_u(_maj, 2) + _u(_mnr, 2) + _u(_bld, 2) + _u(_rev, 2) +
+              _u(0, 4) + _u(0, t.blob_idx) +
               _u(str_off[asm_name], t.str_idx) + _u(0, t.str_idx) +
               _u(0, t.blob_idx))
     row_tr = (_u(((ar_i + 1) << 2) | 2, scope_sz) +

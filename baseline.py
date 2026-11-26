@@ -57,8 +57,26 @@ def _default_log(msg):
     print(msg, flush=True)
 
 
+def _baseline_valid(path):
+    """Q6: baseline пригоден - непустой, не усечённый, похож на сейв.
+
+    Реальный сейв ~567 КБ и начинается с заголовка BinaryFormatter
+    («Assembly-CSharp»/«Storage» в первых 64 байтах, замер 26.11).
+    Усечённый/битый файл считать «рабочим» нельзя: он портил бы
+    игровой сейв при каждом рестарте эпизода.
+    """
+    try:
+        if os.path.getsize(path) < 4096:
+            return False
+        with open(path, 'rb') as f:
+            return b'Storage' in f.read(256)
+    except OSError:
+        return False
+
+
 def exists():
-    return os.path.isfile(BASELINE)
+    """Q6: baseline есть и валиден (раньше - голый isfile)."""
+    return _baseline_valid(BASELINE)
 
 
 def autosave_path():
@@ -247,6 +265,15 @@ def _install_baseline(src, log=_default_log):
         if sz == 0 or sz != os.path.getsize(src):
             raise OSError('скопированная копия не совпала по размеру (%d)'
                           % sz)
+        # Q6: битый/усечённый старый baseline - в карантин (не теряем и
+        # не оставляем вместо нормального файла); выполняется только после
+        # успешной валидации КОПИИ
+        if os.path.isfile(BASELINE) and not _baseline_valid(BASELINE):
+            try:
+                os.replace(BASELINE, BASELINE + '.bad')
+                log('битый baseline отложен в карантин: %s.bad' % BASELINE)
+            except OSError as e:
+                log('!! карантин baseline не удался: %s' % e)
         os.replace(tmp, BASELINE)
         return True
     except (OSError, IOError) as e:

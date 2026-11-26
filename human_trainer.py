@@ -19,7 +19,6 @@ human_trainer.py — обучение бота на игре человека.
 После этого можно запустить эволюцию с подмешиванием:
   py evo.py --pop 50 --rounds 15 --episode 60 --human-genomes human_genome_1.json,human_genome_2.json,...
 """
-import json
 import os
 import subprocess
 import sys
@@ -27,6 +26,8 @@ import time
 
 import gamepath
 import kc_common
+# Q7: human_trainer вызывает baseline.ensure() (см. _main)
+import baseline  # noqa: F401
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = kc_common.data_dir()
@@ -79,7 +80,8 @@ def restart_game():
     subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(2)
-    if os.path.exists(BASELINE):
+    # Q6: копируем только ВАЛИДНЫЙ baseline (усечённый портил бы сейв)
+    if baseline.exists():
         import shutil
         # Q14: свежий путь сейва (без кэша на импорте)
         shutil.copyfile(BASELINE, gamepath.save_file())
@@ -131,8 +133,8 @@ def record_session(duration, output):
     last_state = None
 
     def _save():
-        with open(output, 'w', encoding='utf-8') as f:
-            json.dump(recording, f, ensure_ascii=False, indent=2)
+        # Q8: атомарно (kc_common) - обрыв не оставляет битый JSON
+        kc_common.atomic_json_dump(output, recording)
 
     try:
         while time.time() - t0 < duration:
@@ -160,9 +162,10 @@ def record_session(duration, output):
         # B9: прерывание не должно терять записанную сессию целиком
         print('\n  Прервано (Ctrl+C) - сохраняю частичную запись (%d кадров)...'
               % len(recording), flush=True)
-        _save()
         raise
-    _save()
+    finally:
+        # Q8: сохраняем в ЛЮБОМ случае (успех, Ctrl+C, исключение цикла)
+        _save()
     print('  Записано %d кадров -> %s' % (len(recording), output), flush=True)
 
 
@@ -203,6 +206,17 @@ def main():
 def _main():
     global GAME_DIR, GAME_EXE
     global _speed_file, _old_speed, _speed_written
+    # Q12: --help работает ДО запроса настроек; неизвестный флаг -> отказ
+    # (ручной парсер раньше молча игнорировал опечатки в флагах)
+    _known = {'--sessions', '--duration', '--speed'}
+    for _a in sys.argv[1:]:
+        if _a in ('--help', '-h'):
+            print('обучение на игре человека: py human_trainer.py '
+                  '[--sessions N] [--duration SEC] [--speed 1..3]')
+            return
+        if _a.startswith('--') and _a not in _known:
+            raise SystemExit('!! неизвестный аргумент: %s (список: --help)'
+                             % _a)
     GAME_DIR = gamepath.require_game_dir()
     GAME_EXE = os.path.join(GAME_DIR, 'Kingdom.exe')
     if not os.path.isfile(GAME_EXE):
@@ -234,6 +248,13 @@ def _main():
         raise SystemExit('!! --sessions должен быть >= 1, получено: %s' % sessions)
     if duration <= 0:
         raise SystemExit('!! --duration должен быть > 0, получено: %s' % duration)
+
+    # Q7: без baseline каждая сессия стартует с предыдущего сейва - геномы
+    # несравнимы (разные стартовые состояния). Как в evo: ensure() сам
+    # скопирует существующий автосейв или создаст новый (D32).
+    if not baseline.ensure(GAME_DIR, log=print):
+        raise SystemExit('!! baseline не создан - обучение прервано '
+                         '(сессии начались бы с разных состояний)')
 
     print('=== Обучение на игре человека: %d сессий по %.0f сек (скорость %.1fx) ===' % (sessions, duration, speed))
     os.makedirs(os.path.join(DATA, 'data'), exist_ok=True)

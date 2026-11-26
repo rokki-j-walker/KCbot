@@ -4,16 +4,18 @@
 С фиксом после меню rate возвращается к ~0.30 (3x пере-применяется).
 Без фикса stuck на 1x -> ~0.10.
 
-ВНИМАНИЕ (D21): перезаписывает <game>/Kingdom_Data/speed.txt значением
-3.0 - не запускать во время обучения (evo держит свою скорость).
+Требуется ЗАПУЩЕННАЯ игра (окно проверяется до записи speed.txt).
+Q11: исходная скорость запоминается и возвращается в finally; ESC шлётся
+только при взятом фокусе (иначе закрылось бы чужое окно).
 """
 import os
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bot3
-import hold
+import kc_common  # noqa: E402
+import bot3  # noqa: E402
+import hold  # noqa: E402
 
 
 def read():
@@ -61,9 +63,9 @@ def rate(seconds=6.0):
     return dt / (time.time() - t0)
 
 
-def rate_retry(attempts=3):
+def rate_retry(seconds=6.0, attempts=3):
     for _ in range(attempts):
-        r = rate()
+        r = rate(seconds)
         if r is not None:
             return r
         time.sleep(2.0)
@@ -77,45 +79,90 @@ def tap_esc():
 
 
 def main():
-    # D21: путь к speed.txt - из gamepath, а не хардкод Steam-каталога
+    kc_common.ensure_utf8_stdout()   # L4: cp1251-пайп не ломает кириллицу
+    import argparse
     import gamepath
+    ap = argparse.ArgumentParser(
+        prog='speedtest.py',
+        description='Проверка контроллера скорости KCLog5 (нужна запущенная игра).')
+    ap.add_argument('--seconds', type=float, default=6.0,
+                    help='длительность одного замера, сек (по умолчанию 6)')
+    args = ap.parse_args()
+    # Q11: некорректный --seconds (0/nan) - отказ до записи speed.txt
+    if not (args.seconds > 0):
+        print('!! --seconds должен быть > 0, получено: %r' % args.seconds)
+        return 1
+    # D21: путь к speed.txt - из gamepath, а не хардкод Steam-каталога
     gd = gamepath.game_dir()
     if not gd:
         print('!! папка игры не задана (укажите в лаунчере)')
         return 4
+    # Q11: игра должна быть запущена ДО записи speed.txt - без неё
+    # перезапись файла бессмысленна (и портит настройку пользователя)
+    if kc_common.find_window('Kingdom') is None:
+        print('!! окно игры не найдено - запустите игру (speed.txt не трогаю)')
+        return 4
     spd = os.path.join(gd, 'Kingdom_Data', 'speed.txt')
-    with open(spd, 'w') as f:
-        f.write('3.0')
-    time.sleep(2.5)
+    # Q11: запоминаем исходную скорость - возвращаем в finally
+    old_speed = None
+    if os.path.isfile(spd):
+        try:
+            with open(spd, 'r', encoding='utf-8', errors='replace') as f:
+                old_speed = f.read()
+        except OSError:
+            old_speed = None
+    try:
+        with open(spd, 'w') as f:
+            f.write('3.0')
+        time.sleep(2.5)
 
-    if not wait_playing():
-        print('FAIL: playing не дождался')
-        return 2
+        if not wait_playing():
+            print('FAIL: playing не дождался')
+            return 2
 
-    r1 = rate_retry()
-    print('rate BEFORE menu : %s' % ('%.3f' % r1 if r1 else 'None'))
-    if r1 is None:
-        print('FAIL: замер до меню недоступен')
-        return 3
+        r1 = rate_retry(seconds=args.seconds)
+        print('rate BEFORE menu : %s' % ('%.3f' % r1 if r1 else 'None'))
+        if r1 is None:
+            print('FAIL: замер до меню недоступен')
+            return 3
 
-    hold.focus_game()
-    tap_esc()                       # открыть меню (timeScale=0)
-    time.sleep(2.0)
-    tap_esc()                       # HideMenu() -> timeScale=1f
-    time.sleep(2.5)                 # опрос KCLog5: раз в1 с
+        # Q11: ESC уходит ТОЛЬКО в окно игры - без фокуса закрыли бы
+        # чужое активное окно (редактор/чат)
+        if not hold.focus_game():
+            print('FAIL: фокус игры не взят - ESC не шлю')
+            return 5
+        tap_esc()                       # открыть меню (timeScale=0)
+        time.sleep(2.0)
+        if not hold.focus_game():
+            print('FAIL: фокус потерян перед вторым ESC - не шлю')
+            return 5
+        tap_esc()                       # HideMenu() -> timeScale=1f
+        time.sleep(2.5)                 # опрос KCLog5: раз в1 с
 
-    r2 = rate_retry()
-    print('rate AFTER  menu : %s   (fix: ~%.2f | bug: ~%.2f)'
-          % ('%.3f' % r2 if r2 else 'None', r1, r1 / 3.0))
+        r2 = rate_retry(seconds=args.seconds)
+        print('rate AFTER  menu : %s   (fix: ~%.2f | bug: ~%.2f)'
+              % ('%.3f' % r2 if r2 else 'None', r1, r1 / 3.0))
 
-    if r2 is None:
-        print('FAIL: замер после меню недоступен')
-        return 3
-    if r2 >= r1 * 0.8:
-        print('RESULT: FIX CONFIRMED (%.3f -> %.3f)' % (r1, r2))
-        return 0
-    print('RESULT: SPEED LOST (%.3f -> %.3f)' % (r1, r2))
-    return 1
+        if r2 is None:
+            print('FAIL: замер после меню недоступен')
+            return 3
+        if r2 >= r1 * 0.8:
+            print('RESULT: FIX CONFIRMED (%.3f -> %.3f)' % (r1, r2))
+            return 0
+        print('RESULT: SPEED LOST (%.3f -> %.3f)' % (r1, r2))
+        return 1
+    finally:
+        # Q11: исходная скорость возвращается в ЛЮБОМ случае
+        try:
+            if old_speed is None:
+                if os.path.isfile(spd):
+                    os.remove(spd)
+            else:
+                with open(spd, 'w', encoding='utf-8') as f:
+                    f.write(old_speed)
+            print('скорость возвращена: %s' % (old_speed or '<нет файла>'))
+        except OSError as e:
+            print('!! не удалось вернуть скорость: %s' % e)
 
 
 if __name__ == '__main__':

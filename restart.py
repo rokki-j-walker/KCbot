@@ -14,6 +14,7 @@ import ctypes
 import ctypes.wintypes as wt
 import os
 import subprocess
+import sys
 import time
 
 import gamepath
@@ -112,8 +113,15 @@ def main():
 
     time.sleep(2)
     print('сохранение после выхода: %s' % save_info())
+    # Q13: старый процесс жив (не закрылся за 30 с, --kill не задан или
+    # не помог) - НЕ запускаем второй Kingdom.exe: две игры на одном
+    # сейве затирают друг друга
+    if find_window() is not None:
+        print('!! игра всё ещё запущена - новый экземпляр НЕ запускаю '
+              '(для зависшего процесса: restart.py --kill)')
+        return 1
     if args.close:
-        return
+        return 0
 
     print('запускаю %s' % GAME_EXE)
     subprocess.Popen([GAME_EXE], cwd=os.path.dirname(GAME_EXE))
@@ -126,14 +134,17 @@ def main():
             break
     if not hwnd:
         print('!! окно не появилось')
-        return
+        return 1
     time.sleep(3)
     user32.ShowWindow(hwnd, SW_RESTORE)
     # размер и позицию окна не меняем - используем текущие
     r = wt.RECT()
     user32.GetWindowRect(hwnd, ctypes.byref(r))
     print('окно: %d,%d %dx%d' % (r.left, r.top, r.right - r.left, r.bottom - r.top))
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    # Q13: exit-код main() не должен теряться (1 = игра не закрылась/
+    # окно не появилось)
+    sys.exit(main())

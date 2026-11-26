@@ -2481,6 +2481,27 @@ def _write_error_result(result_path, code):
 
 def main() -> None:
     kc_common.ensure_utf8_stdout()   # кириллица в пайпе = UTF-8, не cp1251
+    # Q12: ручной парсер молча игнорировал неизвестные флаги (опечатка ->
+    # тихо дефолты) и не знал --help. Теперь - явный отказ со списком.
+    _known = {'--dry', '--once', '--own-focus', '--skip-tutorial',
+              '--speed', '--generation', '--genome', '--episode',
+              '--result', '--log-file', '--live-result', '--game-dir'}
+    for _a in sys.argv[1:]:
+        if _a in ('--help', '-h'):
+            print('бот для Kingdom: Classic. Флаги:')
+            print('  ' + ' '.join(sorted(_known)))
+            print('  --speed X        скорость игры 1..3 (D7)')
+            print('  --episode SEC    длина эпизода, игровых секунд')
+            print('  --generation N   номер поколения (>= 1)')
+            print('  --genome FILE    стартовый геном (JSON)')
+            print('  --result FILE    файл результата (JSON)')
+            print('  --live-result FILE  живой результат (JSON)')
+            print('  --log-file FILE  лог эпизода')
+            print('  --dry            решения без нажатий; --once - один такт')
+            return
+        if _a.startswith('--') and _a not in _known:
+            raise SystemExit('!! неизвестный аргумент: %s (список: --help)'
+                             % _a)
     dry = '--dry' in sys.argv
     once = '--once' in sys.argv
     own_focus = '--own-focus' in sys.argv

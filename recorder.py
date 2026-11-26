@@ -8,7 +8,6 @@ recorder.py — запись состояния игры в JSON (для обу�
 Читает kcdbg.txt (пишет вклеенный логгер KCLog5) каждые 0.25 сек.
 Фокус окна не нужен - скрипт ничего не нажимает.
 """
-import json
 import os
 import sys
 import time
@@ -70,10 +69,11 @@ def main():
 
     def _save():
         # сохраняем (папка создана в начале main)
+        # Q8: атомарно (kc_common) - обрыв не оставляет недописанный JSON,
+        # который читатели молча отбрасывают
         try:
-            with open(out_path, 'w', encoding='utf-8') as f:
-                json.dump(recording, f, ensure_ascii=False, indent=2)
-        except OSError as e:
+            kc_common.atomic_json_dump(out_path, recording)
+        except Exception as e:
             raise SystemExit('!! не удалось сохранить запись в %s: %s'
                              % (out_path, e))
 
@@ -118,10 +118,11 @@ def main():
         # терять всю запись - сохраняем частичный результат и выходим.
         print('\nПрервано (Ctrl+C) - сохраняю частичную запись (%d кадров)...'
               % len(recording), flush=True)
-        _save()
         raise
-
-    _save()
+    finally:
+        # Q8: сохраняем в ЛЮБОМ случае (успех, Ctrl+C, исключение цикла) -
+        # раньше не-Ctrl+C исключения теряли запись целиком
+        _save()
     print('Записано %d кадров в %s' % (len(recording), out_path), flush=True)
 
 

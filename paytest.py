@@ -147,6 +147,11 @@ def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else 'check'
     calls = run()
 
+    # Q10: 0 записей - не «зелёный»
+    if not calls:
+        print('КРАСНЫЙ ПРОГОН: 0 записей - состояния не загружены')
+        return 1
+
     if mode == 'ref':
         # C19: не снимаем эталон на грязном дереве (узаконил бы поломку)
         kc_common.require_clean_git(HERE, 'снятие эталона paytest')

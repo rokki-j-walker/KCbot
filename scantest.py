@@ -296,11 +296,16 @@ def test_structure():
           read('launcher.py'))
 
     # D52: миграция старого конфига (episode в РЕАЛЬНЫХ секундах -> игровым).
+    # Q9: тестовый конфиг - во ВРЕМЕННЫЙ файл: раньше блок писал в боевой
+    # %APPDATA%/KCbot/launcher_config.json и восстанавливал его
+    # неатомарно (kill в этом окне оставлял тестовый конфиг).
     import json as _json
-    _cfg_path = _launcher.CONFIG_FILE
-    _bak = None
-    if os.path.exists(_cfg_path):
-        _bak = io.open(_cfg_path, encoding='utf-8').read()
+    import shutil as _shutil
+    import tempfile as _tempfile
+    _cfg_dir = _tempfile.mkdtemp(prefix='scantest_cfg_')
+    _cfg_path = os.path.join(_cfg_dir, 'launcher_config.json')
+    _real_cfg = _launcher.CONFIG_FILE
+    _launcher.CONFIG_FILE = _cfg_path
     try:
         # старый конфиг на 3x: episode=20 реальных -> 60 игровых
         io.open(_cfg_path, 'w', encoding='utf-8').write(_json.dumps(
@@ -327,11 +332,9 @@ def test_structure():
               abs(got3['episode'] - 60.0) < 1e-6,
               'episode=%s' % got3['episode'])
     finally:
+        _launcher.CONFIG_FILE = _real_cfg
         try:
-            if _bak is not None:
-                io.open(_cfg_path, 'w', encoding='utf-8').write(_bak)
-            elif os.path.exists(_cfg_path):
-                os.remove(_cfg_path)
+            _shutil.rmtree(_cfg_dir, ignore_errors=True)
         except OSError:
             pass
 
