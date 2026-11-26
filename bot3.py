@@ -603,11 +603,19 @@ def parse_line(line: str) -> State | None:
     Диспетчер: именованные секции уходят в _SECTION_PARSERS,
     блок key=value без имени и неизвестные секции - в _kv_main /
     _kv_fallback. Логика веток не менялась (D27).
+
+    Q1: кадр обязан содержать блок Director (`playing=`) и core-поля
+    `purse=`/`hc=` (пишутся логгером безусловно). Без playing кадр раньше
+    парсился со playing=False по умолчанию и step() шлел Enter/S в
+    идущую игру; без purse/hc - с ложными 0/1.
     """
-    st = State()
-    st.raw = line
     if not line.startswith('KC|'):
         return None
+    # Q1: валидация до парсинга (дёшево и не создаёт State зря)
+    if 'playing=' not in line or 'purse=' not in line or 'hc=' not in line:
+        return None
+    st = State()
+    st.raw = line
     for part in line[3:].split('|'):
         m = re.match(r'^([A-Za-z]+):(.*)$', part, re.S)
         name = val = None
@@ -621,6 +629,23 @@ def parse_line(line: str) -> State | None:
         else:
             _kv_fallback(st, part)
     return st
+
+
+def frame_sentinel(st: State) -> bool:
+    """Q1: кадр с sentinel-значениями логгера (-1 = «не найдено/пусто»).
+
+    KCLog5 пишет -1, когдаFindObject не вернул кошелёк/корону/счётчик
+    (см. KCLog5.cs: purse/hc/arc/... инициализируются -1). Такой кадр
+    непригоден для track/decide: ложные дельты (buildings_completed=6,
+    coins_in=4 на старте), ложный first_archer, отрицательный
+    f.buildings, залипший _pay_select. Ветка playing=False (меню) при
+    этом остаётся рабочей - она count'ы не читает.
+    """
+    return (st.purse < 0 or st.hc < 0 or st.arc < 0 or st.wrk < 0
+            or st.frm < 0 or st.knt < 0 or st.wall < 0 or st.shop < 0
+            or st.farm < 0 or st.portal < 0 or st.camp < 0 or st.work < 0
+            or st.enemies < 0 or st.troll < 0 or st.ogre < 0
+            or st.squid < 0)
 
 
 KCDBG_MAX = 256 * 1024 * 1024   # 256 МБ
@@ -1108,6 +1133,11 @@ class Bot(object):
         Порядок вызовов обязан совпадать с прежним порядком тела: секции
         читают и пишут общие поля self.fit (last_interaction, prev_hc и др.).
         """
+        # Q1: sentinel-кадр (-1 от логгера) не трогает метрики - и до
+        # _track_init тоже, иначе base закрепил бы -1 и все дельты пошли
+        # бы от ложной базы
+        if frame_sentinel(st):
+            return
         if self.fit.base is None:
             self._track_init(st)
             return
@@ -2325,6 +2355,13 @@ class Bot(object):
             # уходить в окно, пока логгер молчит (патч слётся / игра висит).
             self.stop_all()
             self.note('no_data', 1)
+            return
+        # Q1: sentinel-кадр (логгер вернул -1 «не найдено») - на мусорных
+        # count'ах не решаем; playing=False (меню) обрабатывается ниже:
+        # ветка Enter/S от count'ов не зависит
+        if frame_sentinel(st) and st.playing:
+            self.stop_all()
+            self.note('sentinel', 1)
             return
         if not st.playing:
             self.stop_all()

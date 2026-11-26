@@ -40,29 +40,33 @@ KNOWN_SECTIONS = ['sel', 'ps', 'as', 'crown', 'gc', 'camps', 'ports', 'stat',
                   'tow', 'cit', 'kng', 'tool', 'walls', 'farms', 'shops',
                   'pay', 'enm']
 
-# ветки, которых обычно нет в живой игре - добираем синтетикой
+# ветки, которых обычно нет в живой игре - добираем синтетикой.
+# Q1 (26.11): каждый синтетический кадр теперь содержит playing/purse/hc -
+# parse_line отбрасывает кадры без этих полей, и без правки ветки cit/sel/
+# tow и т.п. выпали бы из покрытия (валидные формы: pt-блок + day с playing)
 SYNTHETIC = [
-    'KC|px=1.0,py=2.0|cit:Peasant@12.5:7,Peasant@-4:0|day=1|',
-    'KC|px=0.0|cit:Knight@3|day=2|',
-    'KC|px=5.0|sel:PayableTree,10@5.5~MyName|day=3|',
-    'KC|px=5.0|sel:-|day=3|',
-    'KC|px=7.0|pt:1.0,hp=3,purse=7,hc=1|day=4|',
-    'KC|px=8.0|zzz:abc|day=5|',
-    'KC|px=9.0|crown:-|gc:|camps:|day=6|',
-    'KC|px=10.0|enm:Troll@3.5:1|day=7|',
-    'KC|px=11.0|enm:Ogre@-2.0:0|day=8|',
-    'KC|px=12.0|ports:17:3,88:2:1|day=9|',
-    'KC|px=13.0|stat:Archer@2.4:1.5,Worker@0.5|day=10|',
-    'KC|px=14.0|tow:5.5:1,Peasant@-3:12,Peasant@9|day=11|',
-    'KC|px=15.0|kng:2.0:Knight:Idle,3.5|day=12|',
-    'KC|px=16.0|tool:Hammer@1.5,Bow@-2|day=13|',
-    'KC|px=17.0|walls:1.5:2:0,9.0:1|day=14|',
-    'KC|px=18.0|farms:2.5:True,7.0:False|day=15|',
-    'KC|px=19.0|shops:Mason@3.0|day=16|',
-    'KC|px=20.0|pay:PayableWall,25@4.0~Wall0~1|day=17|',
-    'KC|px=21.0|pay:PayableTree,10@5.5~Tree_3|day=18|',
-    'KC|px=0.0,py=0.0|playing=False,next=|day=0|',
-    'KC|px=-32.75,py=0.125,st=0.5|day=19|',
+    'KC|px=1.0,py=2.0|cit:Peasant@12.5:7,Peasant@-4:0|pt:0.00,hp=0,purse=0,hc=1|day=1,time=0.0,playing=True,next=|',
+    'KC|px=0.0|cit:Knight@3|pt:0.00,hp=0,purse=0,hc=1|day=2,time=0.0,playing=True,next=|',
+    'KC|px=5.0|sel:PayableTree,10@5.5~MyName|pt:0.00,hp=0,purse=0,hc=1|day=3,time=0.0,playing=True,next=|',
+    'KC|px=5.0|sel:-|pt:0.00,hp=0,purse=0,hc=1|day=3,time=0.0,playing=True,next=|',
+    'KC|px=7.0|pt:1.0,hp=3,purse=7,hc=1|day=4,time=0.0,playing=True,next=|',
+    'KC|px=8.0|zzz:abc|pt:0.00,hp=0,purse=0,hc=1|day=5,time=0.0,playing=True,next=|',
+    'KC|px=9.0|crown:-|gc:|camps:|pt:0.00,hp=0,purse=0,hc=1|day=6,time=0.0,playing=True,next=|',
+    'KC|px=10.0|enm:Troll@3.5:1|pt:0.00,hp=0,purse=0,hc=1|day=7,time=0.0,playing=True,next=|',
+    'KC|px=11.0|enm:Ogre@-2.0:0|pt:0.00,hp=0,purse=0,hc=1|day=8,time=0.0,playing=True,next=|',
+    'KC|px=12.0|ports:17:3,88:2:1|pt:0.00,hp=0,purse=0,hc=1|day=9,time=0.0,playing=True,next=|',
+    'KC|px=13.0|stat:Archer@2.4:1.5,Worker@0.5|pt:0.00,hp=0,purse=0,hc=1|day=10,time=0.0,playing=True,next=|',
+    'KC|px=14.0|tow:5.5:1,Peasant@-3:12,Peasant@9|pt:0.00,hp=0,purse=0,hc=1|day=11,time=0.0,playing=True,next=|',
+    'KC|px=15.0|kng:2.0:Knight:Idle,3.5|pt:0.00,hp=0,purse=0,hc=1|day=12,time=0.0,playing=True,next=|',
+    'KC|px=16.0|tool:Hammer@1.5,Bow@-2|pt:0.00,hp=0,purse=0,hc=1|day=13,time=0.0,playing=True,next=|',
+    'KC|px=17.0|walls:1.5:2:0,9.0:1|pt:0.00,hp=0,purse=0,hc=1|day=14,time=0.0,playing=True,next=|',
+    'KC|px=18.0|farms:2.5:True,7.0:False|pt:0.00,hp=0,purse=0,hc=1|day=15,time=0.0,playing=True,next=|',
+    'KC|px=19.0|shops:Mason@3.0|pt:0.00,hp=0,purse=0,hc=1|day=16,time=0.0,playing=True,next=|',
+    'KC|px=20.0|pay:PayableWall,25@4.0~Wall0~1|pt:0.00,hp=0,purse=0,hc=1|day=17,time=0.0,playing=True,next=|',
+    'KC|px=21.0|pay:PayableTree,10@5.5~Tree_3|pt:0.00,hp=0,purse=0,hc=1|day=18,time=0.0,playing=True,next=|',
+    # ветка меню: playing=False (сохраняем - на ней держится закрытие меню)
+    'KC|px=0.0,py=0.0|pt:0.00,hp=0,purse=0,hc=1|playing=False,next=|day=0|',
+    'KC|px=-32.75,py=0.125,st=0.5|pt:0.00,hp=0,purse=0,hc=1|day=19,time=0.0,playing=True,next=|',
 ]
 
 
