@@ -21,6 +21,7 @@ f04830f). Основана на декомпилированной Assembly-CSha
 """
 import argparse
 import ctypes
+import glob
 import os
 import shutil
 import subprocess
@@ -57,21 +58,44 @@ def _default_log(msg):
     print(msg, flush=True)
 
 
-def _baseline_valid(path):
-    """Q6: baseline пригоден - непустой, не усечённый, похож на сейв.
+# U2: строгая валидация сейва. Реальный сейв 26.11: 567 047 Б, заголовок
+# потока `00 01 00 00 00 ff ff ff ...`, «Storage» на offset 44, плотность
+# ненулевых байт ~0.84 (минимальный 64 КБ-блок ~0.55).
+# Слабый критерий «размер >= 4096 + Storage в первых 256» принимал усечённый
+# сейв (5 000/20 000/100 000 Б) и `b'Storage' + нули` - такой baseline
+# подменял бы рабочий сейв при каждом рестарте эпизода.
+_MIN_SAVE_SIZE = 131072          # 128 КБ: реальный 567 КБ; усечённый <= 100 КБ
+_SAVE_HEAD = b'\x00\x01\x00\x00\x00'   # заголовок потока (замер 26.11)
+_MIN_DENSITY = 0.30              # реальный ~0.84; «Storage+нули» ~0.001
 
-    Реальный сейв ~567 КБ и начинается с заголовка BinaryFormatter
-    («Assembly-CSharp»/«Storage» в первых 64 байтах, замер 26.11).
-    Усечённый/битый файл считать «рабочим» нельзя: он портил бы
-    игровой сейв при каждом рестарте эпизода.
+
+def _baseline_valid(path):
+    """Q6/U2: baseline пригоден - полный, не усечённый, похож на сейв.
+
+    Проверки (все - по замеру реального сейва 26.11, 567 047 Б):
+      1. размер >= 128 КБ - усечённый до 100 КБ и меньше отсекается;
+      2. заголовок потока `00 01 00 00 00 ...` - чужой/мусорный файл
+         (в т.ч. `b'Storage' + нули`) не проходит;
+      3. «Storage» в первых 256 Б (Q6);
+      4. плотность ненулевых байт >= 0.30 - разреженный мусор не проходит.
+
+    Усечённый/битый файл считать «рабочим» нельзя: он портил бы игровой
+    сейв при каждом рестарте эпизода.
     """
     try:
-        if os.path.getsize(path) < 4096:
+        size = os.path.getsize(path)
+        if size < _MIN_SAVE_SIZE:
             return False
         with open(path, 'rb') as f:
-            return b'Storage' in f.read(256)
+            data = f.read()
     except OSError:
         return False
+    if not data.startswith(_SAVE_HEAD):
+        return False
+    if b'Storage' not in data[:256]:
+        return False
+    # плотность: 1 - доля нулей (data.count быстрее посчёта в цикле)
+    return (1.0 - data.count(b'\x00') / len(data)) >= _MIN_DENSITY
 
 
 def exists():
@@ -320,6 +344,36 @@ def ensure(game_dir=None, log=_default_log, force=False):
 
     os.makedirs(SAVES_DIR, exist_ok=True)
     src = autosave_path()
+
+    # U10: крах между «отложил в .kcbold» и созданием нового сейва мог
+    # оставить AUTO отсутствующим, а ЕДИНСТВЕННЫЙ сейв пользователя - в
+    # .kcbold. save_file() его не видит (T1 исключает .kcbold из glob),
+    # и раньше ensure() молча игнорировал отложенный сейв и запускал
+    # новую игру. Восстанавливаем на место; если не вышло или лежит
+    # .kcbold другой версии - явно сообщаем путь, а не молчим.
+    if not os.path.isfile(src):
+        kcbolds = [src + '.kcbold']
+        try:
+            kcbolds += sorted(glob.glob(
+                os.path.join(os.path.dirname(src), 'storage_*_AUTO.dat.kcbold')))
+        except OSError:
+            pass
+        seen = set()
+        for bak in kcbolds:
+            if bak in seen or not os.path.isfile(bak):
+                continue
+            seen.add(bak)
+            try:
+                if os.path.abspath(bak) == os.path.abspath(src + '.kcbold'):
+                    os.replace(bak, src)
+                    log('отложенный автосейв восстановлен после сбоя: %s' % src)
+                else:
+                    # чужая версия - не подменяем путь молча, но и не теряем
+                    log('!! AUTO-сейва нет, но рядом лежит отложенный: %s '
+                        '(восстановите вручную или удалите)' % bak)
+            except OSError as e:
+                log('!! не удалось восстановить отложенный автосейв (%s): %s'
+                    % (bak, e))
 
     if os.path.isfile(src) and not force:
         if _install_baseline(src, log):

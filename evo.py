@@ -194,12 +194,24 @@ def restart_game():
     # Q14: свежий путь сейва (версия игры могла смениться с момента импорта)
     save = gamepath.save_file()
     # Q6: копируем только валидный baseline (усечённый портил бы сейв).
-    # T1: только в настоящий AUTO-путь - в не-AUTO/бэкап (save_file так
-    # больше не возвращает, но и на этом кончаем) копия уничтожила бы
-    # файл, который игра не читает как автосейв. T20: атомарно + сверка
+    # T1: только в настоящий AUTO-путь - в не-AUTO/бэкап копия уничтожала
+    # бы файл, который игра не читает как автосейв. T20: атомарно + сверка
     # размера - обрыв не оставляет усечённый AUTO.
-    if baseline.exists() and gamepath.is_auto_save(save):
-        kc_common.atomic_copyfile(BASELINE, save)
+    # U11: не-AUTO путь (fallback S16, AUTO вообще нет) - раньше копия
+    # МОЛЧА пропускалась и обучение стартовало не с baseline; теперь
+    # строим ожидаемый AUTO-путь (storage_vNN.dat -> storage_vNN_AUTO.dat),
+    # а если путь не похож на сейв игры - останавливаем с сообщением.
+    if baseline.exists():
+        tgt = gamepath.expected_auto_save(save)
+        if tgt is None:
+            raise RuntimeError(
+                '!! не удалось определить AUTO-путь сейва (%s) - копия '
+                'baseline невозможна, обучение не стартует не с того сейва'
+                % save)
+        if tgt != save:
+            print('!! сейв не AUTO (%s) - baseline копируется в ожидаемый '
+                  'AUTO-путь: %s' % (save, tgt), flush=True)
+        kc_common.atomic_copyfile(BASELINE, tgt)
     subprocess.Popen([os.path.join(GAME_DIR, 'Kingdom.exe')],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     hwnd = wait_window(90)
@@ -945,23 +957,12 @@ def _acquire_lock():
                 '!! evo.lock занят другим процессом - второй параллельный '
                 'прогон перетёр бы общие _tmp_* файлы. Дождитесь первого '
                 'или остановите его.')
-        # Блокировка наша. Дополнительная PID-проверка старого держателя:
-        # файл мог остаться от живого процесса, НЕ держащего блокировку
-        # (старая версия evo/чужой инструмент) - консервативный отказ.
-        try:
-            fh.seek(0)
-            holder = int((fh.read() or '0').strip() or 0)
-        except (OSError, ValueError):
-            holder = 0
-        if holder and holder != os.getpid() and _lock_holder_alive(holder):
-            try:
-                fh.close()          # блокировку отпускаем - уступаем
-            except OSError:
-                pass
-            raise SystemExit(
-                '!! evo уже запущен (pid %d): второй параллельный прогон '
-                'перетёр бы общие _tmp_* файлы. Дождитесь первого или '
-                'остановите его.' % holder)
+        # U5: блокировка наша (msvcrt LK_NBLCK) - этого достаточно.
+        # Раньше здесь шла вторая PID-проверка старого держателя из файла:
+        # живой посторонний python-PID в stale lock давал ложный отказ
+        # «evo уже запущен», хотя OS-блокировку НИКТО не держал (её бы
+        # иначе не взяли). PID в файле - только для диагностики/сообщений
+        # в OSError-ветке выше.
         # блокировка наша - PID в файл для диагностики/сообщений
         try:
             fh.seek(0)

@@ -1114,6 +1114,24 @@ def _sanitize_config(data):
             k: v for k, v in wgs.items()
             if isinstance(k, str) and isinstance(v, str)
             and _GEOM_RE.match(v)}
+    # U4: NaN/Inf в числовых полях. JSON допускает NaN (не строгий) -
+    # сравнения `fv < min or fv > max` для NaN дают False/False, кламп
+    # не срабатывает, поле остаётся `nan`, get_params() -> None и «Старт»
+    # выключен до ручной правки. bool тоже: True -> int(True)=1 вне
+    # диапазона. Только ПРИСУТСТВУЮЩИЕ ключи: отсутствующие позже возьмут
+    # дефолт из DEFAULTS (setdefault), а подстановка здесь сломала бы
+    # миграцию D52 (она умножает только присутствующие episode/increment).
+    for key in ('pop', 'rounds', 'episode', 'episode_increment',
+                'top_percent', 'speed'):
+        if key not in data:
+            continue
+        v = data[key]
+        if isinstance(v, bool) or not isinstance(v, (int, float)) \
+                or not math.isfinite(v):
+            # не число/NaN/Inf/bool -> дефолт; str-число ('50') оставляем,
+            # его как и раньше разберут миграция/валидация
+            if v is None or isinstance(v, (int, float)):
+                data[key] = DEFAULTS[key]
     return data
 
 
@@ -1670,21 +1688,56 @@ def create_themed_toplevel(parent, title, colors, width=800, height=600,
 def _scroll_to_line(text, top_line):
     """Точная прокрутка Text к строке top_line (L14/Q19).
 
-    Tk не даёт прямого «поставь строку наверх»: yview_scroll в 'units'
-    для Text считает ПИКСЕЛИ (проверено: 90 units ~= 10 строк), а дробный
-    yview_moveto после пересборки дрейфует. Идём итеративно: двигаем
-    долю и сверяем фактическую верхнюю строку (обычно 2-3 шага).
+    U6: делегирует _restore_top - старая реализация (дробная доля по
+    НОМЕРАМ строк) дрейфовала на ~2 строки при изменении содержимого:
+    доля по строкам не учитывала пересчёт wrap и разную высоту строк
+    (смешанные шрифты detail). Строка ставится наверх по пиксельному
+    якорю (см. _restore_top).
+    """
+    _restore_top(text, '%d.0' % top_line)
+
+
+def _restore_top(text, anchor):
+    """Восстановить вид: строка anchor (index 'строка.символ') - наверху.
+
+    U6/T30: после пересборки содержимого (delete+insert) wrap и высота
+    строк меняются, и restore по прежнему номеру строки дрейфует (~2
+    строки при раундах 50->49). Якорь берётся ДО пересборки как полный
+    index('@0,0') (строка.символ - покрывает и wrap).
+
+    Алгоритм (проверен probe на смаппленном виджете, кейсы A-G):
+      1. see(anchor) - якорь в пределах видимости, Tk пересчитывает
+         layout;
+      2. y = dlineinfo(anchor)[1] - пиксельная позиция строки якоря
+         относительно окна (0 = наверху, <0 - выше);
+      3. y = 0 -> готово; иначе двигаем долю на y пикселей:
+         f' = yview[0] * total + y, yview_moveto(f'/total).
+         Доля для Text - от ОБЩЕЙ высоты (проверено), итерация обычно
+         сходится за 1 шаг; yview_scroll 'units' здесь НЕ
+         используется - его семантика неоднозначна.
+    Упирается в границу документа (anchor в последней строке - наверх
+    не поставить, не хватает контента вниз) - see() гарантирует
+    видимость, это допустимо.
     """
     try:
-        total = int(text.index('end-1c').split('.')[0])
-        for _ in range(8):
-            cur = int(text.index('@0,0').split('.')[0])
-            if cur == top_line:
+        text.see(anchor)
+        text.update_idletasks()
+        for _ in range(6):
+            di = text.dlineinfo(anchor)
+            if not di:
+                return                      # якорь не отображается
+            y = di[1]
+            if y == 0:
+                return                      # уже наверху
+            total = text.count('1.0', 'end', 'ypixels')
+            if isinstance(total, (tuple, list)):
+                total = total[0]
+            if not total:
                 return
-            frac = (top_line - 1) / max(1, total - 1)
+            frac = (text.yview()[0] * total + y) / total
             text.yview_moveto(min(1.0, max(0.0, frac)))
-        text.see('%d.0' % top_line)     # запасной вариант (строка видна)
-    except (tk.TclError, ValueError, ZeroDivisionError):
+            text.update_idletasks()
+    except (tk.TclError, ValueError, AttributeError, TypeError):
         pass
 
 
@@ -2014,9 +2067,10 @@ class ConsoleWindow:
         # прокрутка не синхронизирует _follow)
         try:
             at_end = self.console_text.yview()[1] >= 0.999
-            top = int(self.console_text.index('@0,0').split('.')[0])
+            # U6: полный индекс (строка.символ) вместо номера строки
+            anchor = self.console_text.index('@0,0')
         except (tk.TclError, ValueError):
-            at_end, top = True, None
+            at_end, anchor = True, None
         self.console_text.delete('1.0', tk.END)
         visible = [txt for lvl, txt in self._buffer if self._passes(lvl)]
         if visible:
@@ -2024,14 +2078,14 @@ class ConsoleWindow:
         self._update_status()
         if at_end:
             _scroll_to_end(self.console_text)
-        elif top is not None:
+        elif anchor is not None:
             # T30: Tk ещё не пересчитал wrap нового текста - restore
             # по устаревшей геометрии дрейфовал на ~2 строки
             try:
                 self.console_text.update_idletasks()
             except (tk.TclError, RuntimeError):
                 pass
-            _scroll_to_line(self.console_text, top)
+            _restore_top(self.console_text, anchor)
         if getattr(self, 'search_bar', None) is not None:
             self.search_bar.reset_matches()
 
@@ -2110,6 +2164,13 @@ class App:
     def __init__(self, root):
         self.root = root
         self.config = load_config()
+        # U1 (T3-остаток): boot-чтение (`_boot_cfg = load_config()`) уже
+        # могло пройти, а ЭТО чтение - сбойное (файл занят/испорчен):
+        # `_SESSION_READ_OK` оставался True от boot, и `_on_close` писал
+        # все дефолты сессии в реальный файл (потеря настроек). Флаг
+        # сессии привязываем к чтению, из которого взят self.config.
+        global _SESSION_READ_OK
+        _SESSION_READ_OK = _CONFIG_READ_OK
         self._migrate_config()
         load_locale(self.config.get('language', 'ru'))
         self.colors = COLOR_SCHEMES[resolve_theme(self.config.get('theme', 'dark'))]
@@ -2361,6 +2422,14 @@ class App:
             except (TypeError, ValueError):
                 _fixes.append('%s: %r -> %s' % (key, self.config[key],
                                                 DEFAULTS.get(key)))
+                self.config[key] = DEFAULTS.get(key, self.config[key])
+                changed = True
+                continue
+            # U4: NaN/Inf - сравнения с ним всегда False, кламп не
+            # срабатывал и поле оставалось nan (get_params -> None)
+            if not math.isfinite(fv):
+                _fixes.append('%s: %r -> %s (не конечное число)'
+                              % (key, self.config[key], DEFAULTS.get(key)))
                 self.config[key] = DEFAULTS.get(key, self.config[key])
                 changed = True
                 continue
@@ -3509,15 +3578,18 @@ class App:
             path = os.path.join(folder, name)
         except Exception as e:
             # сбой подготовки не должен навсегда оставить кнопку занятой
-            self._update_error(e)
+            # U9: это ошибка СКАЧИВАНИЯ - ключ update_download_failed,
+            # а не update_failed («проверить/запустить»)
+            self._update_error(e, download=True)
             return
         # T29: как в _check_updates - сбой Thread.start() не должен
         # оставить _update_busy=True навсегда
+        # U9: то же - контекст скачивания, не проверки/запуска
         try:
             threading.Thread(target=self._download_update_worker,
                              args=(asset, tag, path), daemon=True).start()
         except Exception as e:
-            self._update_error(e)
+            self._update_error(e, download=True)
 
     def _download_update_worker(self, asset, tag, path):
         try:
@@ -3866,9 +3938,12 @@ class App:
             try:
                 if dt.get('1.0', 'end-1c') == ''.join(parts):
                     continue            # содержимое прежнее - не перерисовываем
-                top_line = int(dt.index('@0,0').split('.')[0])
+                # U6: якорь - полный index (строка.символ), а не только
+                # номер строки: при wrap номер строки не позиционирует
+                # точно, а restore по нему дрейфует на ~2 строки
+                anchor = dt.index('@0,0')
             except (tk.TclError, AttributeError, ValueError):
-                top_line = None
+                anchor = None
             dt.delete('1.0', tk.END)
             dt.insert(tk.END, parts[0], 'detail_label')
             dt.insert(tk.END, parts[1], 'detail_big')
@@ -3878,7 +3953,7 @@ class App:
             dt.insert(tk.END, parts[5])
             for part in parts[6:]:
                 dt.insert(tk.END, part)
-            if top_line is not None:
+            if anchor is not None:
                 # T30: дать Tk пересчитать wrap ДО restore - иначе
                 # верхняя строка дрейфует на ~2 строки при изменении
                 # содержимого (счётчики раундов меняют длину строк)
@@ -3886,7 +3961,7 @@ class App:
                     dt.update_idletasks()
                 except (tk.TclError, RuntimeError):
                     pass
-                _scroll_to_line(dt, top_line)
+                _restore_top(dt, anchor)
 
     def start_training(self):
         # A4/B4: повторный «Старт» невозможен. Без guard смена темы/языка

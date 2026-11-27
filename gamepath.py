@@ -93,6 +93,28 @@ def is_auto_save(path):
     return name.lower().endswith('_auto.dat')
 
 
+def expected_auto_save(path):
+    """U11: ожидаемый AUTO-путь для файла сейва (или сам AUTO-путь).
+
+    save_file() при отсутствии AUTO возвращает не-AUTO `storage_vNN.dat`
+    (fallback S16): копировать baseline туда нельзя (игра не читает как
+    автосейв - T1), а молча пропускать копию нельзя (обучение стартует
+    не с baseline - U11). Строим путь, который игра реально читает:
+    `storage_v99.dat` -> `storage_v99_AUTO.dat`.
+    None - путь не похож на сейв игры (копировать некуда).
+    """
+    if not path:
+        return None
+    if is_auto_save(path):
+        return path
+    name = os.path.basename(path)
+    low = name.lower()
+    if low.startswith('storage_v') and low.endswith('.dat'):
+        return os.path.join(os.path.dirname(path),
+                            name[:-4] + '_AUTO.dat')
+    return None
+
+
 def settings_path():
     return os.path.join(os.environ.get('APPDATA', ''), 'KCbot', 'settings.json')
 

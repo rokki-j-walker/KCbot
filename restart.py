@@ -75,7 +75,9 @@ def main():
     ap.add_argument('--close', action='store_true',
                     help='только закрыть игру, без перезапуска')
     ap.add_argument('--kill', action='store_true',
-                    help='если игра не закрылась за 30 с - убить принудительно')
+                    help='если игра не закрылась за 30 с ИЛИ живёт без '
+                         'окна (безголовая сирота) - убить принудительно '
+                         'по PID')
     args = ap.parse_args()
 
     # D18: папку игры и наличие exe резолвим ДО закрытия - раньше
@@ -119,11 +121,25 @@ def main():
     # T22: одного окна мало - безголовая сирота (краш окна) не видна
     # find_window: сверяем и список процессов по имени.
     alive_pids = kc_common.process_pids('Kingdom')
+    # U3: --kill работал только при найденном окне (ветка WM_CLOSE выше):
+    # безголовый процесс (окна нет) оставался живым, скрипт лишь советовал
+    # сам себе --kill и возвращал 1. Теперь --kill убивает и по PID.
+    if alive_pids and args.kill:
+        print('процесс жив без окна/не закрылся - убиваю по PID: %s'
+              % ', '.join(str(p) for p in alive_pids))
+        for proc_pid in alive_pids:
+            subprocess.run(['taskkill', '/F', '/PID', str(proc_pid)],
+                           stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL)
+        time.sleep(1)
+        alive_pids = kc_common.process_pids('Kingdom')
     if find_window() is not None or alive_pids:
         print('!! игра всё ещё запущена%s - новый экземпляр НЕ запускаю '
-              '(для зависшего процесса: restart.py --kill)'
+              '%s'
               % ((' (процессы: %s)' % ', '.join(str(p) for p in alive_pids))
-                 if find_window() is None else ''))
+                 if find_window() is None else '',
+                 '(kill не помог - права?)' if args.kill else
+                 '(для зависшего процесса: restart.py --kill)'))
         return 1
     if args.close:
         return 0

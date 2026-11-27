@@ -322,9 +322,13 @@ def process_pids(name):
     import subprocess
     exe = '%s.exe' % name
     try:
+        # U3: errors='replace' - tasklist отдаёт OEM-кодировку (cp866),
+        # а при UTF-8 mode (PYTHONUTF8=1) text=True декодирует её как
+        # UTF-8 -> UnicodeDecodeError молча превращался в [] (процесс
+        # «не виден»). Имена процессов ASCII - replace безопасен.
         out = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq %s' % exe,
                               '/NH'], capture_output=True, timeout=10,
-                             text=True)
+                             text=True, errors='replace')
     except Exception:
         return []
     pids = []

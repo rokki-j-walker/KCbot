@@ -134,11 +134,39 @@ def _is_valid_backup(path):
     return True
 
 
+def _kclog_manifest(path):
+    """U8: (имя_сборки_из_манифста, версия) таблицы Assembly. None = нет/не читается.
+
+    Тихая версия (без print, в отличие от _parse_kclog) - зовётся из
+    _is_valid_kclog при каждом status().
+    """
+    try:
+        c = _Ctx(path)
+        t = c.t
+        name, ver = None, None
+        for i in range(t.counts.get(0x20, 0)):
+            r = t.read_fields(0x20, i)
+            name = t.read_str(r['Name'])
+            ver = (r['MajorVersion'], r['MinorVersion'],
+                   r['BuildNumber'], r['RevisionNumber'])
+        if name is None:
+            return None
+        return name, ver
+    except Exception:
+        return None
+
+
 def _is_valid_kclog(path):
     """P1: логгер пригоден - PE разбирается, есть KCDbg.Tick(void()).
 
     НЕ проверяет маркер KCDbg строкой: он присутствует в САМОМ логгере
     (класс KCDbg), поэтому общий _is_valid_backup для него не годится.
+
+    U8: дополнительно сверяем с поставкой имя сборки и версию (как
+    ensure_kclog с T12): старый/переименованный логгер с той же
+    сигнатурой Tick проходил status=ok, а при пропатченной
+    Assembly-CSharp.dll ensure_kclog не вызывается - обучение стартовало
+    с чужим логгером. Поставки нет (tools/ не найден) - только Tick.
     """
     try:
         c = _Ctx(path)
@@ -149,10 +177,20 @@ def _is_valid_kclog(path):
         mid = t.find_method(td, 'Tick')
         if mid is None:
             return False
-        return bytes(t.read_blob(t.read_fields(6, mid)['Signature'])) == \
-            b'\x00\x00\x01'
+        if bytes(t.read_blob(t.read_fields(6, mid)['Signature'])) != \
+                b'\x00\x00\x01':
+            return False
     except Exception:
         return False
+    # U8: сверка сборки с поставкой (имя манифста + версия)
+    ref = bundled_kclog()
+    if not ref or os.path.abspath(ref) == os.path.abspath(path):
+        return True                  # поставки нет/это сама поставка - только Tick
+    mine = _kclog_manifest(path)
+    theirs = _kclog_manifest(ref)
+    if theirs is None:
+        return True                  # поставка не читается - не ужесточаем
+    return mine == theirs
 
 
 def ensure_kclog(game_dir=None, log=print):
@@ -477,7 +515,8 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
         log('!! нет логгера %s' % kclog)
         return False
     if not _is_valid_kclog(kclog):
-        log('!! логгер нечитаем/несовместим (нет KCDbg.Tick): %s' % kclog)
+        log('!! логгер нечитаем/несовместим с поставкой (Tick/версия): %s'
+            % kclog)
         return False
 
     c = None
@@ -492,9 +531,19 @@ def patch(game_dir=None, src=None, dst=None, kclog=None, log=print):
     pe, md = c.pe, c.md
 
     # --- уже пропатчена? ---
-    if MARKER in bytes(pe.data):
+    # U7: решение «уже пропатчена» принимает is_patched(), а не сырой
+    # поиск MARKER: файл с маркером, усечённый глубже допуска 0x200,
+    # давал status=unknown/is_patched=None, но patch() врал True («уже
+    # пропатчена», ничего не сделав). None -> отказ (S17: к усечённому
+    # файлу патч применять нельзя), False -> патчим, True -> уже.
+    ip = is_patched(src)
+    if ip is True:
         log('сборка уже пропатчена')
         return True
+    if ip is None:
+        log('!! файл нечитается/усечён глубже допуска (статус unknown) - '
+            'патч отменён: %s' % src)
+        return False
 
     # --- цель ---
     # T14: усечённый/битый PE проходит _Ctx (заголовки читаются), но

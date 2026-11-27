@@ -88,10 +88,20 @@ def restart_game():
     time.sleep(2)
     # Q6: копируем только ВАЛИДНЫЙ baseline (усечённый портил бы сейв).
     # T1: только в настоящий AUTO-путь; T20: атомарно + сверка размера.
+    # U11: не-AUTO путь (AUTO вообще нет) - не молчим, а строим ожидаемый
+    # AUTO-путь; без него - остановка (обучение пошло бы не с baseline).
     save = gamepath.save_file()
-    if baseline.exists() and gamepath.is_auto_save(save):
+    if baseline.exists():
+        tgt = gamepath.expected_auto_save(save)
+        if tgt is None:
+            raise RuntimeError(
+                '!! не удалось определить AUTO-путь сейва (%s) - копия '
+                'baseline невозможна, сессия прервана' % save)
+        if tgt != save:
+            print('!! сейв не AUTO (%s) - baseline копируется в ожидаемый '
+                  'AUTO-путь: %s' % (save, tgt), flush=True)
         import kc_common
-        kc_common.atomic_copyfile(BASELINE, save)
+        kc_common.atomic_copyfile(BASELINE, tgt)
     subprocess.Popen([GAME_EXE], cwd=GAME_DIR,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     # ждём окно; если оно не появилось - прекращаем сессию, а не пишем пустоту
