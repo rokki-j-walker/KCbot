@@ -198,9 +198,14 @@ def ensure_kclog(game_dir=None, log=print):
 
     На чистой установке игры в Managed нет KCLog5.dll (в репозитории он
     лежит в tools/ и когда-то копировался вручную). Ставим поставочный -
-    он проверен на сигнатуру KCDbg.Tick(void()). Существующий, отличающийся
-    от поставочного, сохраняется в KCLog5.dll.bak (если он сам валиден и с
-    той же сигнатурой Tick - не трогаем: пользователь мог обновить сам).
+    он проверен на сигнатуру KCDbg.Tick(void()). Существующий решает судьбу
+    ОДНА И ТА ЖЕ проверка, что и status()/_is_valid_kclog (V2): сверка
+    манифста (имя сборки + версия) и KCDbg.Tick с поставкой.
+
+    Раньше здесь сравнивались только сигнатура и версия: копия с ЧУЖИМ
+    именем манифста при той же версии получала «уже установлен», но
+    status() оставался no_kclog - патч/обучение были невозможны, пока
+    пользователь вручную не удалит логгер («вечный no_kclog», аудит V2).
     """
     game_dir = game_dir or gamepath.game_dir()
     if not game_dir:
@@ -217,22 +222,11 @@ def ensure_kclog(game_dir=None, log=print):
     if os.path.isfile(dst):
         if _same_bytes(dst, src):
             return True                      # уже поставочный
-        sig_ok = False
-        try:
-            _n, _v, sig = _parse_kclog(dst)
-            _b, _bv, bsig = _parse_kclog(src)
-            # T12: сверяем не только сигнатуру Tick, но и ВЕРСИЮ сборки:
-            # переименованный KCLog4 с тем же void() считался бы
-            # совместимым и оставался бы в игре (патч писал бы AssemblyRef
-            # на чужую сборку). Версия поставочного - эталон.
-            sig_ok = (sig == bsig == b'\x00\x00\x01' and _v == _bv)
-        except Exception as e:
-            log('!! существующий логгер не читается: %r' % (e,))
-        if sig_ok:
-            log('KCLog5.dll уже установлен (версия и сигнатура '
-                'KCDbg.Tick совпадают с поставкой)')
+        if _is_valid_kclog(dst):
+            log('KCLog5.dll уже установлен (манифест и версия совпадают '
+                'с поставкой)')
             return True
-        log('логгер несовместим с поставкой (сигнатура/версия) - '
+        log('логгер несовместим с поставкой (манифест/версия/Tick) - '
             'заменяю поставочным')
         try:
             _atomic_copy(dst, dst + '.bak')
@@ -244,6 +238,11 @@ def ensure_kclog(game_dir=None, log=print):
         _atomic_copy(src, dst, validate=_is_valid_kclog)
     except OSError as e:
         log('!! не удалось установить KCLog5.dll: %s' % e)
+        return False
+    # V2: финальная сверка уже установленного файла - то же правило,
+    # по которому status() позже примет or отклонит логгер
+    if not _is_valid_kclog(dst):
+        log('!! установленный логгер не прошёл сверку с поставкой: %s' % dst)
         return False
     log('логгер установлен: %s' % dst)
     return True

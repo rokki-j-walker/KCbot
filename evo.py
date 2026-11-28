@@ -40,6 +40,33 @@ else:
 GAME_DIR = ''
 # Идёт ли обучение: если да - игра обязана быть закрыта даже при исключении.
 _TRAINING = False
+# Лог обучения: метки реального времени (ПК) в начале/конце обучения
+# бота и обучения в целом (задача 28.11). Путь задаёт main() в
+# LOGS_DIR/обучение.log; пишется одновременно в файл и в консоль.
+TRAIN_LOG = None
+_TLOG_STARTED = False
+_TLOG_ENDED = False
+_TLOG_REASON = None
+
+
+def tlog(msg):
+    """Метка в лог обучения: '[реальное время] msg' в консоль и в файл."""
+    line = kc_common.train_log_line(msg)
+    print(line, flush=True)
+    if TRAIN_LOG:
+        try:
+            kc_common.append_line(TRAIN_LOG, line)
+        except OSError:
+            pass
+
+
+def tlog_end(reason):
+    """Метка конца обучения в целом (идемпотентно - только первая)."""
+    global _TLOG_ENDED, _TLOG_REASON
+    if _TLOG_STARTED and not _TLOG_ENDED:
+        _TLOG_ENDED = True
+        _TLOG_REASON = reason
+        tlog('=== %s ===' % reason)
 # Q14: путь сейва НЕ кэшируется на импорте - gamepath.save_file() глобит
 # storage_*_AUTO.dat динамически (после смены версии игры v27 путь другой;
 # кэш на импорте копировал baseline в устаревший файл). Используем
@@ -1193,6 +1220,10 @@ def main():
     log_session = time.strftime('%Y-%m-%d_%H-%M-%S')
     LOGS_DIR = os.path.join(DATA, 'logs', log_session)
     os.makedirs(LOGS_DIR, exist_ok=True)
+    # Лог обучения (метки реального времени): файл создаётся первой же
+    # меткой - «Обучение начато» (см. tlog).
+    global TRAIN_LOG
+    TRAIN_LOG = os.path.join(LOGS_DIR, kc_common.TRAIN_LOG_NAME)
 
     if args.resetAll:
         print('=== сброс всего обучения ===')
@@ -1266,7 +1297,7 @@ def main():
     # С этого момента мы обязаны закрыть игру даже при исключении/Ctrl+C.
     # Раньше main() не был обёрнут в try/finally: RuntimeError или сбой Popen
     # роняли обучение и оставляли Kingdom.exe висеть.
-    global _TRAINING
+    global _TRAINING, _TLOG_STARTED
     _TRAINING = True
 
     best = load_starting_best()
@@ -1301,9 +1332,15 @@ def main():
     overall_best_score = load_best_score()
     cem = CEMOptimizer(elite, args.cem_sigma) \
         if args.optimizer == 'cem' else None
+    # Метка начала обучения в целом (реальное время ПК, задача 28.11):
+    # файл logs/<сессия>/обучение.log создаётся именно здесь.
+    _TLOG_STARTED = True
+    tlog('=== Обучение начато (поколений=%d, ботов=%d, оценок=%d) ==='
+         % (args.rounds, args.pop, args.eval_repeats))
     for rnd in range(1, args.rounds + 1):
         if _f12_pressed():
             print('Остановка по F12')
+            tlog_end('Обучение остановлено (F12)')
             subprocess.run(['taskkill', '/F', '/IM', 'Kingdom.exe'],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             return
@@ -1347,6 +1384,9 @@ def main():
 
         results = []
         for i, g in enumerate(pop, 1):
+            _tlog_t0 = time.time()
+            tlog('--- Бот %d/%d (поколение %d): обучение начато ---'
+                 % (i, len(pop), rnd))
             if _f12_pressed():
                 print('Остановка по F12')
                 close_game(timeout=5.0)
@@ -1443,6 +1483,9 @@ def main():
                        m.get('buildings', 0), m.get('citizens', 0),
                        m.get('workers', 0), m.get('crown_lost', 0)),
                       flush=True)
+            tlog('--- Бот %d/%d (поколение %d): обучение завершено '
+                 '(%.1f с реальных) ---'
+                 % (i, len(pop), rnd, time.time() - _tlog_t0))
             agg = aggregate_evals(g, evals)
             results.append(agg)
             print('    итог: очки=%.1f ±%.1f (оценок %d) экономика=%.1f '
@@ -1605,13 +1648,18 @@ if __name__ == '__main__':
         _rc = main() or 0            # S19: коды возврата main() не теряются
     except KeyboardInterrupt:
         print('\nОстановлено пользователем (Ctrl+C)')
+        tlog_end('Обучение остановлено пользователем (Ctrl+C)')
         _rc = 130
     except SystemExit:
         raise
     except Exception as e:
         print('!! обучение прервано: %r' % (e,))
+        tlog_end('Обучение прервано: %r' % (e,))
         raise
     finally:
+        # метка конца обучения в целом (реальное время; идемпотентно:
+        # конкретная причина выше могла уже записать свою)
+        tlog_end('Обучение завершено')
         # игра не должна остаться висеть после падения/прерывания обучения.
         # (при штатном завершении main() уже закрыл игру - повторный taskkill
         #  безвреден)

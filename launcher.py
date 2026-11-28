@@ -1241,6 +1241,29 @@ def close_game(timeout=2.0):
     return kc_common.close_game(timeout=timeout)
 
 
+def train_end_mark(reason, logs_root=None):
+    """Метка конца обучения в лог сессии (задача 28.11, реальное время).
+
+    evo пишет свои метки сам, но «Стоп» убивает его через taskkill /F -
+    процесс не успевает дописать конец. Лаунчер (единственный, кто знает,
+    что процесс закончился) дописывает метку сам.
+
+    Возвращает строку для консоли ИЛИ None:
+      * logs/<session>/обучение.log нет - обучение не начиналось;
+      * последняя строка уже содержит метку конца - evo записал её сам
+        (штатное завершение) и дублировать не нужно.
+    """
+    path = kc_common.find_train_log(logs_root)
+    if not path or kc_common.train_log_is_ended(path):
+        return None
+    line = kc_common.train_log_line('=== %s ===' % reason)
+    try:
+        kc_common.append_line(path, line)
+    except OSError:
+        return None
+    return line
+
+
 def build_command(cfg):
     """Список аргументов запуска evo.py.
 
@@ -4114,6 +4137,11 @@ class App:
                     return
                 console = self.console_window
                 if console is not None:
+                    # Метка конца обучения в лог сессии (реальное время):
+                    # если evo записал её сам (штатный выход) - не дублируем
+                    mark = train_end_mark('Обучение завершено')
+                    if mark:
+                        console.append(mark + '\n')
                     console.append('\n' + t('msg_done') + '\n')
                 # кнопки - только через главный поток
                 try:
@@ -4154,6 +4182,9 @@ class App:
         # T6: PID запоминаем ДО любого обнуления - он нужен для добивания
         # потомков (S23) в фоновом потоке
         own_pid = self.process.pid if getattr(self, 'process', None) else None
+        # Метка конца в лог сессии: путь берём ДО kill (сессия текущая),
+        # допишем ниже - taskkill /F не даёт evo записать конец самому
+        _logs_root = os.path.join(kc_common.data_dir(), 'logs')
         self.process_running = False
         # Убить процесс обучения (evo.py) и все дочерние (боты) по PID.
         # P5: клавиши бота отпускаем ДО и ПОСЛЕ kill - taskkill /F не даёт
@@ -4198,6 +4229,13 @@ class App:
                 kwargs={'generation': self._run_generation}, daemon=True)
             self._close_thread.start()
         if self.console_window is not None:
+            if was_running:
+                # Метка конца обучения (реальное время ПК): evo убит через
+                # taskkill /F и не мог дописать конец сам (задача 28.11)
+                mark = train_end_mark('Обучение остановлено пользователем',
+                                      _logs_root)
+                if mark:
+                    self.console_window.append(mark + '\n')
             self.console_window.append('\n' + t('msg_stopped') + '\n')
         self._set_running_ui(False)
 

@@ -12,6 +12,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 
 
 def data_dir():
@@ -342,3 +343,71 @@ def process_pids(name):
                     pids.append(int(tok))
                     break
     return pids
+
+
+# ---------------------------------------------------- лог обучения (метки)
+
+def train_stamp():
+    """Метка РЕАЛЬНОГО (настенного) времени ПК: '2026-11-28 12:34:56'.
+
+    Не игровое/упрощённое время - по запросу 28.11: в логе обучения
+    должны стоять метки начала/конца обучения бота и обучения в целом.
+    """
+    return time.strftime('%Y-%m-%d %H:%M:%S')
+
+
+def train_log_line(msg):
+    """Строка лога обучения: '[2026-11-28 12:34:56] <msg>'."""
+    return '[%s] %s' % (train_stamp(), msg)
+
+
+def append_line(path, line):
+    """Дописать строку в конец файла (utf-8, append)."""
+    with open(path, 'a', encoding='utf-8') as f:
+        f.write(line + '\n')
+
+
+def last_line(path):
+    """Последняя строка файла ('' если пусто/нет файла/ошибка)."""
+    try:
+        with open(path, 'r', encoding='utf-8', errors='replace') as f:
+            text = f.read()
+    except OSError:
+        return ''
+    lines = text.splitlines()
+    return lines[-1] if lines else ''
+
+
+TRAIN_LOG_NAME = 'обучение.log'
+
+
+def find_train_log(root=None):
+    """Путь к logs/<сессия>/обучение.log ПОСЛЕДНЕЙ сессии или None.
+
+    Сессионная папка - logs/<время старта> (её создаёт evo). Файл
+    появляется только при старте обучения (первая метка), поэтому
+    отсутствие файла = обучение не начиналось.
+    """
+    root = root or os.path.join(data_dir(), 'logs')
+    best, best_mtime = None, -1.0
+    try:
+        entries = os.listdir(root)
+    except OSError:
+        return None
+    for name in entries:
+        path = os.path.join(root, name, TRAIN_LOG_NAME)
+        try:
+            mtime = os.path.getmtime(path)
+        except OSError:
+            continue
+        if mtime > best_mtime:
+            best, best_mtime = path, mtime
+    return best
+
+
+def train_log_is_ended(path):
+    """True - последняя строка лога уже содержит метку конца обучения."""
+    low = last_line(path).lower()
+    return ('обучение' in low
+            and any(w in low for w in ('завершено', 'остановлено',
+                                       'прервано')))
