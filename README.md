@@ -1,150 +1,152 @@
-# KCbot — эволюционный бот для Kingdom: Classic
+# KCbot — Evolutionary bot for Kingdom: Classic
 
-Бот для **Windows** и **Kingdom: Classic** (Steam 368230). Управляет
-только королём (A/D, Shift, S), читает состояние игры через
-пропатченный логгер и обучает стратегию эволюцией: **CEM + Pareto**,
-с сохранённым старым **GA**-режимом.
+A bot for **Windows** and **Kingdom: Classic** (Steam 368230). It controls
+only the king (A/D, Shift, S), reads the game state through a patched
+logger and trains a strategy via evolution: **CEM + Pareto**, with the old
+**GA** mode kept.
 
-**Релиз v0.1:**
-https://github.com/rokki-j-walker/KCbot/releases/tag/v0.1
-
----
-
-## Возможности
-
-### Лаунчер
-- Fluent-интерфейс на CustomTkinter, **9 тем** и **RU / EN**.
-- Новая Fluent-иконка: тёмный квадрат, золотая корона, зелёный акцент.
-- Масштаб окна: **Авто / 100% / 110% / 125%** (список слева от языка);
-  «Авто» следует за масштабом Windows; **смена масштаба применяется
-  перезапуском лаунчера** (п.3.3).
-- **Главное окно фиксированного размера**; ресайз — только у консоли,
-  справка тоже фиксирована.
-- Окно **запоминает позицию**; если монитор отключили — открывается по
-  центру основного экрана, а не в пустоту. То же для консоли и справки.
-- Компактная строка пути: значки «папка», «автопоиск», «патч/откат».
-- **Кнопка «Обновить»**: проверяет GitHub Releases, скачивает установщик
-  новой версии и запускает его (с проверкой SHA256). Статусы
-  («Проверка…», «уже последняя версия», «Скачивание…») — **в подсказке
-  (Tooltip)**, без модального окна (п.1.6, 9.2).
-- Кнопки «Справка» и «Обновить» — значки, текст статуса идёт в подсказку,
-  не на кнопку (п.1.6).
-- Патчер `Assembly-CSharp.dll` с бэкапом и откатом.
-- «Детали»: итоговое время, количество поколений/ботов и расчёт по
-  раундам без дублирования параметров.
-- Инсталлер — тёмная тема (`WizardStyle=modern dark`).
-
-### Бот
-- Управление королём через Win32 `SendInput`; фокус удерживается,
-  при потере фокуса бот **спит**, метрики и таймер стоят, через 5 минут
-  фокус возвращается автоматически.
-- **F8** — пауза: игра ставится на паузу через ESC; продолжение —
-  фокус → ESC → бот.
-- Детект проигрыша: бот сразу завершает эпизод, evo запускает нового.
-- Экономический bootstrap: первая база и инструменты покупаются раньше
-  найма; награды за рабочих, лучников и постройки сбалансированы.
-
-### Обучение
-- **CEM** (адаптивный поиск) по умолчанию, **GA** сохранён и выбирается
-  в лаунчере.
-- **Pareto-отбор**: выживание жёстко первым, затем очки и экономика.
-- **1–3 оценки на геном** (2 — баланс шума и времени).
-- Тёплый старт от `data/best_genome.json`; сохраняется лучший геном за
-  весь прогон.
-- История, геномы и подробные логи — в `data/` и `logs/` (runtime,
-  не коммитятся).
+**Release v0.1c:**
+https://github.com/rokki-j-walker/KCbot/releases/tag/v0.1c
 
 ---
 
-## Установка
+## Features
 
-### Инсталлер
-Скачать `KCbot-0.1c.exe` из
+### Launcher
+- Fluent UI on CustomTkinter, **9 themes** and **RU / EN**.
+- New Fluent icon: dark square, golden crown, green accent.
+- Window scale: **Auto / 100% / 110% / 125%** (list to the left of the
+  language); "Auto" follows the Windows scale; **changing the scale
+  restarts the launcher** (§3.3).
+- **Fixed-size main window**; resize is only for the console, the help
+  window is fixed too.
+- The window **remembers its position**; if the monitor was disconnected
+  it opens centered on the primary screen instead of off-screen. Same for
+  the console and help.
+- Compact path row with "folder", "auto-detect" and "patch/rollback" icons.
+- **Update button**: checks GitHub Releases, downloads the new installer
+  and runs it (SHA256 verified). Statuses ("Checking…", "already up to
+  date", "Downloading…") are shown in a **tooltip**, not a modal dialog
+  (§1.6, 9.2).
+- "Help" and "Update" are icons; the status text goes to the tooltip, not
+  on the button (§1.6).
+- `Assembly-CSharp.dll` patcher with backup and rollback.
+- "Details": total time, generations/bots count and a per-round breakdown
+  without duplicating parameters.
+- Installer has a dark theme (`WizardStyle=modern dark`).
+
+### Bot
+- King control via Win32 `SendInput`; focus is held, on focus loss the bot
+  **sleeps**, metrics and timers pause, after 5 minutes focus returns
+  automatically.
+- **F8** — pause: the game is paused via ESC; resume = focus → ESC → bot.
+- Loss detection: the bot ends the episode immediately, evo starts a new
+  one.
+- Economic bootstrap: the first base and tools are bought before
+  recruiting; rewards for workers, archers and buildings are balanced.
+
+### Training
+- **CEM** (adaptive search) by default, **GA** is kept and selectable in
+  the launcher.
+- **Pareto selection**: survival strictly first, then score and economy.
+- **1–3 evaluations per genome** (2 balances noise and time).
+- Warm start from `data/best_genome.json`; the best genome of the whole
+  run is saved.
+- History, genomes and detailed logs live in `data/` and `logs/` (runtime,
+  not committed).
+
+---
+
+## Installation
+
+### Installer
+Download `KCbot-0.1c.exe` from
 [Releases](https://github.com/rokki-j-walker/KCbot/releases/tag/v0.1c)
-и запустить. Установка в пользовательский каталог, Python не нужен.
+and run it. Installed into the user folder; Python is not required.
 
-> Примечание: патчи помечаются **буквой в конце** (`0.1` → `0.1a` →
-> `0.1b` → `0.1c` → `0.2`), цифра меняется только для крупных версий.
+> Note: patches are marked with a **letter suffix** (`0.1` → `0.1a` →
+> `0.1b` → `0.1c` → `0.2`); the number changes only for major versions.
 
-### Портативная версия
-Скачать `KCbot-0.1c-portable.zip`, распаковать в любую папку и запустить
+### Portable version
+Download `KCbot-0.1c-portable.zip`, unpack it into any folder and run
 `KCbot.exe`.
 
-**Требования:** Windows 10/11 x64, установленная **Kingdom: Classic**
-(Steam). Игра в комплект не входит.
+**Requirements:** Windows 10/11 x64, **Kingdom: Classic** installed
+(Steam). The game is not included.
 
-### Первый запуск
-1. Указать папку игры (или нажать «Автопоиск»).
-2. Проверить/применить патч игры — без него логгер не пишет `kcdbg.txt`.
-   Логгер `KCLog5.dll` входит в поставку и при патче **сам доустанавливается**
-   в `Kingdom_Data/Managed` (на чистой установке игры руками ничего
-   копировать не нужно).
-3. Выбрать алгоритм, число оценок и параметры прогона.
-4. Нажать **Старт**; консоль и «Детали» покажут прогресс.
-
----
-
-## Как это работает
-
-1. **KCLog5** внутри `Assembly-CSharp.dll` пишет состояние игры в
-   `kcdbg.txt`: позиция короля, монеты, граждане, враги, постройки.
-2. `bot3.py` читает последнюю строку, принимает решение и отправляет
-   клавиши в окно игры.
-3. `evo.py` запускает эпизоды, считает фитнес по `bounties.txt` и
-   обновляет популяцию геномов.
-4. `data/best_genome.json` — лучший найденный набор из 31 параметра
-   (приоритеты покупок, цели по юнитам, пороги движения).
-5. `logs/` — подробные логи ботов и история прогонов.
+### First run
+1. Set the game folder (or press "Auto-detect").
+2. Check/apply the game patch — without it the logger does not write
+   `kcdbg.txt`. The `KCLog5.dll` logger ships with the app and
+   **installs itself** into `Kingdom_Data/Managed` when patching (on a
+   clean game install nothing needs to be copied manually).
+3. Choose the algorithm, the number of evaluations and the run
+   parameters.
+4. Press **Start**; the console and "Details" show the progress.
 
 ---
 
-## Параметры обучения
+## How it works
 
-| Параметр | Смысл |
+1. **KCLog5** inside `Assembly-CSharp.dll` writes the game state to
+   `kcdbg.txt`: king position, coins, citizens, enemies, buildings.
+2. `bot3.py` reads the last line, makes a decision and sends keys to the
+   game window.
+3. `evo.py` runs episodes, computes fitness from `bounties.txt` and
+   updates the genome population.
+4. `data/best_genome.json` — the best found set of 31 parameters (purchase
+   priorities, unit targets, movement thresholds).
+5. `logs/` — detailed bot logs and run history.
+
+---
+
+## Training parameters
+
+| Parameter | Meaning |
 |---|---|
-| Популяция | Ботов в одном поколении |
-| Раунды | Поколений обучения |
-| Эпизод, сек | Длительность одного эпизода **в игровых секундах** (при любой скорости) |
-| Прирост, сек | На сколько **игровых** секунд растёт эпизод каждый раунд |
-| Скорость | 1x / 2x / 3x (4x+ ломает игру) |
-| Топ | Доля лучших для отбора |
-| Алгоритм | CEM (адаптивный) / GA (классический) |
-| Оценок на геном | 1 / 2 / 3 — меньше шума, но дольше |
+| Population | Bots in one generation |
+| Rounds | Training generations |
+| Episode, sec | Duration of one episode **in game seconds** (any speed) |
+| Increment, sec | How many **game** seconds the episode grows each round |
+| Speed | 1x / 2x / 3x (4x+ breaks the game) |
+| Top | Share of the best selected |
+| Algorithm | CEM (adaptive) / GA (classic) |
+| Evaluations per genome | 1 / 2 / 3 — less noise, but longer |
 
-Время в «Деталях» пересчитывается с учётом популяции, раундов, эпизодов
-и числа оценок. **`episode` задано в игровых секундах**: реальное время
-прогона = игровые ÷ скорость, а перезапуск игры — реальные секунды и от
-скорости не делится. Поэтому в «Деталях» **«Реальное время» зависит от
-1x/2x/3x**, а **«Игровое время» одинаково при любой скорости**; обе цифры
-обновляются при смене скорости.
+The time in "Details" is recalculated for population, rounds, episodes and
+the number of evaluations. **`episode` is in game seconds**: real run time
+= game seconds ÷ speed, while game restarts are real seconds and are not
+divided by speed. So in "Details" **"Real time" depends on 1x/2x/3x** and
+**"Game time" is the same at any speed**; both numbers update when the
+speed changes.
 
 ---
 
-## Сборка из исходников
+## Building from source
 
 ```powershell
-py -m pip install -r requirements.txt   # нижние границы (>=)
+py -m pip install -r requirements.txt   # lower bounds (>=)
 py -m PyInstaller KCbot.spec --noconfirm --clean
 & "C:\Program Files\utils\Inno Setup 7\ISCC.exe" KCbot.iss
 Compress-Archive -Path 'dist\KCbot\*' -DestinationPath 'dist\KCbot-0.1c-portable.zip' -CompressionLevel Optimal
 ```
 
-> T31: для **воспроизводимой** сборки (точные версии, включая транзитивные
-> `darkdetect`/`packaging`/`pyinstaller-hooks-contrib`) используйте
-> `py -m pip install -r requirements.lock` вместо `requirements.txt`.
+> T31: for a **reproducible** build (exact versions, including transitive
+> `darkdetect`/`packaging`/`pyinstaller-hooks-contrib`) use
+> `py -m pip install -r requirements.lock` instead of `requirements.txt`.
 
-Результаты:
-- `dist/KCbot/KCbot.exe` — onedir-сборка (Windows x64);
-- `Setup/KCbot-0.1c.exe` — инсталлер Inno Setup 7;
-- `dist/KCbot-0.1c-portable.zip` — портативная версия.
+Outputs:
+- `dist/KCbot/KCbot.exe` — onedir build (Windows x64);
+- `Setup/KCbot-0.1c.exe` — Inno Setup 7 installer;
+- `dist/KCbot-0.1c-portable.zip` — portable version.
 
-Версия exe задаётся `KCbot_version.txt` (строки FileVersion/ProductVersion
-= `0.1c`; числовые `filevers` остаются `(0,1,0,0)` — букву Windows-ресурс
-не умеет).
+The exe version is set by `KCbot_version.txt` (FileVersion/ProductVersion
+= `0.1c`; the numeric `filevers` stays `(0,1,0,0)` — Windows resources
+cannot encode a letter).
 
-### Проверка
+### Checks
 ```powershell
-py -m pyflakes (Get-ChildItem -Filter *.py).FullName   # весь код, п.13
+py -m pyflakes (Get-ChildItem -Filter *.py).FullName   # all code, §13
 py scantest.py
 py difftest.py check
 py tracktest.py check
@@ -154,47 +156,47 @@ py paytest.py check
 
 ---
 
-## Структура проекта
+## Project structure
 
 ```
 KCbot/
-├── bot3.py              # бот: решения, ввод, метрики
-├── evo.py               # CEM/GA, Pareto, эпизоды
-├── bounties.txt         # награды и штрафы
-├── launcher.py          # GUI-лаунчер
-├── baseline.py          # baseline-сейв
-├── human_trainer.py     # запись действий человека
-├── recorder.py          # запись кадров состояния
-├── converter.py         # запись человека -> геном
-├── patcher.py, dotnet.py# патч Assembly-CSharp.dll
+├── bot3.py              # bot: decisions, input, metrics
+├── evo.py               # CEM/GA, Pareto, episodes
+├── bounties.txt         # rewards and penalties
+├── launcher.py          # GUI launcher
+├── baseline.py          # baseline save
+├── human_trainer.py     # record human actions
+├── recorder.py          # record state frames
+├── converter.py         # human recording -> genome
+├── patcher.py, dotnet.py# patch Assembly-CSharp.dll
 ├── gamepath.py, kc_common.py
 ├── restart.py, hold.py, shot.py
 ├── kcbot.py             # CLI
-├── speedtest.py         # замер скорости игры
-├── uishow.py            # автоснимок UI для проверки
+├── speedtest.py         # game speed measurement
+├── uishow.py            # auto UI snapshot for checks
 ├── difftest.py, tracktest.py, exectest.py, paytest.py, scantest.py
-├── tests/ref/           # золотые эталоны дифф-тестов (в git)
+├── tests/ref/           # golden refs for diff tests (in git)
 ├── locales/             # ru.json, en.json
-├── assets/              # иконка, оформление
-├── tools/               # KCLog5.dll + исходник
-├── requirements.txt     # зависимости (+ раздел «Разработка»)
+├── assets/              # icon, styling
+├── tools/               # KCLog5.dll + source
+├── requirements.txt     # dependencies (+ "Development" section)
 ├── KCbot.spec           # PyInstaller
 ├── KCbot.iss            # Inno Setup
-├── KCbot_version.txt    # версия exe
-├── data/                # runtime: геном, история (не коммитится)
-├── saves/               # baseline.dat (не коммитится)
-└── logs/                # логи прогонов (не коммитится)
+├── KCbot_version.txt    # exe version
+├── data/                # runtime: genome, history (not committed)
+├── saves/               # baseline.dat (not committed)
+└── logs/                # run logs (not committed)
 ```
 
 ---
 
-## Документация и статус
+## Documentation and status
 
-- `TODO.md` — план развития.
-- Релиз **v0.1** опубликован; проверка на чистой VM недоступна в
-  текущем окружении.
-- Исправления после выпуска (позиция окна, масштаб, тёмный инсталлер)
-  входят в `master`; ассеты релиза обновляются отдельно.
+- `TODO.md` — development plan.
+- Release **v0.1c** is published; a clean-VM check is unavailable in the
+  current environment.
+- All post-release fixes are in `master`; the `v0.1c` assets were built
+  from HEAD (`d39d98a`).
 
-Проект не связан с разработчиками Kingdom и распространяется как
-инструмент для одиночной игры. Используйте на свой риск.
+This project is not affiliated with the Kingdom developers and is
+distributed as a single-player tool. Use at your own risk.
